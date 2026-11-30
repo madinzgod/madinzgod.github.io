@@ -11,9 +11,9 @@
 <meta property="og:locale" content="id_ID">
 <meta property="og:title" content="Penggilingan Hj. Tata — Jasa Giling Padi Warga di Petir, Serang, Banten">
 <meta property="og:description" content="Gabah warga digiling bersih dan cepat — beras, dedak, dan sekam semuanya kembali ke pemilik gabah. Tarif Rp1.000/kg. Kampung Pangasih, Desa Seuat, Kec. Petir, Kab. Serang.">
-<meta property="og:url" content="https://penggilinganpadi.pages.dev">
-<link rel="canonical" href="https://penggilinganpadi.pages.dev/">
-<meta property="og:image" content="https://penggilinganpadi.pages.dev/hero-sawah.jpg">
+<meta property="og:url" content="https://madinzgod.github.io">
+<link rel="canonical" href="https://madinzgod.github.io/">
+<meta property="og:image" content="https://madinzgod.github.io/hero-sawah.jpg">
 <meta property="og:site_name" content="Penggilingan Hj. Tata">
 <script type="application/ld+json">
 {
@@ -21,8 +21,8 @@
   "@type": "LocalBusiness",
   "name": "Penggilingan Hj. Tata",
   "description": "Jasa penggilingan padi bagi warga Desa Seuat dan sekitarnya, Kecamatan Petir, Kabupaten Serang, Banten. Warga membawa gabah sendiri untuk digiling; beras, dedak, dan sekam seluruhnya dikembalikan ke pemilik gabah.",
-  "url": "https://penggilinganpadi.pages.dev",
-  "image": "https://penggilinganpadi.pages.dev/hero-sawah.jpg",
+  "url": "https://madinzgod.github.io",
+  "image": "https://madinzgod.github.io/hero-sawah.jpg",
   "telephone": "+62-812-9036-4695",
   "email": "pangasihpadi@gmail.com",
   "areaServed": [
@@ -2047,9 +2047,9 @@
     busy = true; sendBtn.disabled = true;
     var typing = addMsg("assistant", t().typing);
     typing.classList.add("typing");
-    var chatApi = (location.hostname === "pages.dev" || location.hostname.slice(-10) === ".pages.dev")
-      ? "https://padi.tarpon-gorgon.ts.net/api/chat"
-      : "/api/chat";
+    var chatApi = (location.hostname === "padi.tarpon-gorgon.ts.net")
+      ? "/api/chat"
+      : "https://padi.tarpon-gorgon.ts.net/api/chat";
     fetch(chatApi, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
