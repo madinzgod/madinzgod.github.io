@@ -588,6 +588,26 @@ header.top.scrolled .logo{font-size:16px}
 #skel:not(.on){visibility:hidden}#skel:not(.on) .sk{animation:none!important}
 </style>
 <script>/* LITE-PERF flag */window.__LITE__=matchMedia('(pointer:coarse)').matches||innerWidth<=900||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);if(window.__LITE__)document.documentElement.classList.add('lite');</script>
+
+<style id="lite-ui">
+/* LITE-UI: tampilan awal yang ringan — flat, border tegas, shadow keras sederhana.
+   Tanpa blur, tanpa animasi terus-menerus, di semua ukuran layar. */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
+html{overscroll-behavior-y:auto}
+.hero canvas#heroCv{display:none!important}
+.marquee .track,.marquee span,.orb,.orb-core,.book,#heroBook,.sticker,.stiker{animation:none!important}
+#skel{display:none!important}
+.rv{opacity:1!important;transform:none!important}
+.orb-core::after,.orb-shadow,.book-shadow{filter:none!important}
+.card,.kartu,.item,.orang,.foto,.stats .card{box-shadow:4px 4px 0 rgba(17,17,17,.85)!important;background:#fffdf7!important}
+#toolBody,.sheet{box-shadow:6px 6px 0 rgba(17,17,17,.85)!important;background:#fffdf7!important}
+header.top,body>header{background:#14121c!important}
+nav.bottom{background:#14121c!important}
+.chip{background:#fffdf7!important;box-shadow:2px 2px 0 rgba(17,17,17,.85)!important}
+.btn,.cta{box-shadow:3px 3px 0 rgba(17,17,17,.85)!important}
+*{transition-duration:.12s!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header>
@@ -918,7 +938,7 @@ renderIpk();
 const $f=s=>document.querySelector(s), $$f=s=>[...document.querySelectorAll(s)];
 const sheet=$f('#sheet'),back=$f('#sheetBack'),fab=$f('#fab'),ptr=$f('#ptr'),skel=$f('#skel');
 /* --- skeleton loading --- */
-let skT;window.__skel=function(ms){if(window.__LITE__)return;skel.classList.add('on');clearTimeout(skT);
+let skT;window.__skel=function(ms){return;skel.classList.add('on');clearTimeout(skT);
  skT=setTimeout(()=>skel.classList.remove('on'),ms||340)};
 window.__skel(480);
 /* --- bottom sheet + swipe to dismiss --- */
@@ -959,7 +979,7 @@ sheet.addEventListener('click',e=>{if(e.target.closest('[data-sheet-close]'))win
  addEventListener('scroll',on,{passive:true});on()})();
 /* --- pull to refresh --- */
 window.__ptrRefresh=window.__ptrRefresh||function(){window.__skel(160)};
-(function(){let y0=null,x0=null,dy=0,active=false;
+(function(){return;let y0=null,x0=null,dy=0,active=false;
  addEventListener('touchstart',e=>{const t=e.touches[0];
   if(window.scrollY>0||sheet.classList.contains('on')||
      e.target.closest('input,textarea,select,canvas.game')){y0=null;return}
@@ -1293,7 +1313,7 @@ gambarChat();
    book.style.transform='rotateY('+(-11+dx*18)+'deg) rotateX('+(4-dy*10)+'deg)'});
   hero.addEventListener('pointerleave',function(){book.style.animation='';book.style.transform=''});
  }
- if('IntersectionObserver' in window&&!window.__LITE__&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(false){
   var io=new IntersectionObserver(function(es){es.forEach(function(en,i){
    if(en.isIntersecting){en.target.style.transitionDelay=((i%6)*55)+'ms';en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.06});
   var watch=function(){document.querySelectorAll('.kartu,.item,.orang').forEach(function(c){
@@ -1452,7 +1472,7 @@ document.addEventListener('keydown',function(e){
 /* microinteraction: ripple, tilt kartu, magnetic button, checkmark sukses */
 (function(){
 'use strict';
-var reduced=window.__LITE__||matchMedia('(prefers-reduced-motion: reduce)').matches;
+var reduced=true;
 var fine=matchMedia('(pointer:fine)').matches;
 /* ripple halus */
 if(!reduced)document.addEventListener('pointerdown',function(e){
