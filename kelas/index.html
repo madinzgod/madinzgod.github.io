@@ -125,6 +125,105 @@ footer{text-align:center;font-weight:700;font-size:13px;padding:10px 14px 4px}
 nav button{transition:background .15s ease}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+
+<style id="mobilefx">
+/* ===== 8 EFEK MOBILE: bottom sheet, bottom nav polish, scroll snap,
+   swipe to dismiss, pull to refresh, skeleton, FAB, sticky header polish ===== */
+:root{--fx-ink:var(--ink,var(--tinta,#111));--fx-card:var(--card,var(--putih,#fff));
+--fx-yolk:var(--yolk,var(--kuning,#ffc900));--fx-pink:var(--pink,#ff90e8);
+--fx-paper:var(--paper,var(--krem,#fff6e5));--fx-shadow:var(--shadow,var(--tinta,#111))}
+/* sticky header polish: menyusut + bayangan saat scroll, progress bar */
+header.top,body>header{transition:box-shadow .2s ease}
+header.top.scrolled,body>header.scrolled{box-shadow:0 5px 0 rgba(0,0,0,.9)}
+header.top.scrolled .topin{padding-top:5px;padding-bottom:5px}
+body>header.scrolled{padding-top:5px;padding-bottom:5px}
+#sprog{position:fixed;top:0;left:0;height:6px;width:0;background:var(--fx-pink);
+border-bottom:2px solid #111;z-index:80;pointer-events:none}
+/* bottom navigation polish: indikator aktif memantul, feedback tekan, badge */
+nav.bottom button,nav#navBawah button{transition:background .15s ease,transform .08s ease;position:relative}
+nav.bottom button:active,nav#navBawah button:active{transform:scale(.93)}
+nav.bottom button[aria-current=page] .d,nav#navBawah button.on .ikon{animation:navpop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes navpop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.25) rotate(4deg)}100%{transform:scale(1)}}
+.navbadge{position:absolute;top:5px;right:calc(50% - 26px);background:#ff5d5d;color:#fff;
+border:2.5px solid #111;border-radius:999px;min-width:22px;height:22px;padding:0 5px;
+font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:2px 2px 0 #111;z-index:2}
+/* bottom sheet */
+#sheetBack{position:fixed;inset:0;background:rgba(10,10,10,.55);opacity:0;pointer-events:none;
+transition:opacity .25s ease;z-index:90}
+#sheetBack.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:91;background:var(--fx-card);color:var(--fx-ink);
+border-top:3px solid var(--fx-ink);border-radius:22px 22px 0 0;box-shadow:0 -7px 0 rgba(0,0,0,.85);
+padding:10px 20px calc(22px + env(safe-area-inset-bottom));max-height:82dvh;overflow-y:auto;
+transform:translateY(105%);transition:transform .32s cubic-bezier(.32,1.2,.4,1);visibility:hidden}
+#sheet.on{transform:translateY(0);visibility:visible}
+#sheet.drag{transition:none}
+#sheet .grab{width:64px;height:8px;border:2.5px solid var(--fx-ink);border-radius:999px;
+background:var(--fx-yolk);margin:2px auto 14px;cursor:grab;touch-action:none}
+#sheet h3{font-family:var(--disp,var(--font));font-weight:900;text-transform:uppercase;
+font-size:24px;line-height:1.05;margin:0 0 8px}
+#sheet .sheet-meta{font-weight:600;opacity:.88;white-space:pre-line;margin-bottom:14px}
+#sheet .sheet-ic{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;
+border:3px solid #111;border-radius:14px;font-family:var(--disp,var(--font));font-weight:900;
+font-size:22px;color:#111;background:var(--fx-yolk);box-shadow:4px 4px 0 var(--fx-shadow);margin-bottom:12px}
+#sheet .sheet-btns{display:flex;gap:10px;flex-wrap:wrap}
+#sheet .sheet-btns button,#sheet .sheet-btns a{flex:1;min-width:130px;text-align:center;text-decoration:none;
+border:3px solid #111;border-radius:12px;padding:13px 16px;min-height:52px;font-weight:900;color:#111;
+background:var(--fx-yolk);box-shadow:5px 5px 0 var(--fx-shadow);cursor:pointer;font:inherit}
+#sheet .sheet-btns .alt{background:var(--fx-pink)}
+#sheet .sheet-btns button:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--fx-shadow)}
+body.sheet-open{overflow:hidden}
+@media(min-width:900px){#sheet{left:50%;right:auto;width:min(560px,92vw);border:3px solid var(--fx-ink);
+border-bottom:0;transform:translate(-50%,105%)}#sheet.on{transform:translate(-50%,0)}}
+/* FAB */
+#fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;
+border:3px solid #111;border-radius:999px;background:var(--fx-pink);color:#111;font-weight:900;
+font-size:15px;padding:14px 20px;min-height:56px;box-shadow:5px 5px 0 #111;cursor:pointer;
+animation:fabin .4s cubic-bezier(.2,1.6,.4,1);transition:transform .08s,box-shadow .08s,opacity .2s}
+#fab:active{transform:translate(4px,4px) scale(.97);box-shadow:1px 1px 0 #111}
+#fab.hide{opacity:0;pointer-events:none;transform:translateY(16px)}
+@keyframes fabin{from{transform:translateY(30px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:900px){body.kelas #fab{bottom:26px;right:26px}}
+/* pull to refresh */
+#ptr{position:fixed;left:50%;top:8px;z-index:85;transform:translate(-50%,-90px);
+background:var(--fx-yolk);color:#111;border:3px solid #111;border-radius:999px;font-weight:900;
+padding:9px 18px;box-shadow:4px 4px 0 #111;pointer-events:none;white-space:nowrap}
+#ptr.spin{animation:ptrspin .5s ease}
+@keyframes ptrspin{50%{transform:translate(-50%,6px) rotate(-3deg) scale(1.08)}}
+/* skeleton loading */
+#skel{position:fixed;left:0;right:0;top:64px;bottom:0;z-index:25;background:var(--fx-paper);
+padding:22px 16px;opacity:0;pointer-events:none;transition:opacity .06s ease}
+#skel.on{opacity:1}
+#skel .in{max-width:920px;margin:0 auto}
+#skel .sk{border:3px solid var(--fx-ink);border-radius:16px;box-shadow:6px 6px 0 var(--fx-shadow);
+margin-bottom:16px;background:linear-gradient(100deg,#e8e0cc 35%,var(--fx-yolk) 50%,#e8e0cc 65%);
+background-size:220% 100%;animation:shimmer 1s linear infinite}
+@keyframes shimmer{to{background-position:-120% 0}}
+#skel .sk.hero{height:150px}#skel .sk.row{height:74px}
+#skel .skgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#skel .skgrid .sk{height:118px;margin:0}
+/* toast bisa digeser tutup */
+.toast.on{pointer-events:auto;touch-action:none;cursor:grab}
+/* scroll snap: rel horizontal di HP */
+@media(max-width:899px){
+ .chips{flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:12px}
+ .chips::-webkit-scrollbar{display:none}
+ .chips>*{scroll-snap-align:start;flex:none}
+ .grid.stats{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 2px 12px}
+ .grid.stats::-webkit-scrollbar{display:none}
+ .grid.stats .card{flex:0 0 58%;scroll-snap-align:center}
+ .galeri{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 2px 14px}
+ .galeri::-webkit-scrollbar{display:none}
+ .galeri .foto{flex:0 0 76%;height:230px;scroll-snap-align:center;grid-row:auto!important}
+ #struktur,#koordinator{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 2px 12px}
+ #struktur::-webkit-scrollbar,#koordinator::-webkit-scrollbar{display:none}
+ #struktur>.item,#koordinator>.item{flex:0 0 70%;scroll-snap-align:start;margin-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){#sheet,#fab,#skel .sk{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header>
@@ -406,6 +505,140 @@ $("#ipkContoh").addEventListener("click",()=>{ipk=semuaMatkul.filter(m=>m.sks>0)
 $("#ipkReset").addEventListener("click",()=>{ipk=[];simpan("fluentf_ipk",ipk);renderIpk();toast("IPK direset")});
 $("#daftarIpk").addEventListener("click",e=>{const b=e.target.closest("[data-hapus-ipk]");if(b){ipk.splice(+b.dataset.hapusIpk,1);simpan("fluentf_ipk",ipk);renderIpk()}});
 renderIpk();
+</script>
+
+<div id="sprog" aria-hidden="true"></div>
+<div id="ptr" aria-hidden="true">↓ Tarik untuk muat ulang</div>
+<div id="skel" aria-hidden="true"><div class="in"><div class="sk hero"></div><div class="sk row"></div>
+<div class="skgrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></div>
+<button id="fab" type="button" aria-label="Aksi utama"></button>
+<div id="sheetBack"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Detail">
+<div class="grab" id="sheetGrab" title="Geser ke bawah untuk menutup"></div><div id="sheetBody"></div></div>
+
+<script>
+/* ===== 8 EFEK MOBILE (konsep TikTok @madolabs.ai) ===== */
+(function(){
+'use strict';
+const $f=s=>document.querySelector(s), $$f=s=>[...document.querySelectorAll(s)];
+const sheet=$f('#sheet'),back=$f('#sheetBack'),fab=$f('#fab'),ptr=$f('#ptr'),skel=$f('#skel');
+/* --- skeleton loading --- */
+let skT;window.__skel=function(ms){skel.classList.add('on');clearTimeout(skT);
+ skT=setTimeout(()=>skel.classList.remove('on'),ms||340)};
+window.__skel(480);
+/* --- bottom sheet + swipe to dismiss --- */
+let lastFocus=null;
+window.__openSheet=function(html){lastFocus=document.activeElement;
+ $f('#sheetBody').innerHTML=html;sheet.classList.add('on');back.classList.add('on');
+ sheet.setAttribute('aria-hidden','false');document.body.classList.add('sheet-open');
+ fab.classList.add('hide');const b=sheet.querySelector('button,a');if(b)b.focus({preventScroll:true})};
+window.__closeSheet=function(){sheet.classList.remove('on');back.classList.remove('on');
+ sheet.setAttribute('aria-hidden','true');document.body.classList.remove('sheet-open');
+ fab.classList.remove('hide');sheet.style.transform='';
+ if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})};
+back.addEventListener('click',window.__closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))window.__closeSheet()});
+sheet.addEventListener('click',e=>{if(e.target.closest('[data-sheet-close]'))window.__closeSheet()});
+(function(){let y0=null,dy=0;const grab=$f('#sheetGrab');
+ const down=e=>{y0=e.clientY;dy=0;sheet.classList.add('drag');grab.setPointerCapture&&e.pointerId!==undefined&&grab.setPointerCapture(e.pointerId)};
+ const move=e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);
+  sheet.style.transform=(window.innerWidth>=900?'translate(-50%,':'translateY(')+dy+'px)'};
+ const up=()=>{if(y0===null)return;sheet.classList.remove('drag');y0=null;
+  if(dy>90)window.__closeSheet();else sheet.style.transform=''};
+ grab.addEventListener('pointerdown',down);grab.addEventListener('pointermove',move);
+ grab.addEventListener('pointerup',up);grab.addEventListener('pointercancel',up)})();
+/* --- toast swipe to dismiss --- */
+(function(){const t=$f('.toast');if(!t)return;let x0=null,dx=0;
+ t.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0});
+ t.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;
+  t.style.transform='translate(calc(-50% + '+dx+'px),0) rotate(-1.5deg)';t.style.opacity=Math.max(0,1-Math.abs(dx)/140)});
+ const end=()=>{if(x0===null)return;const gone=Math.abs(dx)>70;x0=null;
+  t.style.transform='';t.style.opacity='';if(gone)t.classList.remove('on')};
+ t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end)})();
+/* --- sticky header polish + progress --- */
+(function(){const hd=$f('header.top')||$f('body>header'),bar=$f('#sprog');let tick=false;
+ const on=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;
+  const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
+  if(hd)hd.classList.toggle('scrolled',y>24);
+  bar.style.width=(max>0?Math.min(100,y/max*100):0)+'%'})};
+ addEventListener('scroll',on,{passive:true});on()})();
+/* --- pull to refresh --- */
+window.__ptrRefresh=window.__ptrRefresh||function(){window.__skel(420)};
+(function(){let y0=null,x0=null,dy=0,active=false;
+ addEventListener('touchstart',e=>{const t=e.touches[0];
+  if(window.scrollY>2||sheet.classList.contains('on')||
+     e.target.closest('input,textarea,select,canvas.game')){y0=null;return}
+  y0=t.clientY;x0=t.clientX;dy=0;active=false},{passive:true});
+ addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0];
+  dy=t.clientY-y0;const dx=Math.abs(t.clientX-x0);
+  if(dy>12&&dy>dx*1.4&&window.scrollY<=2){active=true;e.preventDefault();
+   const pull=Math.min(dy*.55,96);
+   ptr.style.transform='translate(-50%,'+(pull-78)+'px)';
+   ptr.textContent=dy>84?'↻ Lepas untuk muat ulang':'↓ Tarik untuk muat ulang'}
+  else if(dy<-8){y0=null;ptr.style.transform=''}},{passive:false});
+ addEventListener('touchend',()=>{if(y0===null)return;const go=active&&dy>84;y0=null;active=false;
+  ptr.style.transform='';ptr.textContent='↓ Tarik untuk muat ulang';
+  if(go){ptr.classList.add('spin');setTimeout(()=>ptr.classList.remove('spin'),520);
+   window.__ptrRefresh()}})})();
+})();
+</script>
+
+<script>
+/* efek mobile khusus Kelas F: sheet detail item, FAB per tab, badge tugas */
+(function(){
+'use strict';
+document.body.classList.add('kelas');
+const escFx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* bottom sheet detail: ketuk kartu jadwal/materi/anggota/galeri/pengumuman */
+document.addEventListener('click',e=>{
+ const el=e.target.closest('.item,.orang,.foto');
+ if(!el||e.target.closest('a,button,input,select,textarea,label'))return;
+ const title=(el.querySelector('.judul')||el.querySelector('b')||el).textContent.trim();
+ const meta=[...el.querySelectorAll('.meta')].map(m=>m.textContent.trim()).join('\n');
+ const badges=[...el.querySelectorAll('.badge')].map(b=>b.textContent.trim()).join(' • ');
+ const isFoto=el.classList.contains('foto');
+ window.__openSheet('<h3>'+escFx(title)+'</h3><p class="sheet-meta">'+
+  escFx([badges,meta].filter(Boolean).join('\n')||CONFIG.namaKelas+' — '+CONFIG.prodi)+
+  '\n\nGeser garis kuning di atas ke bawah untuk menutup.</p>'+
+  '<div class="sheet-btns">'+(isFoto?
+   '<a href="https://www.instagram.com/fantasticclass2026" target="_blank" rel="noopener">Lihat di Instagram</a>':'')+
+  '<button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
+/* skeleton saat pindah tab */
+document.addEventListener('click',e=>{
+ if(e.target.closest('#navBawah button,[data-go]'))window.__skel(320)},true);
+/* FAB aksi utama per tab */
+const fab=document.querySelector('#fab');
+const AKSI={beranda:['＋ Tugas',()=>{keTab('tugas');setTimeout(()=>document.querySelector('#tJudul').focus(),80)}],
+ jadwal:['● Hari Ini',()=>{const h=HARI[new Date().getDay()];
+   const b=document.querySelector('#chipHari [data-hari="'+(CONFIG.jadwal[h]?h:'Senin')+'"]');
+   if(b)b.click();window.scrollTo({top:0,behavior:'smooth'});toast('Jadwal '+(CONFIG.jadwal[h]?h:'Senin'))}],
+ tugas:['＋ Tugas',()=>{document.querySelector('#tJudul').focus();
+   document.querySelector('#formTugas').scrollIntoView({behavior:'smooth',block:'center'})}],
+ materi:['⌕ Cari Materi',()=>document.querySelector('#cariMateri').focus()],
+ kelas:['⌕ Cari Anggota',()=>{document.querySelector('#cariAnggota').focus();
+   document.querySelector('#daftarAnggota').scrollIntoView({behavior:'smooth'})}],
+ ipk:['＋ Matkul',()=>document.querySelector('#iNama').focus()]};
+function syncFab(){const on=document.querySelector('.view.on');
+ const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
+ fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
+ fab.onclick=()=>a[1]()}
+document.addEventListener('click',e=>{
+ if(e.target.closest('#navBawah button,[data-go]'))setTimeout(syncFab,30)});
+syncFab();
+/* badge jumlah tugas belum selesai di bottom nav */
+function syncBadge(){let n=0;try{n=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
+ .filter(t=>!t.selesai).length}catch(e){}
+ const btn=document.querySelector('#navBawah [data-tab="tugas"]');if(!btn)return;
+ let b=btn.querySelector('.navbadge');
+ if(n>0){if(!b){b=document.createElement('span');b.className='navbadge';btn.appendChild(b)}
+  b.textContent=n>99?'99+':n}else if(b)b.remove()}
+new MutationObserver(syncBadge).observe(document.querySelector('#daftarTugas'),{childList:true});
+syncBadge();
+/* pull to refresh: render ulang semua data tampilan */
+window.__ptrRefresh=function(){window.__skel(420);
+ try{jam();renderJadwal();renderTugas();renderMateri();renderAnggota();renderIpk();syncBadge()}catch(e){}
+ toast('Data dimuat ulang')};
+})();
 </script>
 </body>
 </html>
