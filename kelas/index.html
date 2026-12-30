@@ -224,12 +224,40 @@ background-size:220% 100%;animation:shimmer 1s linear infinite}
 }
 @media(prefers-reduced-motion:reduce){#sheet,#fab,#skel .sk{animation:none!important;transition:none!important}}
 </style>
+
+<style id="menu-chat">
+@media(max-width:899px){
+ nav#navBawah{display:none!important}
+ body{padding-bottom:44px}
+ #fab{bottom:calc(18px + env(safe-area-inset-bottom))}
+ .toast{bottom:92px}
+}
+#menuBtn{box-shadow:var(--sh2)}
+#menuBtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta)}
+#menuBtn .navbadge{top:-10px;right:-10px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.menu-grid button{position:relative;border:var(--bd);background:var(--putih);box-shadow:var(--sh2);
+ padding:16px 10px;font-weight:900;font-size:16px;cursor:pointer;display:flex;flex-direction:column;
+ align-items:center;gap:6px;font-family:var(--font)}
+.menu-grid button .ikon{font-size:26px;line-height:1}
+.menu-grid button.on{background:var(--kuning)}
+.menu-grid button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta)}
+.menu-grid button:nth-child(odd){transform:rotate(-.6deg)}
+.menu-grid button:nth-child(even){transform:rotate(.6deg)}
+.bubble{border:var(--bd);box-shadow:var(--sh2);padding:11px 14px;max-width:88%;
+ white-space:pre-wrap;word-break:break-word;font-weight:600}
+.bubble.user{align-self:flex-end;background:var(--kuning)}
+.bubble.ai{align-self:flex-start;background:var(--putih)}
+.bubble.err{background:#ffd7d7}
+#chatLog:empty::after{content:"Belum ada obrolan. Sapa dulu, atau langsung tanya.";
+ font-weight:700;opacity:.7;border:3px dashed var(--tinta);padding:16px;text-align:center}
+</style>
 </head>
 <body>
 <header>
  <div class="logo">F</div>
  <div><div style="font-family:var(--font)" id="hNama">Kelas F</div><div class="sub" id="hSub">Website kelas kuliah</div></div>
- <div class="sp"></div><div class="chip" id="hJam">--:--</div>
+ <div class="sp"></div><div class="chip" id="hJam">--:--</div><button class="btn putih" id="menuBtn" type="button" aria-label="Buka menu tab" aria-haspopup="dialog" style="position:relative;padding:6px 14px;font-size:20px;line-height:1">⋮</button>
 </header>
 <main>
 <!-- BERANDA -->
@@ -330,6 +358,28 @@ background-size:220% 100%;animation:shimmer 1s linear infinite}
   </div>
  </div>
 </section>
+
+<!-- CHAT AI -->
+<section class="view" id="v-chat">
+ <div class="hero" style="background:var(--ungu)"><div class="stiker">TANYA APA AJA</div>
+ <h1 style="font-size:clamp(32px,8vw,56px)">Chat AI</h1>
+ <p>Asisten AI umum berbahasa Indonesia. Tanya pelajaran, minta ringkasan, brainstorming, apa aja.</p></div>
+ <div class="kartu" id="chatKeyBox" style="margin-bottom:16px"><h2>API key kamu</h2>
+  <p class="meta" style="margin-bottom:8px">Tempel API key kamu sekali di sini. Key hanya disimpan di browser perangkat ini, tidak dikirim ke mana-mana selain ke layanan AI saat kamu chat.</p>
+  <div class="baris"><input id="chatKey" type="password" placeholder="Tempel API key…" aria-label="API key" autocomplete="off">
+  <button class="btn mint" type="button" id="chatKeySimpan" style="flex:none">Simpan</button>
+  <button class="btn pink" type="button" id="chatKeyHapus" style="flex:none">Hapus</button></div>
+  <p class="meta" id="chatKeyStatus"></p></div>
+ <div class="kartu"><h2>Obrolan</h2>
+  <div id="chatLog" aria-live="polite" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px"></div>
+  <label for="chatMsg">Pesan</label>
+  <textarea id="chatMsg" rows="3" placeholder="Tulis pertanyaanmu… (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
+  <div class="baris">
+   <button class="btn" type="button" id="chatKirim" style="flex:2">Kirim</button>
+   <button class="btn putih" type="button" id="chatBaru" style="flex:1">Chat Baru</button>
+  </div>
+ </div>
+</section>
 <footer id="kaki">Kelas F</footer>
 </main>
 <nav id="navBawah" aria-label="Navigasi utama"></nav>
@@ -409,7 +459,7 @@ $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas+" • data co
 function jam(){const d=new Date();$("#hJam").textContent=HARI[d.getDay()]+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 jam();setInterval(jam,30000);
 /* nav */
-const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["tugas","✓","Tugas"],["materi","▤","Materi"],["kelas","◉","Kelas"],["ipk","★","IPK"]];
+const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["tugas","✓","Tugas"],["materi","▤","Materi"],["kelas","◉","Kelas"],["ipk","★","IPK"],["chat","✦","Chat AI"]];
 $("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
 function keTab(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
@@ -617,13 +667,14 @@ const AKSI={beranda:['＋ Tugas',()=>{keTab('tugas');setTimeout(()=>document.que
  materi:['⌕ Cari Materi',()=>document.querySelector('#cariMateri').focus()],
  kelas:['⌕ Cari Anggota',()=>{document.querySelector('#cariAnggota').focus();
    document.querySelector('#daftarAnggota').scrollIntoView({behavior:'smooth'})}],
- ipk:['＋ Matkul',()=>document.querySelector('#iNama').focus()]};
+ ipk:['＋ Matkul',()=>document.querySelector('#iNama').focus()],
+ chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
 function syncFab(){const on=document.querySelector('.view.on');
  const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
  fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
  fab.onclick=()=>a[1]()}
 document.addEventListener('click',e=>{
- if(e.target.closest('#navBawah button,[data-go]'))setTimeout(syncFab,30)});
+ if(e.target.closest('#navBawah button,[data-go],[data-menu-tab]'))setTimeout(syncFab,30)});
 syncFab();
 /* badge jumlah tugas belum selesai di bottom nav */
 function syncBadge(){let n=0;try{n=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
@@ -638,6 +689,87 @@ syncBadge();
 window.__ptrRefresh=function(){window.__skel(420);
  try{jam();renderJadwal();renderTugas();renderMateri();renderAnggota();renderIpk();syncBadge()}catch(e){}
  toast('Data dimuat ulang')};
+})();
+</script>
+
+<script>
+/* menu tab via tombol ⋮ header (pengganti bottom nav di HP) + Chat AI umum */
+(function(){
+'use strict';
+const $m=s=>document.querySelector(s);
+/* --- menu bottom sheet --- */
+function bukaMenu(){
+ const aktif=(document.querySelector('.view.on')||{}).id||'';
+ let nTugas=0;try{nTugas=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
+  .filter(t=>!t.selesai).length}catch(e){}
+ window.__openSheet('<h3>Menu</h3><p class="sheet-meta">Pilih tab. Geser garis kuning ke bawah untuk menutup.</p>'+
+  '<div class="menu-grid">'+TAB.map(([id,ikon,nama])=>
+   '<button type="button" data-menu-tab="'+id+'" class="'+(aktif==='v-'+id?'on':'')+'">'+
+   '<span class="ikon">'+ikon+'</span>'+nama+
+   (id==='tugas'&&nTugas?'<span class="navbadge">'+nTugas+'</span>':'')+'</button>').join('')+
+  '</div><div class="sheet-btns"><button type="button" class="alt" data-sheet-close>Tutup</button></div>');
+ document.querySelectorAll('[data-menu-tab]').forEach(b=>b.onclick=()=>{
+  window.__closeSheet();window.__skel(320);keTab(b.dataset.menuTab);
+  document.dispatchEvent(new CustomEvent('kelas-tab'))})}
+$m('#menuBtn').addEventListener('click',bukaMenu);
+/* badge tugas di tombol ⋮ */
+function badgeMenu(){let n=0;try{n=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
+ .filter(t=>!t.selesai).length}catch(e){}
+ const btn=$m('#menuBtn');let b=btn.querySelector('.navbadge');
+ if(n>0){if(!b){b=document.createElement('span');b.className='navbadge';btn.appendChild(b)}
+  b.textContent=n>99?'99+':n}else if(b)b.remove()}
+new MutationObserver(badgeMenu).observe($m('#daftarTugas'),{childList:true});
+badgeMenu();
+/* FAB tab chat */
+document.addEventListener('kelas-tab',()=>setTimeout(()=>{
+ if(document.querySelector('#v-chat').classList.contains('on')){
+  const fab=$m('#fab');fab.textContent='＋ Chat Baru';
+  fab.setAttribute('aria-label','Aksi utama: Chat Baru');
+  fab.onclick=()=>{localStorage.removeItem('fluentf_chat_hist');gambarChat();toast('Obrolan baru dimulai')}}},60));
+/* --- Chat AI umum: key dari pengguna, localStorage saja --- */
+const SYS='Kamu asisten AI umum yang ramah dan membantu. Jawab dalam Bahasa Indonesia yang jelas dan ringkas, kecuali pengguna memakai bahasa lain. Bantu untuk belajar, menulis, brainstorming, dan pertanyaan sehari-hari.';
+let hist=[];try{hist=JSON.parse(localStorage.getItem('fluentf_chat_hist')||'[]')}catch(e){}
+if(!Array.isArray(hist))hist=[];
+function statusKey(){const k=localStorage.getItem('fluentf_chat_key');
+ $m('#chatKeyStatus').textContent=k?'API key tersimpan di browser ini. Siap chat.':
+  'Belum ada API key. Tempel dulu, lalu tekan Simpan.';
+ $m('#chatKey').placeholder=k?'API key sudah tersimpan (tempel untuk mengganti)':'Tempel API key…'}
+function gambarChat(){$m('#chatLog').innerHTML=hist.map(m=>
+ '<div class="bubble '+(m.role==='user'?'user':String(m.content).startsWith('Gagal:')?'ai err':'ai')+'">'+
+ esc(m.content)+'</div>').join('');
+ const log=$m('#chatLog');log.lastElementChild&&log.lastElementChild.scrollIntoView({block:'nearest'})}
+$m('#chatKeySimpan').onclick=()=>{const k=$m('#chatKey').value.trim();
+ if(!k){toast('Tempel API key dulu');return}
+ localStorage.setItem('fluentf_chat_key',k);$m('#chatKey').value='';
+ statusKey();toast('API key tersimpan di browser ini')};
+$m('#chatKeyHapus').onclick=()=>{localStorage.removeItem('fluentf_chat_key');
+ $m('#chatKey').value='';statusKey();toast('API key dihapus dari browser ini')};
+$m('#chatBaru').onclick=()=>{hist=[];localStorage.removeItem('fluentf_chat_hist');
+ gambarChat();toast('Obrolan baru dimulai')};
+async function kirim(){const msg=$m('#chatMsg').value.trim();if(!msg)return;
+ const key=localStorage.getItem('fluentf_chat_key');
+ if(!key){toast('Isi API key dulu di kotak atas');$m('#chatKey').focus();return}
+ const btn=$m('#chatKirim');btn.disabled=true;btn.textContent='Mengirim…';
+ hist.push({role:'user',content:msg});$m('#chatMsg').value='';gambarChat();
+ const payload=model=>({method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+  body:JSON.stringify({model:model,messages:[{role:'system',content:SYS}]
+   .concat(hist.filter(m=>!String(m.content).startsWith('Gagal:')).slice(-20))})});
+ try{let res=await fetch('https://api.subq.ai/v1/chat/completions',payload('subq-savant-1.5'));
+  if(res.status===404||res.status===400)
+   res=await fetch('https://api.subq.ai/v1/chat/completions',payload('subq-savant-latest'));
+  if(!res.ok)throw new Error('API '+res.status);
+  const d=await res.json();
+  const ans=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'(jawaban kosong)';
+  hist.push({role:'assistant',content:ans});
+ }catch(e){hist.push({role:'assistant',
+  content:'Gagal: '+e.message+'. Cek API key dan koneksi, lalu coba lagi.'})}
+ try{localStorage.setItem('fluentf_chat_hist',JSON.stringify(hist.slice(-30)))}catch(e){}
+ gambarChat();btn.disabled=false;btn.textContent='Kirim'}
+$m('#chatKirim').onclick=kirim;
+$m('#chatMsg').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();kirim()}});
+statusKey();gambarChat();
 })();
 </script>
 </body>
