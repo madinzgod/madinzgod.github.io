@@ -532,6 +532,29 @@ a{transition:color .15s ease}
  .ripple{display:none}.view.on{animation:none}input[type=checkbox]:checked{animation:none}
  #checkPop{display:none}.is-loading::after{animation-duration:1.6s}}
 </style>
+
+<style id="scrollfix-pwa">
+/* stiker/FAB tidak menutupi konten + tombol pasang PWA */
+#fab{transition:transform .32s cubic-bezier(.2,.9,.3,1),opacity .25s ease}
+#fab.fab-hide{transform:translateY(96px);opacity:0;pointer-events:none}
+.toast{pointer-events:none}
+.toast.on{pointer-events:auto}
+#installBtn{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:75;
+border:1px solid rgba(232,200,119,.7);background:rgba(12,11,17,.92);color:#e8c877;border-radius:999px;
+padding:13px 20px;font-weight:800;font-size:14px;cursor:pointer;backdrop-filter:blur(12px);
+box-shadow:0 22px 42px -18px rgba(0,0,0,.75);display:none}
+#installBtn.on{display:block;animation:fabin .4s cubic-bezier(.2,1.6,.4,1)}
+@media(max-width:760px){
+ .stiker{top:auto;bottom:14px;right:14px;font-size:10px;padding:7px 13px}
+ .hero{padding-bottom:52px}
+ main{padding-bottom:120px}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <header>
@@ -736,7 +759,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const simpan=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ambil=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
 const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const WARNA=["w-kuning","w-pink","w-biru","w-mint","w-oranye","w-ungu"];
 /* header */
@@ -1439,6 +1462,44 @@ if(toastEl)new MutationObserver(function(){
  if(toastEl.classList.contains('on')&&/tersimpan|berhasil|ditambah|selesai|tersalin/i.test(toastEl.textContent))
   window.__successCheck();
 }).observe(toastEl,{attributes:true,attributeFilter:['class'],childList:true,characterData:true});
+})();
+</script>
+
+<script>
+/* FAB sembunyi saat scroll turun, muncul saat naik/berhenti + PWA installable */
+(function(){
+'use strict';
+var fab=document.getElementById('fab'),anchorY=scrollY,timer=null;
+addEventListener('scroll',function(){
+ var y=scrollY;
+ if(fab){
+  if(y>170&&y-anchorY>36){fab.classList.add('fab-hide');anchorY=y}
+  else if(anchorY-y>24||y<=170){fab.classList.remove('fab-hide');anchorY=y}
+  clearTimeout(timer);
+  timer=setTimeout(function(){fab.classList.remove('fab-hide');anchorY=scrollY},1100);
+ }
+},{passive:true});
+/* service worker (hanya https, subfolder aman) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+ addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+ });
+}
+/* tombol Pasang aplikasi bila browser menawarkan install */
+var deferred=null;
+var btn=document.createElement('button');
+btn.type='button';btn.id='installBtn';btn.textContent='⬇ Pasang aplikasi';
+btn.setAttribute('aria-label','Pasang aplikasi ke layar utama');
+document.body.appendChild(btn);
+addEventListener('beforeinstallprompt',function(e){
+ e.preventDefault();deferred=e;btn.classList.add('on');
+});
+btn.onclick=function(){
+ if(!deferred)return;
+ deferred.prompt();
+ deferred.userChoice.then(function(){deferred=null;btn.classList.remove('on')});
+};
+addEventListener('appinstalled',function(){btn.classList.remove('on');deferred=null});
 })();
 </script>
 </body>
