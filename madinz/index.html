@@ -490,6 +490,59 @@ transition:transform .42s cubic-bezier(.2,1.35,.35,1),opacity .25s ease,backgrou
 @media(max-width:480px){.radial-item{width:74px;height:74px;margin:-37px}.radial-hub{width:76px;height:76px;margin:-38px}}
 @media(prefers-reduced-motion:reduce){.radial-item,.radial-hub{transition:none}}
 </style>
+
+<style id="micro">
+/* ===== MICROINTERACTION (konsep TikTok @zackyarta: detail kecil terasa mahal) ===== */
+button{cursor:pointer}
+.btn,.cta,.chip,.chips button,.iconbtn,.chat-send,.prompt-chip,.menu-grid button,.radial-trigger,.chat-new,.back{
+ position:relative;overflow:hidden;transition:transform .16s cubic-bezier(.2,.9,.3,1.4),box-shadow .2s ease,background .2s ease,opacity .15s ease}
+.btn:active,.cta:active,.chip:active,.chips button:active,.iconbtn:active,.prompt-chip:active,
+.menu-grid button:active,.chat-new:active,.back:active{transform:scale(.955)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.65) 0%,rgba(232,200,119,.35) 55%,transparent 70%);
+transform:scale(0);animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.card,.kartu,.item,.orang,.foto{will-change:transform}
+.card:hover,.kartu:hover{box-shadow:0 34px 56px -30px rgba(40,32,10,.6)}
+.card .ic,.avatar{transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
+.card:hover .ic{transform:scale(1.14) rotate(-5deg)}
+.orang:hover .avatar{transform:scale(1.1) rotate(4deg)}
+.view.on{animation:viewin .38s cubic-bezier(.2,.85,.3,1) both}
+@keyframes viewin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#skel .sk{background:linear-gradient(100deg,rgba(201,162,75,.14) 35%,rgba(232,200,119,.5) 50%,rgba(201,162,75,.14) 65%)!important;
+background-size:220% 100%!important;border:1px solid rgba(201,162,75,.35)!important;box-shadow:none!important;border-radius:22px!important}
+.toast{transition:opacity .28s ease,transform .38s cubic-bezier(.2,1.35,.4,1)!important}
+input,select,textarea{transition:border-color .2s ease,box-shadow .25s ease,background .2s ease}
+input:focus,select:focus,textarea:focus{border-color:var(--gold,#c9a24b)!important;
+box-shadow:0 0 0 4px rgba(201,162,75,.28),0 14px 30px -22px rgba(120,90,20,.65)!important;outline:none!important}
+.chat-inputbar:focus-within{border-color:var(--gold,#c9a24b);box-shadow:0 0 0 4px rgba(201,162,75,.25),0 26px 48px -26px rgba(40,32,10,.6)}
+input[type=checkbox]{transition:transform .18s cubic-bezier(.2,1.6,.4,1);cursor:pointer}
+input[type=checkbox]:active{transform:scale(1.35)}
+input[type=checkbox]:checked{animation:checkpop .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes checkpop{0%{transform:scale(.6)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+nav button .ikon,nav.bottom button .d{transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+nav button:hover .ikon,nav.bottom button:hover .d{transform:translateY(-2px) scale(1.12)}
+nav button.on .ikon{animation:navpop .4s cubic-bezier(.2,1.6,.4,1)}
+.is-loading{pointer-events:none;opacity:.85}
+.is-loading::after{content:"";position:absolute;right:12px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;
+border:2.5px solid rgba(26,20,5,.3);border-top-color:#1a1405;animation:spin .7s linear infinite}
+.chat-send.is-loading::after{right:50%;margin-right:-8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#checkPop{position:fixed;left:50%;top:44%;z-index:120;width:92px;height:92px;margin:-46px;border-radius:50%;
+background:radial-gradient(circle at 32% 26%,#fff3d0,#e8c877 58%,#a37f2c);display:grid;place-items:center;
+box-shadow:0 34px 60px -22px rgba(120,90,20,.8);opacity:0;pointer-events:none;transform:scale(.4)}
+#checkPop svg{width:48px;height:48px}
+#checkPop path{stroke:#1a1405;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;
+stroke-dasharray:60;stroke-dashoffset:60}
+#checkPop.on{animation:checkin 1.15s cubic-bezier(.2,1.4,.4,1) forwards}
+#checkPop.on path{animation:draw .45s .12s ease forwards}
+@keyframes checkin{0%{opacity:0;transform:scale(.4)}22%{opacity:1;transform:scale(1.08)}34%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(.92) translateY(-8px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+a{transition:color .15s ease}
+::selection{background:rgba(232,200,119,.55)}
+@media(prefers-reduced-motion:reduce){
+ .ripple{display:none}.view.on{animation:none}input[type=checkbox]:checked{animation:none}
+ #checkPop{display:none}.is-loading::after{animation-duration:1.6s}}
+</style>
 </head>
 <body>
 <header class="top"><div class="topin">
@@ -736,7 +789,7 @@ const TOOLS=[
 {id:'splitbill',cat:'hitung',ic:'÷',t:'Split Bill',d:'Bagi tagihan + pajak & tip',html:`<label for="total">Total tagihan (Rp)</label><input id="total" type="number" inputmode="numeric" value="300000"><div class="row"><div><label for="orang">Berapa orang</label><input id="orang" type="number" inputmode="numeric" min="1" value="4"></div><div><label for="pajak">Pajak (%)</label><input id="pajak" type="number" inputmode="decimal" value="10"></div><div><label for="tip">Tip (%)</label><input id="tip" type="number" inputmode="decimal" value="5"></div></div><div class="out" id="o"></div><button class="btn alt" id="cp">Salin rincian</button>`,init(){const calc=()=>{const t=+$('#total').value,pj=+$('#pajak').value,tp=+$('#tip').value;if(!(t>=0)||isNaN(pj)||isNaN(tp)||pj<0||pj>100||tp<0||tp>100){$('#o').textContent='Total tidak boleh negatif, pajak & tip harus 0–100%.';return}const n=Math.max(1,Math.round(+$('#orang').value||1)),tax=t*pj/100,tip=t*tp/100,grand=t+tax+tip;$('#o').textContent='Subtotal Rp'+fmt(Math.round(t))+'\nPajak Rp'+fmt(Math.round(tax))+' • Tip Rp'+fmt(Math.round(tip))+'\nTotal Rp'+fmt(Math.round(grand))+'\nPer orang ('+n+'): Rp'+fmt(Math.round(grand/n))};['total','orang','pajak','tip'].forEach(i=>$('#'+i).oninput=calc);$('#cp').onclick=()=>copyText($('#o').textContent);calc()}},
 {id:'memori',cat:'main',ic:'▦',t:'Game Memori',d:'Cocokkan 6 pasang simbol',html:`<p class="desc">Balik dua kartu. Cocokkan semua pasangan sesedikit mungkin langkah.</p><div class="mem" id="board" role="group" aria-label="Papan game memori"></div><div class="out" id="o">Langkah: 0 • Pasangan: 0/6</div><button class="btn" id="go">Acak ulang</button>`,init(){const SYM=['●','▲','■','◆','★','♥'];let first=null,lock=false,moves=0,pairs=0;const start=()=>{first=null;lock=false;moves=0;pairs=0;const deck=[...SYM,...SYM].sort(()=>Math.random()-.5);$('#board').innerHTML='';deck.forEach((sym,i)=>{const b=document.createElement('button');b.textContent='?';b.dataset.sym=sym;b.setAttribute('aria-label','Kartu '+(i+1)+' tertutup');b.onclick=()=>{if(lock||b.classList.contains('open')||b.classList.contains('done'))return;b.textContent=sym;b.classList.add('open');b.setAttribute('aria-label','Kartu terbuka '+sym);playSfx('pop');if(!first){first=b;return}moves++;if(first.dataset.sym===sym){first.classList.replace('open','done');b.classList.replace('open','done');pairs++;playSfx('success');first=null;if(pairs===6){$('#o').textContent='Menang dalam '+moves+' langkah! Main lagi?';toast('Menang!');return}}else{lock=true;const a=first;first=null;setTimeout(()=>{a.textContent='?';b.textContent='?';a.setAttribute('aria-label','Kartu tertutup');b.setAttribute('aria-label','Kartu tertutup');a.classList.remove('open');b.classList.remove('open');lock=false},650)}$('#o').textContent='Langkah: '+moves+' • Pasangan: '+pairs+'/6'};$('#board').appendChild(b)});$('#o').textContent='Langkah: 0 • Pasangan: 0/6'};$('#go').onclick=start;start()}},
 {id:'json',cat:'tulis',ic:'{}',t:'JSON Rapih',d:'Format, minify & cek JSON',html:`<label for="txt">JSON</label><textarea id="txt" class="mono">{"nama":"Madinz","tools":30,"gratis":true}</textarea><button class="btn" id="fmtBtn">Rapikan</button><button class="btn alt" id="minBtn">Minify</button><button class="btn alt" id="cp">Salin hasil</button><div class="out mono" id="o" aria-live="polite"></div>`,init(){const run=(min,silent)=>{try{const v=JSON.parse($('#txt').value);$('#o').textContent=min?JSON.stringify(v):JSON.stringify(v,null,2);if(!silent){toast('JSON valid');playSfx('success')}}catch(e){$('#o').textContent='JSON tidak valid: '+e.message;playSfx('bong')}};$('#fmtBtn').onclick=()=>run(false);$('#minBtn').onclick=()=>run(true);$('#cp').onclick=()=>copyText($('#o').textContent);run(false,true)}},
-{id:'chat',cat:'gen',ic:'AI',t:'Chat AI',d:'Chat AI SubQ Savant, pakai API key kamu',html:`<p class="desc">Provider SubQ Savant (model subq-savant-1.5). Tempel API key kamu sekali, tersimpan hanya di browser ini (localStorage), tidak pernah dikirim ke server kami.</p><label for="ak">API key SubQ</label><input id="ak" type="password" placeholder="sk-…" autocomplete="off"><div class="row" style="margin-top:10px"><button class="btn" id="saveKey">Simpan key</button><button class="btn alt" id="delKey">Hapus key &amp; riwayat</button></div><label for="eff">Effort</label><select id="eff"><option value="low">Low (cepat)</option><option value="high">High (mendalam)</option></select><div class="chat-head" style="border:1px solid rgba(201,162,75,.35);border-radius:20px 20px 0 0;margin-top:18px"><span class="dot" aria-hidden="true"></span><div><h2>Obrolan</h2><div class="sub">Online · jawab Bahasa Indonesia</div></div></div><div id="log" class="chat-log" style="border:1px solid rgba(201,162,75,.35);border-top:0;max-height:58dvh;overflow-y:auto;scroll-behavior:smooth" aria-live="polite"></div><div class="chat-inputbar" style="position:static;margin:12px 0 4px"><div id="lamp"></div><div class="chat-inputrow"><label for="msg" style="position:absolute;left:-9999px">Pesan</label><textarea id="msg" rows="2" placeholder="Tulis pertanyaanmu…"></textarea><button class="chat-send" id="send" aria-label="Kirim pesan">↑</button></div></div>`,init(){const log=$('#log');let hist=[];try{hist=JSON.parse(localStorage.getItem('chatHist')||'[]')}catch(e){}let typing=false;const CONTOH=['Jelaskan fotosintesis dengan sederhana','Buatkan pantun tentang kopi','Ide bisnis modal kecil di kampus','Ringkas teks ini jadi 3 poin'];const teksM=m=>Array.isArray(m.content)?m.content.filter(x=>x.type==='text').map(x=>x.text).join(' ')+(m.lampiran&&m.lampiran.length?'\n📎 '+m.lampiran.join(', '):''):m.content;const draw=()=>{if(!hist.length&&!typing){log.innerHTML='<div class="chat-empty"><div class="emblem" aria-hidden="true">✦</div><h3>Mau tanya apa hari ini?</h3><p>Tanya apa aja, atau lampirkan gambar, video, dan file. AI siap bantu.</p><div class="prompt-grid">'+CONTOH.map(p=>'<button type="button" class="prompt-chip">'+p+'</button>').join('')+'</div></div>';log.querySelectorAll('.prompt-chip').forEach(c=>c.onclick=()=>{$('#msg').value=c.textContent;$('#msg').focus()});return}log.innerHTML=hist.map(m=>window.__chatRowHTML(m.role,teksM(m),m.ts,m.role!=='user'&&String(m.content).startsWith('Gagal:'))).join('')+(typing?window.__typingHTML():'');log.lastElementChild&&log.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})};draw();const lamp=window.__lampiran($('#lamp'),{toast:toast,dropEl:$('#msg'),pasteEl:$('#msg')});if(localStorage.getItem('subqKey'))$('#ak').placeholder='Key tersimpan di browser ini';$('#saveKey').onclick=()=>{const k=$('#ak').value.trim();if(!k){toast('Tempel API key dulu');return}localStorage.setItem('subqKey',k);$('#ak').value='';$('#ak').placeholder='Key tersimpan di browser ini';toast('Key tersimpan lokal');playSfx('success')};$('#delKey').onclick=()=>{localStorage.removeItem('subqKey');localStorage.removeItem('chatHist');hist=[];lamp.clear();draw();toast('Key & riwayat dihapus')};$('#send').onclick=async()=>{const key=localStorage.getItem('subqKey')||$('#ak').value.trim();const text=$('#msg').value.trim();if(!key){toast('Isi API key dulu');return}if(lamp.busy()){toast('Lampiran masih diproses');return}if(!text&&!lamp.count()){toast('Tulis pesan atau lampirkan file dulu');return}const parts=lamp.parts();hist.push({role:'user',ts:Date.now(),lampiran:lamp.labels(),content:parts.length?[{type:'text',text:text||'Tolong lihat lampiran ini dan jelaskan isinya.'}].concat(parts):text});lamp.clear();$('#msg').value='';typing=true;draw();const btn=$('#send');btn.disabled=true;btn.textContent='…';try{let res=await fetch('https://api.subq.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'subq-savant-1.5',messages:hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:'))).map(m=>({role:m.role,content:m.content})),reasoning_effort:$('#eff').value})});if(res.status===404||res.status===400){res=await fetch('https://api.subq.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'subq-savant-latest',messages:hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:'))).map(m=>({role:m.role,content:m.content}))})})}if(!res.ok)throw new Error('API '+res.status);const d=await res.json();const ans=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'(jawaban kosong)';hist.push({role:'assistant',ts:Date.now(),content:ans});playSfx('pop')}catch(e){hist.push({role:'assistant',ts:Date.now(),content:'Gagal: '+e.message+'. Cek API key dan koneksi, lalu coba lagi.'});playSfx('bong')}localStorage.setItem('chatHist',JSON.stringify(window.__sanitizeHist(hist)));typing=false;draw();btn.disabled=false;btn.textContent='↑'};$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#send').click()}})}},
+{id:'chat',cat:'gen',ic:'AI',t:'Chat AI',d:'Chat AI SubQ Savant, pakai API key kamu',html:`<p class="desc">Provider SubQ Savant (model subq-savant-1.5). Tempel API key kamu sekali, tersimpan hanya di browser ini (localStorage), tidak pernah dikirim ke server kami.</p><label for="ak">API key SubQ</label><input id="ak" type="password" placeholder="sk-…" autocomplete="off"><div class="row" style="margin-top:10px"><button class="btn" id="saveKey">Simpan key</button><button class="btn alt" id="delKey">Hapus key &amp; riwayat</button></div><label for="eff">Effort</label><select id="eff"><option value="low">Low (cepat)</option><option value="high">High (mendalam)</option></select><div class="chat-head" style="border:1px solid rgba(201,162,75,.35);border-radius:20px 20px 0 0;margin-top:18px"><span class="dot" aria-hidden="true"></span><div><h2>Obrolan</h2><div class="sub">Online · jawab Bahasa Indonesia</div></div></div><div id="log" class="chat-log" style="border:1px solid rgba(201,162,75,.35);border-top:0;max-height:58dvh;overflow-y:auto;scroll-behavior:smooth" aria-live="polite"></div><div class="chat-inputbar" style="position:static;margin:12px 0 4px"><div id="lamp"></div><div class="chat-inputrow"><label for="msg" style="position:absolute;left:-9999px">Pesan</label><textarea id="msg" rows="2" placeholder="Tulis pertanyaanmu…"></textarea><button class="chat-send" id="send" aria-label="Kirim pesan">↑</button></div></div>`,init(){const log=$('#log');let hist=[];try{hist=JSON.parse(localStorage.getItem('chatHist')||'[]')}catch(e){}let typing=false;const CONTOH=['Jelaskan fotosintesis dengan sederhana','Buatkan pantun tentang kopi','Ide bisnis modal kecil di kampus','Ringkas teks ini jadi 3 poin'];const teksM=m=>Array.isArray(m.content)?m.content.filter(x=>x.type==='text').map(x=>x.text).join(' ')+(m.lampiran&&m.lampiran.length?'\n📎 '+m.lampiran.join(', '):''):m.content;const draw=()=>{if(!hist.length&&!typing){log.innerHTML='<div class="chat-empty"><div class="emblem" aria-hidden="true">✦</div><h3>Mau tanya apa hari ini?</h3><p>Tanya apa aja, atau lampirkan gambar, video, dan file. AI siap bantu.</p><div class="prompt-grid">'+CONTOH.map(p=>'<button type="button" class="prompt-chip">'+p+'</button>').join('')+'</div></div>';log.querySelectorAll('.prompt-chip').forEach(c=>c.onclick=()=>{$('#msg').value=c.textContent;$('#msg').focus()});return}log.innerHTML=hist.map(m=>window.__chatRowHTML(m.role,teksM(m),m.ts,m.role!=='user'&&String(m.content).startsWith('Gagal:'))).join('')+(typing?window.__typingHTML():'');log.lastElementChild&&log.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})};draw();const lamp=window.__lampiran($('#lamp'),{toast:toast,dropEl:$('#msg'),pasteEl:$('#msg')});if(localStorage.getItem('subqKey'))$('#ak').placeholder='Key tersimpan di browser ini';$('#saveKey').onclick=()=>{const k=$('#ak').value.trim();if(!k){toast('Tempel API key dulu');return}localStorage.setItem('subqKey',k);$('#ak').value='';$('#ak').placeholder='Key tersimpan di browser ini';toast('Key tersimpan lokal');playSfx('success')};$('#delKey').onclick=()=>{localStorage.removeItem('subqKey');localStorage.removeItem('chatHist');hist=[];lamp.clear();draw();toast('Key & riwayat dihapus')};$('#send').onclick=async()=>{const key=localStorage.getItem('subqKey')||$('#ak').value.trim();const text=$('#msg').value.trim();if(!key){toast('Isi API key dulu');return}if(lamp.busy()){toast('Lampiran masih diproses');return}if(!text&&!lamp.count()){toast('Tulis pesan atau lampirkan file dulu');return}const parts=lamp.parts();hist.push({role:'user',ts:Date.now(),lampiran:lamp.labels(),content:parts.length?[{type:'text',text:text||'Tolong lihat lampiran ini dan jelaskan isinya.'}].concat(parts):text});lamp.clear();$('#msg').value='';typing=true;draw();const btn=$('#send');btn.disabled=true;btn.classList.add('is-loading');btn.textContent='…';try{let res=await fetch('https://api.subq.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'subq-savant-1.5',messages:hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:'))).map(m=>({role:m.role,content:m.content})),reasoning_effort:$('#eff').value})});if(res.status===404||res.status===400){res=await fetch('https://api.subq.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'subq-savant-latest',messages:hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:'))).map(m=>({role:m.role,content:m.content}))})})}if(!res.ok)throw new Error('API '+res.status);const d=await res.json();const ans=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'(jawaban kosong)';hist.push({role:'assistant',ts:Date.now(),content:ans});playSfx('pop')}catch(e){hist.push({role:'assistant',ts:Date.now(),content:'Gagal: '+e.message+'. Cek API key dan koneksi, lalu coba lagi.'});playSfx('bong')}localStorage.setItem('chatHist',JSON.stringify(window.__sanitizeHist(hist)));typing=false;draw();btn.disabled=false;btn.classList.remove('is-loading');btn.textContent='↑'};$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#send').click()}})}},
 ];
 
 /* ---------- navigasi aplikasi ---------- */
@@ -1096,6 +1149,57 @@ document.addEventListener('keydown',function(e){
   var all=[hub].concat(btns),j=all.indexOf(document.activeElement);
   all[(j+(e.shiftKey?-1:1)+all.length)%all.length].focus()}
 });
+})();
+</script>
+
+<script>
+/* microinteraction: ripple, tilt kartu, magnetic button, checkmark sukses */
+(function(){
+'use strict';
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var fine=matchMedia('(pointer:fine)').matches;
+/* ripple halus */
+if(!reduced)document.addEventListener('pointerdown',function(e){
+ var b=e.target.closest&&e.target.closest('.btn,.cta,.chip,.chips button,.iconbtn,.prompt-chip,.menu-grid button,.chat-new,.back,nav button');
+ if(!b||b.disabled)return;
+ var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.1;
+ var s=document.createElement('span');s.className='ripple';
+ s.style.width=s.style.height=d+'px';
+ s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
+ b.appendChild(s);setTimeout(function(){s.remove()},600);
+});
+/* tilt ringan kartu + magnetic button (desktop) */
+if(!reduced&&fine){
+ document.addEventListener('pointermove',function(e){
+  var card=e.target.closest&&e.target.closest('.card,.kartu,.orang');
+  if(card&&!(card.classList.contains('rv')&&!card.classList.contains('in'))){card.classList.remove('rv','in');
+   var r=card.getBoundingClientRect();
+   var dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+   card.style.transform='perspective(800px) rotateY('+(dx*5)+'deg) rotateX('+(-dy*5)+'deg) translateY(-4px)';
+  }
+  var btn=e.target.closest&&e.target.closest('.cta,.hero .btn');
+  if(btn){var br=btn.getBoundingClientRect();
+   var bx=(e.clientX-br.left)/br.width-.5,by=(e.clientY-br.top)/br.height-.5;
+   btn.style.transform='translate('+(bx*7)+'px,'+(by*5-2)+'px)'}
+ });
+ document.addEventListener('pointerout',function(e){
+  var card=e.target.closest&&e.target.closest('.card,.kartu,.orang');
+  if(card&&!card.contains(e.relatedTarget))card.style.transform='';
+  var btn=e.target.closest&&e.target.closest('.cta,.hero .btn');
+  if(btn&&!btn.contains(e.relatedTarget))btn.style.transform='';
+ });
+}
+/* success checkmark animasi */
+var pop=document.createElement('div');pop.id='checkPop';pop.setAttribute('aria-hidden','true');
+pop.innerHTML='<svg viewBox="0 0 52 52"><path d="M12 27 L22 37 L41 15"/></svg>';
+document.body.appendChild(pop);
+window.__successCheck=function(){if(reduced)return;
+ pop.classList.remove('on');void pop.offsetWidth;pop.classList.add('on')};
+var toastEl=document.querySelector('.toast');
+if(toastEl)new MutationObserver(function(){
+ if(toastEl.classList.contains('on')&&/tersimpan|berhasil|ditambah|selesai|tersalin/i.test(toastEl.textContent))
+  window.__successCheck();
+}).observe(toastEl,{attributes:true,attributeFilter:['class'],childList:true,characterData:true});
 })();
 </script>
 </body>
