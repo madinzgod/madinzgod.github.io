@@ -3,151 +3,245 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MADINZGOD — Testnet Hunter & 3D Creator</title>
-<meta name="description" content="MADINZGOD — garap testnet, berburu airdrop, dan bikin konten animasi 3D absurd.">
+<title>MADINZGOD — Kreator Animasi 3D Absurd</title>
+<meta name="description" content="MADINZGOD — kreator animasi 3D absurd dan konten reels. Helm panci, ayam roket, dan ide-ide yang makin lama makin nggak masuk akal.">
+<meta property="og:title" content="MADINZGOD">
+<meta property="og:description" content="Kreator animasi 3D absurd. Satu ide gila, satu menit, satu video.">
+<meta property="og:type" content="website">
 <style>
   :root{
-    --bg:#07080d; --card:#10121c; --line:#23263a;
-    --text:#f2f3f8; --muted:#9aa0b8;
-    --gold:#f5c542; --violet:#8b5cf6; --cyan:#22d3ee;
+    --bg:#06060b; --card:rgba(255,255,255,.035); --line:rgba(255,255,255,.09);
+    --text:#f4f4f8; --muted:#a3a6bb;
+    --gold:#f5c542; --violet:#8b5cf6; --cyan:#22d3ee; --pink:#f472b6;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{
-    background:var(--bg); color:var(--text);
+  body{background:var(--bg);color:var(--text);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    line-height:1.6; overflow-x:hidden;
-  }
-  .glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+    line-height:1.65;overflow-x:hidden}
+  ::selection{background:var(--gold);color:#171106}
+
+  /* latar: grid + aurora bergerak */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bg::before{content:"";position:absolute;inset:-50%;
     background:
-      radial-gradient(600px 400px at 15% 0%, rgba(139,92,246,.22), transparent 60%),
-      radial-gradient(700px 450px at 90% 20%, rgba(34,211,238,.14), transparent 60%),
-      radial-gradient(500px 500px at 50% 110%, rgba(245,197,66,.10), transparent 60%);
-  }
-  main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:0 20px 64px}
-  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-  .logo{font-weight:900;letter-spacing:.18em;font-size:15px}
+      radial-gradient(560px 380px at 18% 12%, rgba(139,92,246,.30), transparent 62%),
+      radial-gradient(640px 420px at 85% 22%, rgba(34,211,238,.18), transparent 62%),
+      radial-gradient(520px 520px at 50% 95%, rgba(245,197,66,.14), transparent 62%);
+    animation:drift 22s ease-in-out infinite alternate}
+  .bg::after{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);
+            mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+  @keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 20px 72px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:24px 0}
+  .logo{font-weight:900;letter-spacing:.22em;font-size:15px}
   .logo span{color:var(--gold)}
-  nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:20px}
-  nav a:hover{color:var(--text)}
-  .hero{padding:72px 0 56px;text-align:center}
-  .badge{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.03);
-    color:var(--muted);border-radius:999px;padding:6px 14px;font-size:13px;margin-bottom:26px}
-  .badge b{color:var(--cyan);font-weight:600}
-  h1{font-size:clamp(44px,11vw,92px);font-weight:900;letter-spacing:.04em;line-height:1.02;
-    background:linear-gradient(100deg,#fff 20%,var(--gold) 55%,var(--violet) 90%);
+  nav .menu a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:20px}
+  nav .menu a:hover{color:var(--text)}
+  @media(max-width:560px){nav .menu a{margin-left:14px;font-size:13px}}
+
+  .hero{padding:64px 0 40px;text-align:center}
+  .avatar{width:104px;height:104px;margin:0 auto 26px;border-radius:50%;
+    display:grid;place-items:center;font-size:44px;font-weight:900;letter-spacing:.02em;
+    background:conic-gradient(from 210deg,var(--gold),var(--pink),var(--violet),var(--cyan),var(--gold));
+    animation:spinring 9s linear infinite;position:relative}
+  .avatar::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#0b0b14}
+  .avatar b{position:relative;background:linear-gradient(100deg,#fff,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  @keyframes spinring{to{filter:hue-rotate(360deg)}}
+  .badge{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--muted);border-radius:999px;padding:6px 16px;font-size:13px;margin-bottom:24px}
+  .badge i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;
+    margin-right:8px;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  h1{font-size:clamp(46px,12vw,104px);font-weight:900;letter-spacing:.03em;line-height:1;
+    background:linear-gradient(100deg,#fff 15%,var(--gold) 42%,var(--pink) 68%,var(--violet) 95%);
+    background-size:220% 100%;
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    animation:rise .9s ease both}
-  .tagline{margin:22px auto 0;max-width:560px;color:var(--muted);font-size:clamp(16px,4.4vw,19px);
-    animation:rise .9s .15s ease both}
+    animation:shine 6s ease-in-out infinite alternate,rise .9s ease both;
+    filter:drop-shadow(0 0 34px rgba(245,197,66,.22))}
+  @keyframes shine{from{background-position:0% 50%}to{background-position:100% 50%}}
+  .role{margin-top:16px;font-size:clamp(15px,4.4vw,19px);font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--cyan);animation:rise .9s .12s ease both}
+  .tagline{margin:18px auto 0;max-width:600px;color:var(--muted);
+    font-size:clamp(16px,4.4vw,18.5px);animation:rise .9s .22s ease both}
   .tagline b{color:var(--text)}
-  .cta{margin-top:34px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
-    animation:rise .9s .3s ease both}
-  .btn{display:inline-block;padding:13px 26px;border-radius:12px;font-weight:700;font-size:15px;
+  .cta{margin-top:36px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+    animation:rise .9s .34s ease both}
+  .btn{display:inline-block;padding:14px 28px;border-radius:14px;font-weight:800;font-size:15px;
     text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
-  .btn:hover{transform:translateY(-2px)}
+  .btn:hover{transform:translateY(-3px)}
   .btn-gold{background:linear-gradient(100deg,var(--gold),#e8a91c);color:#171106;
-    box-shadow:0 8px 28px rgba(245,197,66,.28)}
-  .btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.03)}
-  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-  section{margin-top:64px}
-  h2{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
-  .grid{display:grid;grid-template-columns:1fr;gap:16px}
-  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;
-    transition:transform .15s ease,border-color .15s ease}
-  .card:hover{transform:translateY(-3px);border-color:#363b5c}
-  .card .icon{font-size:30px;margin-bottom:12px}
-  .card h3{font-size:18px;margin-bottom:6px}
+    box-shadow:0 10px 34px rgba(245,197,66,.32)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.04)}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+  .stats{margin-top:52px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px 10px;text-align:center;backdrop-filter:blur(6px)}
+  .stat b{display:block;font-size:clamp(20px,6vw,30px);font-weight:900;color:var(--gold)}
+  .stat small{color:var(--muted);font-size:12.5px;letter-spacing:.04em}
+
+  section{margin-top:76px}
+  .kicker{font-size:12.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);
+    margin-bottom:10px;font-weight:800}
+  h2{font-size:clamp(26px,6.5vw,38px);font-weight:900;line-height:1.15;margin-bottom:16px}
+  .lead{color:var(--muted);max-width:680px;font-size:16.5px}
+  .lead b{color:var(--text)}
+
+  .skills{display:grid;grid-template-columns:1fr;gap:16px;margin-top:28px}
+  @media(min-width:640px){.skills{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;
+    backdrop-filter:blur(6px);transition:transform .18s ease,border-color .18s ease}
+  .card:hover{transform:translateY(-4px);border-color:rgba(245,197,66,.45)}
+  .card .icon{font-size:34px;margin-bottom:14px}
+  .card h3{font-size:18.5px;margin-bottom:7px}
   .card p{color:var(--muted);font-size:14.5px}
-  .card a{display:inline-block;margin-top:14px;color:var(--cyan);text-decoration:none;
-    font-weight:600;font-size:14px}
-  .card a:hover{text-decoration:underline}
-  .pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;
-    border-radius:999px;padding:3px 10px;margin-bottom:12px}
-  .pill-live{background:rgba(34,211,238,.14);color:var(--cyan)}
-  .pill-soon{background:rgba(245,197,66,.14);color:var(--gold)}
-  .links{display:flex;flex-direction:column;gap:12px}
-  .link-row{display:flex;justify-content:space-between;align-items:center;
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:16px 20px;text-decoration:none;color:var(--text);font-weight:600;
-    transition:border-color .15s ease,transform .15s ease}
-  .link-row:hover{border-color:#363b5c;transform:translateY(-2px)}
+  .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;
+    padding:4px 12px;color:var(--muted)}
+
+  .featured{margin-top:28px;border-radius:24px;padding:2px;
+    background:linear-gradient(120deg,var(--gold),var(--pink),var(--violet),var(--cyan));
+    background-size:240% 240%;animation:shine 7s ease-in-out infinite alternate}
+  .featured-in{background:#0a0a13;border-radius:22px;padding:30px 26px}
+  .pill{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;
+    border-radius:999px;padding:4px 12px;background:rgba(245,197,66,.15);color:var(--gold);
+    margin-bottom:16px}
+  .featured h3{font-size:clamp(23px,6vw,34px);font-weight:900;line-height:1.2;margin-bottom:12px}
+  .featured p{color:var(--muted);font-size:15.5px;max-width:640px}
+  .featured .meta{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+  .featured .meta span{font-size:13px;color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:6px 13px;background:rgba(255,255,255,.04)}
+  .more{margin-top:16px;color:var(--muted);font-size:14.5px}
+  .more b{color:var(--cyan)}
+
+  .links{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+  .link-row{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:17px 22px;text-decoration:none;color:var(--text);font-weight:700;
+    backdrop-filter:blur(6px);transition:border-color .15s ease,transform .15s ease}
+  .link-row:hover{border-color:rgba(245,197,66,.5);transform:translateY(-2px)}
   .link-row small{color:var(--muted);font-weight:400}
-  .link-row .arrow{color:var(--gold)}
-  footer{margin-top:72px;text-align:center;color:var(--muted);font-size:13.5px}
-  footer b{color:var(--text)}
-  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+  .link-row .arrow{color:var(--gold);font-weight:900}
+
+  footer{margin-top:84px;text-align:center;color:var(--muted);font-size:13.5px}
+  footer b{color:var(--text);letter-spacing:.14em}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
   .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="glow"></div>
+<div class="bg"></div>
+<canvas id="stars"></canvas>
 <main>
   <nav>
     <div class="logo">MADINZ<span>GOD</span></div>
-    <div>
-      <a href="#project">Project</a>
+    <div class="menu">
+      <a href="#tentang">Tentang</a>
+      <a href="#karya">Karya</a>
       <a href="#kontak">Kontak</a>
     </div>
   </nav>
 
   <header class="hero">
-    <div class="badge">⚡ lagi aktif garap <b>testnet season</b></div>
+    <div class="avatar"><b>M</b></div>
+    <div class="badge"><i></i>lagi aktif bikin konten</div>
     <h1>MADINZGOD</h1>
-    <p class="tagline"><b>Crypto &amp; testnet hunter</b> yang juga bikin
-      <b>konten animasi 3D absurd</b>. Garap quest tiap hari, berburu snapshot,
-      sesekali melempar ayam roket ke helm panci.</p>
+    <p class="role">Kreator Animasi 3D Absurd</p>
+    <p class="tagline">Halo, gue <b>MadinzGod</b>. Gue bikin <b>video reels animasi 3D</b>
+      dari ide-ide what-if yang makin lama makin nggak masuk akal — lengkap sama
+      voice, musik, dan efek tabrakan slow-motion.</p>
     <div class="cta">
-      <a class="btn btn-gold" href="#project">Lihat project</a>
+      <a class="btn btn-gold" href="#karya">Lihat karya gue</a>
       <a class="btn btn-ghost" href="#kontak">Hubungi gue</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3D</b><small>animasi kartun</small></div>
+      <div class="stat"><b>60 dtk</b><small>format reels</small></div>
+      <div class="stat"><b>100%</b><small>absurd</small></div>
     </div>
   </header>
 
-  <section id="project" class="reveal">
-    <h2>Project yang lagi digarap</h2>
-    <div class="grid">
+  <section id="tentang" class="reveal">
+    <p class="kicker">Tentang gue</p>
+    <h2>Ide gila, dieksekusi serius.</h2>
+    <p class="lead">Gue percaya pertanyaan paling bodoh sekalipun layak dijawab pakai
+      animasi. <b>“Bisakah helm panci menahan serangan ayam roket?”</b> — yaudah,
+      dibikin beneran. Satu ide, satu menit, satu video vertikal yang siap upload:
+      karakter 3D, voice Bahasa Indonesia, musik latar, sound effect, dan caption
+      yang sinkron. Santai orangnya, niat karyanya.</p>
+
+    <div class="skills">
       <div class="card">
-        <span class="pill pill-live">LIVE</span>
-        <div class="icon">🥚</div>
-        <h3>MineOnChain Egg #1224</h3>
-        <p>Egg mining on-chain di network INK. Autopilot jalan, balance MINE
-           nambah tiap block. Rank terus naik, streak dijaga jangan sampai putus.</p>
-        <a href="https://mineonchain.pro/m/1224" target="_blank" rel="noopener">Cek egg-nya →</a>
-      </div>
-      <div class="card">
-        <span class="pill pill-live">SEASON 0</span>
-        <div class="icon">🏦</div>
-        <h3>REAL Finance Testnet</h3>
-        <p>Quest RWA testnet sampai snapshot. Daily check-in, swap, dan quest
-           on-chain dikerjakan konsisten tiap 24 jam pakai wallet burner.</p>
-        <a href="https://testnet.quests.real.finance" target="_blank" rel="noopener">Lihat quest-nya →</a>
-      </div>
-      <div class="card">
-        <span class="pill pill-soon">KONTEN</span>
         <div class="icon">🎬</div>
-        <h3>Reels Animasi 3D Absurd</h3>
-        <p>Video vertikal 1 menit gaya what-if: helm panci vs ayam roket,
-           meriam semangka, dan musuh terakhir bernama ibu cari panci rendang.</p>
-        <a href="#kontak">Minta link-nya →</a>
+        <h3>Animasi 3D What-If</h3>
+        <p>Karakter kartun 3D, prop absurd, tabrakan slow-motion, dan payoff yang
+           nggak ketebak. Format explainer, isinya kekacauan.</p>
+        <div class="tags"><span class="tag">three.js</span><span class="tag">kartun 3D</span><span class="tag">slow-motion</span></div>
       </div>
       <div class="card">
-        <span class="pill pill-soon">NEXT</span>
-        <div class="icon">🛰️</div>
-        <h3>Testnet Berikutnya</h3>
-        <p>Slot buat garapan selanjutnya. Yang penting: mulai dari awal,
-           daily jangan bolong, snapshot jangan kelewat.</p>
-        <a href="#kontak">Kasih info garapan →</a>
+        <div class="icon">🎙️</div>
+        <h3>Voice &amp; Musik</h3>
+        <p>Narasi Bahasa Indonesia yang ngegas, musik latar original, dan SFX
+           boing, tong panci, sampai sirene ayam. Semua diracik sendiri.</p>
+        <div class="tags"><span class="tag">voice over</span><span class="tag">musik original</span><span class="tag">SFX</span></div>
+      </div>
+      <div class="card">
+        <div class="icon">📱</div>
+        <h3>Konten Reels</h3>
+        <p>Video vertikal 9:16 yang dirancang buat berhentiin jempol orang:
+           hook di detik pertama, caption 1–3 kata, ending yang bikin komen.</p>
+        <div class="tags"><span class="tag">9:16</span><span class="tag">caption sinkron</span><span class="tag">hook</span></div>
+      </div>
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>Ide Absurd</h3>
+        <p>Premis what-if yang eskalasinya makin gila tiap 10 detik. Kalau idenya
+           masih masuk akal, berarti belum cukup jauh.</p>
+        <div class="tags"><span class="tag">what-if</span><span class="tag">komedi</span><span class="tag">storytelling</span></div>
       </div>
     </div>
   </section>
 
+  <section id="karya" class="reveal">
+    <p class="kicker">Karya unggulan</p>
+    <h2>Yang lagi rame di kepala gue.</h2>
+    <div class="featured">
+      <div class="featured-in">
+        <span class="pill">★ KARYA UNGGULAN</span>
+        <h3>“Bisakah helm panci menahan serangan ayam roket?”</h3>
+        <p>Ayam pertama terpental kayak bakso nyasar. Ayam kedua datang bawa meriam
+           semangka. Ayam ketiga? Roket botol plus sirene darurat. Helm pancinya
+           tetap nggak retak… tapi ada satu musuh yang nggak bisa dilawan helm
+           apa pun: ibu yang lagi cari panci buat masak rendang.</p>
+        <div class="meta">
+          <span>⏱️ 60 detik</span><span>📱 720×1280</span>
+          <span>🎙️ Voice Indonesia</span><span>🎵 Musik + SFX original</span>
+        </div>
+      </div>
+    </div>
+    <p class="more">Karya berikutnya lagi dimasak. Punya ide what-if paling absurd?
+       <b>Lempar ke kontak gue</b> — yang paling gila bisa jadi video selanjutnya.</p>
+  </section>
+
   <section id="kontak" class="reveal">
-    <h2>Kontak &amp; link</h2>
+    <p class="kicker">Kontak &amp; link</p>
+    <h2>Mampir, jangan sungkan.</h2>
     <div class="links">
-      <!-- Ganti href di bawah ini dengan link aslimu -->
+      <!-- Ganti href + @username di bawah ini dengan link aslimu -->
       <a class="link-row" href="https://x.com/" target="_blank" rel="noopener">
         <span>𝕏 &nbsp;Twitter / X</span><small>@username</small><span class="arrow">→</span>
+      </a>
+      <a class="link-row" href="https://instagram.com/" target="_blank" rel="noopener">
+        <span>📸 &nbsp;Instagram</span><small>@username</small><span class="arrow">→</span>
       </a>
       <a class="link-row" href="https://t.me/" target="_blank" rel="noopener">
         <span>✈️ &nbsp;Telegram</span><small>@username</small><span class="arrow">→</span>
@@ -155,22 +249,44 @@
       <a class="link-row" href="https://github.com/madinzgod" target="_blank" rel="noopener">
         <span>🐙 &nbsp;GitHub</span><small>madinzgod</small><span class="arrow">→</span>
       </a>
-      <a class="link-row" href="https://instagram.com/" target="_blank" rel="noopener">
-        <span>📸 &nbsp;Instagram</span><small>@username</small><span class="arrow">→</span>
-      </a>
     </div>
   </section>
 
   <footer>
     <b>MADINZGOD</b> · madinzgod.cv<br>
-    Dibangun santai, digarap serius. DYOR, bukan saran finansial.
+    Dibangun santai, digarap serius. Helm panci tetap tak terkalahkan.
   </footer>
 </main>
 <script>
+  // reveal saat scroll
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), {threshold: .12});
+  }), {threshold: .1});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // partikel bintang ringan
+  const cv = document.getElementById('stars'), ctx = cv.getContext('2d');
+  let W, H, pts = [];
+  function size(){
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    const n = Math.min(90, Math.floor(W * H / 16000));
+    pts = Array.from({length: n}, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.6 + .4, s: Math.random() * .25 + .05,
+      o: Math.random() * .6 + .2, ph: Math.random() * 6.28
+    }));
+  }
+  size(); addEventListener('resize', size);
+  (function tick(t){
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts){
+      p.y -= p.s; if (p.y < -4){ p.y = H + 4; p.x = Math.random() * W; }
+      const tw = .55 + .45 * Math.sin(t / 900 + p.ph);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29);
+      ctx.fillStyle = 'rgba(255,255,255,' + (p.o * tw).toFixed(3) + ')'; ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })(0);
 </script>
 </body>
 </html>
