@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kelas F — Fantastic Class 2026</title>
 <meta name="description" content="Website Kelas F: jadwal kuliah, tugas, materi, kalender akademik, dan kalkulator IPK.">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#ffd23f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -608,13 +608,76 @@ nav.bottom{background:#14121c!important}
 *{transition-duration:.12s!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="no-header">
+/* tanpa header: hanya tombol Menu melayang, sembunyi scroll turun */
+#menuBtn{position:fixed;top:12px;right:12px;z-index:90;background:#ffd23f!important;color:#141414!important;border:3px solid #141414;border-radius:999px;box-shadow:3px 3px 0 #141414;font:800 14px -apple-system,"Segoe UI",Roboto,sans-serif;padding:9px 16px;cursor:pointer;transition:transform .18s ease}
+#menuBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}
+#menuBtn .navbadge{top:-9px;right:-6px}
+body.header-hide #menuBtn{transform:translateY(-170%)}
+nav#navBawah{display:none!important}
+body{padding-left:0!important;padding-bottom:24px}
+main{padding-top:60px;margin:0 auto}
+@media(min-width:900px){main{padding-top:64px}}
+</style>
+
+<style id="neubrutalism-final">
+/* FULL NEUBRUTALISM ringan: flat, border 3px, shadow keras, nol animasi terus, nol blur */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
+body{background:#fff6e5!important;background-image:radial-gradient(#1414142e 1.6px,transparent 1.7px)!important;background-size:22px 22px!important;color:#141414!important}
+h1,h2,h3,.besar{font-family:"Arial Black","Segoe UI",system-ui,sans-serif!important;color:#141414!important;text-transform:uppercase;letter-spacing:0!important}
+.hero{background:#ffd23f!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:7px 7px 0 #141414!important}
+#v-jadwal .hero{background:#7cc7ff!important}#v-tugas .hero{background:#ff8fab!important}
+#v-materi .hero{background:#8ff0c8!important}#v-kelas .hero{background:#ffb35c!important}
+#v-ipk .hero{background:#c9a7ff!important}#v-chat .hero{background:#7cc7ff!important}
+.hero h1{font-size:clamp(36px,9vw,68px)!important;line-height:1.02!important}
+.hero h1 .hl,.hero h1 em{background:#ff8fab!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important;padding:0 10px;display:inline-block;transform:rotate(-1.5deg);font-style:normal}
+.hero p,.hero .lede,.eyebrow,.hero-meta{color:#141414!important}
+.eyebrow{font-weight:900!important;letter-spacing:1.5px!important;text-transform:uppercase}
+.book-wrap,.orb-wrap,.hero canvas{display:none!important}
+.hero-grid{grid-template-columns:1fr!important}
+.stiker,.sticker{position:absolute;right:14px;top:14px;background:#8ff0c8!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:3px 3px 0 #141414!important;font-family:"Arial Black",sans-serif!important;transform:rotate(3deg);padding:5px 9px;font-size:12px;z-index:2}
+.marquee{background:#141414!important;color:#ffd23f!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:5px 5px 0 #141414}
+.marquee span,.marquee .track{animation:none!important;padding-left:0!important}
+.kartu,.card,.item,.orang,.foto,.stats .card,#toolBody,.sheet,.bungkus-tabel{background:#fffdf7!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:6px 6px 0 #141414!important}
+.kartu.w-kuning,.stats .card:nth-child(1){background:#ffd23f!important}
+.kartu.w-pink,.stats .card:nth-child(2){background:#ff8fab!important}
+.kartu.w-biru{background:#7cc7ff!important}.kartu.w-mint,.stats .card:nth-child(3){background:#8ff0c8!important}
+.kartu.w-oranye{background:#ffb35c!important}.kartu.w-ungu{background:#c9a7ff!important}
+.grid .card:nth-child(4n+1){background:#ffd23f!important}.grid .card:nth-child(4n+2){background:#ff8fab!important}
+.grid .card:nth-child(4n+3){background:#7cc7ff!important}.grid .card:nth-child(4n){background:#8ff0c8!important}
+.card h3,.kartu h2,.kartu h3{color:#141414!important}
+.btn,.cta,.chip,.chips button,.iconbtn,.chat-new,.prompt-chip,.menu-grid button,.back{border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important;font-weight:900!important}
+.btn,.cta{background:#ffd23f!important;color:#141414!important}
+.cta.ghost,.btn.putih,.chip,.chips button{background:#fffdf7!important;color:#141414!important}
+.btn.biru{background:#7cc7ff!important}.btn.pink{background:#ff8fab!important}.btn.mint{background:#8ff0c8!important}
+.chips button.on,.chip[aria-pressed="true"]{background:#141414!important;color:#ffd23f!important}
+.btn:active,.cta:active,.chip:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #141414!important}
+input,select,textarea{background:#fff!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important}
+th{background:#ffd23f!important;color:#141414!important}th,td{border:2px solid #141414!important}
+.avatar,.msg-ava{background:#ffd23f!important;color:#141414!important;border:3px solid #141414!important;border-radius:50%!important;box-shadow:3px 3px 0 #141414!important}
+#fab{background:#ff8fab!important;color:#141414!important;border:3px solid #141414!important;border-radius:999px!important;box-shadow:4px 4px 0 #141414!important;font-weight:900!important}
+.toast{background:#141414!important;color:#ffd23f!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important}
+nav.bottom{background:#fffdf7!important;border-top:3px solid #141414!important}
+nav.bottom button{color:#141414!important}nav.bottom button[aria-current="page"]{background:#ffd23f!important}
+/* chat tetap rapi, font enak, gaya neubrutal */
+.chat-shell,.chat-log{background:#fff6e5!important;color:#141414!important}
+.chat-head{background:#7cc7ff!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important}
+.chat-bubble{background:#fffdf7!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important;font-family:-apple-system,"Segoe UI",Inter,Roboto,sans-serif!important;font-size:15.5px!important;line-height:1.65!important}
+.msg-row.me .chat-bubble,.msg-row.user .chat-bubble{background:#ffd23f!important}
+.chat-inputbar{background:#fffdf7!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:5px 5px 0 #141414!important}
+.chat-send{background:#ffd23f!important;color:#141414!important;border:3px solid #141414!important;border-radius:50%!important;box-shadow:3px 3px 0 #141414!important}
+.chat-copy{background:#fffdf7!important;color:#141414!important;border:2px solid #141414!important;border-radius:0!important}
+/* radial neubrutal */
+#radialBack{background:rgba(20,20,20,.45)!important}
+.radial-item,.radial-hub{background:#fffdf7!important;color:#141414!important;border:3px solid #141414!important;box-shadow:4px 4px 0 #141414!important}
+.radial-item:nth-child(odd){background:#ffd23f!important}.radial-item:nth-child(even){background:#8ff0c8!important}
+.radial-hub{background:#ff8fab!important}
+.radial-item.aktif{background:#7cc7ff!important}
+@media(max-width:600px){.stiker,.sticker{position:static;display:inline-block;margin-bottom:10px;transform:rotate(-2deg)}}
+</style>
 </head>
 <body>
-<header>
- <div class="logo">F</div>
- <div><div style="font-family:var(--font)" id="hNama">Kelas F</div><div class="sub" id="hSub">Website kelas kuliah</div></div>
- <div class="sp"></div><div class="chip" id="hJam">--:--</div><button class="btn putih" id="menuBtn" type="button" aria-label="Buka menu tab" aria-haspopup="dialog" style="position:relative;padding:6px 14px;font-size:20px;line-height:1">⋮</button>
-</header>
+<button id="menuBtn" type="button" aria-label="Buka menu" aria-haspopup="dialog">◎ Menu</button>
 <main>
 <!-- BERANDA -->
 <section class="view on" id="v-beranda">
@@ -755,7 +818,7 @@ const CONFIG={
  namaKelas:"Kelas F",
  prodi:"S1 Pendidikan Bahasa Inggris",
  universitas:"Universitas Sultan Ageng Tirtayasa (Untirta)",
- semester:"Semester (contoh)",
+ semester:"",
  pengumuman:[
   {judul:"Selamat datang di Kelas F",isi:"Website kelas ini masih memakai data contoh. Ganti jadwal, anggota, dan link di objek CONFIG.",tag:"Info"},
   {judul:"Cek deadline tiap hari",isi:"Tugas, makalah, dan presentasi yang belum selesai muncul di tab Tugas.",tag:"Pengingat"},
@@ -815,14 +878,9 @@ const ambil=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
 const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const WARNA=["w-kuning","w-pink","w-biru","w-mint","w-oranye","w-ungu"];
-/* header */
-$("#hNama").textContent=CONFIG.namaKelas;
-$("#hSub").textContent=CONFIG.prodi+" • "+CONFIG.semester;
-$("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+", "+CONFIG.semester+". Jadwal kuliah, tugas, materi, dan kalender akademik dalam satu tempat.";
+$("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+". Jadwal kuliah, tugas, materi, dan kalender akademik dalam satu tempat.";
 $("#kelasSub").textContent="Anggota, struktur kelas, kalender akademik, dan galeri "+CONFIG.namaKelas+".";
-$("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas+" • data contoh, ganti di CONFIG";
-function jam(){const d=new Date();$("#hJam").textContent=HARI[d.getDay()]+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
-jam();setInterval(jam,30000);
+$("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
 const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["tugas","✓","Tugas"],["materi","▤","Materi"],["kelas","◉","Kelas"],["ipk","★","IPK"],["chat","✦","Chat AI"]];
 $("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
@@ -1212,7 +1270,7 @@ window.__lampiran=function(el,opts){
 })();
 </script>
 <script>
-/* menu tab via tombol ⋮ header (pengganti bottom nav di HP) + Chat AI umum */
+/* menu radial via tombol Menu melayang + Chat AI umum */
 (function(){
 'use strict';
 const $m=s=>document.querySelector(s);
@@ -1230,8 +1288,8 @@ function bukaMenu(){
  document.querySelectorAll('[data-menu-tab]').forEach(b=>b.onclick=()=>{
   window.__closeSheet();window.__skel(320);keTab(b.dataset.menuTab);
   document.dispatchEvent(new CustomEvent('kelas-tab'))})}
-$m('#menuBtn').addEventListener('click',bukaMenu);
-/* badge tugas di tombol ⋮ */
+/* navigasi hanya tombol Menu radial */
+/* badge tugas di tombol Menu */
 function badgeMenu(){let n=0;try{n=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
  .filter(t=>!t.selesai).length}catch(e){}
  const btn=$m('#menuBtn');let b=btn.querySelector('.navbadge');
@@ -1416,19 +1474,16 @@ document.addEventListener('click',function(e){
 (function(){
 'use strict';
 var ITEMS=[['#navBawah [data-tab="beranda"]','⌂','Beranda'],['#navBawah [data-tab="jadwal"]','▦','Jadwal'],['#navBawah [data-tab="tugas"]','✓','Tugas'],['#navBawah [data-tab="materi"]','▤','Materi'],['#navBawah [data-tab="kelas"]','◉','Kelas'],['#navBawah [data-tab="ipk"]','★','IPK'],['#navBawah [data-tab="chat"]','✦','Chat AI']], HUB='F';
-var header=document.querySelector('body>header');
-if(!header)return;
-var trig=document.createElement('button');
-trig.type='button';trig.className='radial-trigger';trig.id='radialBtn';
-trig.innerHTML='◎ Radial';trig.setAttribute('aria-haspopup','dialog');
-trig.setAttribute('aria-expanded','false');trig.setAttribute('aria-label','Buka menu radial');
-header.appendChild(trig);
+var trig=document.querySelector('#menuBtn');
+if(!trig)return;
+trig.setAttribute('aria-haspopup','dialog');
+trig.setAttribute('aria-expanded','false');trig.setAttribute('aria-label','Buka menu');
 var back=document.createElement('div');back.id='radialBack';
 var menu=document.createElement('div');menu.id='radial';
 menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','true');
-menu.setAttribute('aria-label','Menu radial');menu.setAttribute('aria-hidden','true');
+menu.setAttribute('aria-label','Menu');menu.setAttribute('aria-hidden','true');
 var hub=document.createElement('button');hub.type='button';hub.className='radial-hub';
-hub.innerHTML=HUB+'<small>TUTUP ×</small>';hub.setAttribute('aria-label','Tutup menu radial');
+hub.innerHTML=HUB+'<small>TUTUP ×</small>';hub.setAttribute('aria-label','Tutup menu');
 menu.appendChild(hub);
 var btns=ITEMS.map(function(it,i){
  var b=document.createElement('button');b.type='button';b.className='radial-item';
