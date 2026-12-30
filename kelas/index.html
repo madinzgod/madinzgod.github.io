@@ -372,6 +372,7 @@ background-size:220% 100%;animation:shimmer 1s linear infinite}
   <p class="meta" id="chatKeyStatus"></p></div>
  <div class="kartu"><h2>Obrolan</h2>
   <div id="chatLog" aria-live="polite" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px"></div>
+  <div id="chatLampiran"></div>
   <label for="chatMsg">Pesan</label>
   <textarea id="chatMsg" rows="3" placeholder="Tulis pertanyaanmu… (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
   <div class="baris">
@@ -693,6 +694,159 @@ window.__ptrRefresh=function(){window.__skel(420);
 </script>
 
 <script>
+/* ===== Lampiran Chat AI: gambar, video (frame), file dokumen =====
+   Gambar PNG/JPEG/WebP -> image_url data URI (kompres maks 1600px).
+   PDF/Word/teks/Markdown/CSV/TSV/JSON/XML -> file part file_data raw base64.
+   Video -> 6 frame tersebar sebagai gambar. Audio/format lain -> teks bila bisa,
+   kalau tidak pesan jelas belum didukung. Total request dijaga di bawah 25MiB. */
+(function(){
+'use strict';
+const DOC_EXT=['pdf','doc','docx','txt','md','markdown','csv','tsv','json','xml'];
+const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+const extOf=n=>(n.split('.').pop()||'').toLowerCase();
+function readAsDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();
+ r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();
+ i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function imagePart(file){
+ if(file.size>20*1048576)throw new Error('gambar lebih dari 20 MB');
+ const url=URL.createObjectURL(file);
+ try{const img=await loadImg(url);
+  const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.max(1,Math.round(img.naturalWidth*scale)),
+        h=Math.max(1,Math.round(img.naturalHeight*scale));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);
+  x.drawImage(img,0,0,w,h);
+  const keepPng=file.type==='image/png'&&file.size<2*1048576&&scale===1;
+  const data=cv.toDataURL(keepPng?'image/png':'image/jpeg',.85);
+  return{parts:[{type:'image_url',image_url:{url:data}}],thumb:data,
+         note:w+'×'+h};
+ }finally{URL.revokeObjectURL(url)}}
+async function videoParts(file){
+ if(file.size>100*1048576)throw new Error('video lebih dari 100 MB');
+ const url=URL.createObjectURL(file);
+ const v=document.createElement('video');
+ v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+ try{
+  await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('video tidak bisa dibaca browser ini')),12000);
+   v.onloadedmetadata=()=>{clearTimeout(t);res()};v.onerror=()=>{clearTimeout(t);rej(new Error('format video tidak didukung browser ini'))}});
+  const dur=v.duration;if(!isFinite(dur)||dur<=0)throw new Error('durasi video tidak terbaca');
+  const N=6,parts=[{type:'text',text:'Berikut '+N+' frame dari video "'+file.name+
+   '" (durasi '+Math.round(dur)+' detik), diambil tersebar dari awal sampai akhir. '+
+   'Anggap ini potongan-potongan videonya dan jawab berdasarkan frame-frame ini.'}];
+  let thumb=null;
+  for(let i=0;i<N;i++){
+   const t=dur*(i+.5)/N;
+   await new Promise(res=>{const to=setTimeout(res,4000);
+    v.onseeked=()=>{clearTimeout(to);res()};try{v.currentTime=t}catch(e){clearTimeout(to);res()}});
+   const scale=Math.min(1,1024/Math.max(v.videoWidth||640,v.videoHeight||360));
+   const cv=document.createElement('canvas');
+   cv.width=Math.max(1,Math.round((v.videoWidth||640)*scale));
+   cv.height=Math.max(1,Math.round((v.videoHeight||360)*scale));
+   cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+   const data=cv.toDataURL('image/jpeg',.8);
+   if(!thumb)thumb=data;
+   parts.push({type:'image_url',image_url:{url:data}})}
+  return{parts:parts,thumb:thumb,note:N+' frame • '+Math.round(dur)+' dtk'};
+ }finally{URL.revokeObjectURL(url);v.removeAttribute('src')}}
+async function filePart(file){
+ if(file.size>12*1048576)throw new Error('file lebih dari 12 MB (batas request 25 MiB)');
+ const data=await readAsDataURL(file);
+ return{parts:[{type:'file',filename:file.name,file_data:String(data).split(',')[1]||''}],
+        thumb:null,note:extOf(file.name).toUpperCase()}}
+async function textPart(file){
+ if(file.size>2*1048576)throw new Error('format belum didukung dan file terlalu besar untuk dibaca sebagai teks');
+ const txt=await file.text();
+ const printable=(txt.match(/[\x09\x0a\x0d\x20-\x7e\u00a0-\uffff]/g)||[]).length;
+ if(!txt.length||printable/txt.length<.9)
+  throw new Error('format "'+(extOf(file.name)||file.type||'ini')+'" belum didukung. Coba gambar, video, PDF, Word, atau file teks.');
+ return{parts:[{type:'text',text:'Isi file "'+file.name+'":\n'+txt.slice(0,100000)}],
+        thumb:null,note:'dibaca sebagai teks'}}
+async function process(file){
+ const type=file.type||'',ext=extOf(file.name);
+ if(type.startsWith('image/'))return imagePart(file);
+ if(type.startsWith('video/'))return videoParts(file);
+ if(DOC_EXT.includes(ext))return filePart(file);
+ if(type.startsWith('audio/'))
+  throw new Error('audio belum didukung model. Kirim transkrip teksnya, atau screenshot/foto terkait.');
+ return textPart(file)}
+/* riwayat aman disimpan: buang base64 besar, sisakan teks + nama lampiran */
+window.__sanitizeHist=function(hist){return hist.slice(-30).map(m=>{
+ if(!Array.isArray(m.content))return m;
+ const teks=m.content.filter(p=>p.type==='text').map(p=>p.text).join(' ');
+ return{role:m.role,content:teks||'(lampiran)',lampiran:m.lampiran||[]}})};
+window.__lampiran=function(el,opts){
+ opts=opts||{};const toast=opts.toast||function(){};
+ if(!document.querySelector('#lampiran-css')){
+  const st=document.createElement('style');st.id='lampiran-css';
+  st.textContent='.lamp-wrap{margin:12px 0}.lamp-btn{border:3px solid #111;border-radius:12px;'+
+  'background:#fff;color:#111;font-weight:900;padding:11px 18px;min-height:50px;cursor:pointer;'+
+  'box-shadow:4px 4px 0 rgba(0,0,0,.85);font:inherit}.lamp-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}'+
+  '.lamp-hint{font-size:13px;font-weight:600;opacity:.75;margin:8px 0 0}'+
+  '.lamp-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}'+
+  '.lamp-item{position:relative;display:flex;align-items:center;gap:9px;border:3px solid #111;'+
+  'border-radius:12px;background:#fff;color:#111;padding:7px 34px 7px 7px;box-shadow:4px 4px 0 rgba(0,0,0,.85);max-width:100%}'+
+  '.lamp-item img{width:46px;height:46px;object-fit:cover;border:2.5px solid #111;border-radius:8px}'+
+  '.lamp-item .ic{width:46px;height:46px;display:grid;place-items:center;border:2.5px solid #111;'+
+  'border-radius:8px;background:#ffc900;font-weight:900;font-size:19px}'+
+  '.lamp-item .nm{font-weight:800;font-size:13px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+  '.lamp-item .mt{font-size:12px;font-weight:600;opacity:.75}'+
+  '.lamp-item .x{position:absolute;top:-11px;right:-11px;width:28px;height:28px;border:2.5px solid #111;'+
+  'border-radius:50%;background:#ff5d5d;color:#fff;font-weight:900;cursor:pointer;line-height:1}'+
+  '.lamp-item.err{background:#ffd7d7}.lamp-drop{outline:4px dashed #ff90e8;outline-offset:3px}';
+  document.head.appendChild(st)}
+ el.innerHTML='<div class="lamp-wrap"><button type="button" class="lamp-btn">📎 Lampiran</button>'+
+  '<input type="file" multiple hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.tsv,.json,.xml">'+
+  '<p class="lamp-hint">Gambar, video, PDF, Word, atau file teks. Bisa juga drag-drop / paste gambar. Video dikirim sebagai beberapa frame.</p>'+
+  '<div class="lamp-list" aria-live="polite"></div></div>';
+ const btn=el.querySelector('.lamp-btn'),input=el.querySelector('input'),
+       list=el.querySelector('.lamp-list');
+ let items=[];
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function draw(){list.innerHTML=items.map((it,i)=>
+  '<div class="lamp-item'+(it.error?' err':'')+'">'+
+  (it.thumb?'<img src="'+it.thumb+'" alt="">':'<span class="ic">'+(it.busy?'…':'▤')+'</span>')+
+  '<span><span class="nm">'+esc(it.name)+'</span><br><span class="mt">'+
+  esc(it.error||it.note||fmtSize(it.size))+(it.error?'':' • '+fmtSize(it.size))+'</span></span>'+
+  '<button type="button" class="x" data-x="'+i+'" aria-label="Hapus lampiran">×</button></div>').join('');
+  list.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{
+   items.splice(+b.dataset.x,1);draw()})}
+ async function add(files){
+  for(const file of files){
+   if(items.filter(i=>!i.error).length>=8){toast('Maksimal 8 lampiran');break}
+   const it={name:file.name||'lampiran',size:file.size,busy:true,parts:[]};
+   items.push(it);draw();
+   try{const r=await process(file);
+    it.parts=r.parts;it.thumb=r.thumb;it.note=r.note;it.busy=false;
+    const total=items.reduce((a,x)=>a+JSON.stringify(x.parts).length,0);
+    if(total>20*1048576){it.error='total lampiran terlalu besar (batas request 25 MiB)';it.parts=[]}
+   }catch(e){it.busy=false;it.error=e.message;toast(it.name+': '+e.message)}
+   draw()}}
+ btn.onclick=()=>input.click();
+ input.onchange=()=>{add([...input.files]);input.value=''};
+ const dropEl=opts.dropEl||el,pasteEl=opts.pasteEl;
+ ['dragenter','dragover'].forEach(ev=>dropEl.addEventListener(ev,e=>{
+  e.preventDefault();dropEl.classList.add('lamp-drop')}));
+ ['dragleave','drop'].forEach(ev=>dropEl.addEventListener(ev,e=>{
+  e.preventDefault();dropEl.classList.remove('lamp-drop')}));
+ dropEl.addEventListener('drop',e=>{
+  const files=[...(e.dataTransfer&&e.dataTransfer.files||[])];
+  if(files.length)add(files)});
+ if(pasteEl)pasteEl.addEventListener('paste',e=>{
+  const files=[...(e.clipboardData&&e.clipboardData.files||[])];
+  if(files.length){e.preventDefault();add(files);toast('Gambar dari clipboard dilampirkan')}});
+ return{
+  count:()=>items.filter(i=>!i.error&&!i.busy&&i.parts.length).length,
+  busy:()=>items.some(i=>i.busy),
+  parts:()=>items.filter(i=>!i.error).flatMap(i=>i.parts),
+  labels:()=>items.filter(i=>!i.error&&i.parts.length).map(i=>i.name),
+  clear:()=>{items=[];draw()},
+  add:add};
+};
+})();
+</script>
+<script>
 /* menu tab via tombol ⋮ header (pengganti bottom nav di HP) + Chat AI umum */
 (function(){
 'use strict';
@@ -734,9 +888,13 @@ function statusKey(){const k=localStorage.getItem('fluentf_chat_key');
  $m('#chatKeyStatus').textContent=k?'API key tersimpan di browser ini. Siap chat.':
   'Belum ada API key. Tempel dulu, lalu tekan Simpan.';
  $m('#chatKey').placeholder=k?'API key sudah tersimpan (tempel untuk mengganti)':'Tempel API key…'}
+const lamp=window.__lampiran($m('#chatLampiran'),{toast:toast,dropEl:$m('#v-chat'),pasteEl:$m('#chatMsg')});
+function teksPesan(m){if(!Array.isArray(m.content))return m.content;
+ const t=m.content.filter(x=>x.type==='text').map(x=>x.text).join(' ');
+ return t+(m.lampiran&&m.lampiran.length?'\n📎 '+m.lampiran.join(', '):'')}
 function gambarChat(){$m('#chatLog').innerHTML=hist.map(m=>
  '<div class="bubble '+(m.role==='user'?'user':String(m.content).startsWith('Gagal:')?'ai err':'ai')+'">'+
- esc(m.content)+'</div>').join('');
+ esc(teksPesan(m))+'</div>').join('');
  const log=$m('#chatLog');log.lastElementChild&&log.lastElementChild.scrollIntoView({block:'nearest'})}
 $m('#chatKeySimpan').onclick=()=>{const k=$m('#chatKey').value.trim();
  if(!k){toast('Tempel API key dulu');return}
@@ -744,17 +902,23 @@ $m('#chatKeySimpan').onclick=()=>{const k=$m('#chatKey').value.trim();
  statusKey();toast('API key tersimpan di browser ini')};
 $m('#chatKeyHapus').onclick=()=>{localStorage.removeItem('fluentf_chat_key');
  $m('#chatKey').value='';statusKey();toast('API key dihapus dari browser ini')};
-$m('#chatBaru').onclick=()=>{hist=[];localStorage.removeItem('fluentf_chat_hist');
+$m('#chatBaru').onclick=()=>{hist=[];lamp.clear();localStorage.removeItem('fluentf_chat_hist');
  gambarChat();toast('Obrolan baru dimulai')};
-async function kirim(){const msg=$m('#chatMsg').value.trim();if(!msg)return;
+async function kirim(){const msg=$m('#chatMsg').value.trim();
+ if(lamp.busy()){toast('Lampiran masih diproses, tunggu sebentar');return}
+ if(!msg&&!lamp.count())return;
  const key=localStorage.getItem('fluentf_chat_key');
  if(!key){toast('Isi API key dulu di kotak atas');$m('#chatKey').focus();return}
  const btn=$m('#chatKirim');btn.disabled=true;btn.textContent='Mengirim…';
- hist.push({role:'user',content:msg});$m('#chatMsg').value='';gambarChat();
+ const parts=lamp.parts(),labels=lamp.labels();
+ hist.push({role:'user',lampiran:labels,content:parts.length?
+  [{type:'text',text:msg||'Tolong lihat lampiran ini dan jelaskan isinya.'}].concat(parts):msg});
+ lamp.clear();$m('#chatMsg').value='';gambarChat();
  const payload=model=>({method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
   body:JSON.stringify({model:model,messages:[{role:'system',content:SYS}]
-   .concat(hist.filter(m=>!String(m.content).startsWith('Gagal:')).slice(-20))})});
+   .concat(hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:')))
+   .slice(-20).map(m=>({role:m.role,content:m.content})))})});
  try{let res=await fetch('https://api.subq.ai/v1/chat/completions',payload('subq-savant-1.5'));
   if(res.status===404||res.status===400)
    res=await fetch('https://api.subq.ai/v1/chat/completions',payload('subq-savant-latest'));
@@ -764,7 +928,7 @@ async function kirim(){const msg=$m('#chatMsg').value.trim();if(!msg)return;
   hist.push({role:'assistant',content:ans});
  }catch(e){hist.push({role:'assistant',
   content:'Gagal: '+e.message+'. Cek API key dan koneksi, lalu coba lagi.'})}
- try{localStorage.setItem('fluentf_chat_hist',JSON.stringify(hist.slice(-30)))}catch(e){}
+ try{localStorage.setItem('fluentf_chat_hist',JSON.stringify(window.__sanitizeHist(hist)))}catch(e){}
  gambarChat();btn.disabled=false;btn.textContent='Kirim'}
 $m('#chatKirim').onclick=kirim;
 $m('#chatMsg').addEventListener('keydown',e=>{
