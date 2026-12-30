@@ -364,12 +364,6 @@ background-size:220% 100%;animation:shimmer 1s linear infinite}
  <div class="hero" style="background:var(--ungu)"><div class="stiker">TANYA APA AJA</div>
  <h1 style="font-size:clamp(32px,8vw,56px)">Chat AI</h1>
  <p>Asisten AI umum berbahasa Indonesia. Tanya pelajaran, minta ringkasan, brainstorming, apa aja.</p></div>
- <div class="kartu" id="chatKeyBox" style="margin-bottom:16px"><h2>API key kamu</h2>
-  <p class="meta" style="margin-bottom:8px">Tempel API key kamu sekali di sini. Key hanya disimpan di browser perangkat ini, tidak dikirim ke mana-mana selain ke layanan AI saat kamu chat.</p>
-  <div class="baris"><input id="chatKey" type="password" placeholder="Tempel API key…" aria-label="API key" autocomplete="off">
-  <button class="btn mint" type="button" id="chatKeySimpan" style="flex:none">Simpan</button>
-  <button class="btn pink" type="button" id="chatKeyHapus" style="flex:none">Hapus</button></div>
-  <p class="meta" id="chatKeyStatus"></p></div>
  <div class="kartu"><h2>Obrolan</h2>
   <div id="chatLog" aria-live="polite" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px"></div>
   <div id="chatLampiran"></div>
@@ -698,7 +692,7 @@ window.__ptrRefresh=function(){window.__skel(420);
    Gambar PNG/JPEG/WebP -> image_url data URI (kompres maks 1600px).
    PDF/Word/teks/Markdown/CSV/TSV/JSON/XML -> file part file_data raw base64.
    Video -> 6 frame tersebar sebagai gambar. Audio/format lain -> teks bila bisa,
-   kalau tidak pesan jelas belum didukung. Total request dijaga di bawah 25MiB. */
+   kalau tidak pesan jelas belum didukung. Total payload dijaga di bawah batas proxy 4 MB. */
 (function(){
 'use strict';
 const DOC_EXT=['pdf','doc','docx','txt','md','markdown','csv','tsv','json','xml'];
@@ -751,7 +745,7 @@ async function videoParts(file){
   return{parts:parts,thumb:thumb,note:N+' frame • '+Math.round(dur)+' dtk'};
  }finally{URL.revokeObjectURL(url);v.removeAttribute('src')}}
 async function filePart(file){
- if(file.size>12*1048576)throw new Error('file lebih dari 12 MB (batas request 25 MiB)');
+ if(file.size>2.8*1048576)throw new Error('file lebih dari 2,8 MB (batas kirim Chat AI 4 MB)');
  const data=await readAsDataURL(file);
  return{parts:[{type:'file',filename:file.name,file_data:String(data).split(',')[1]||''}],
         thumb:null,note:extOf(file.name).toUpperCase()}}
@@ -798,7 +792,7 @@ window.__lampiran=function(el,opts){
   document.head.appendChild(st)}
  el.innerHTML='<div class="lamp-wrap"><button type="button" class="lamp-btn">📎 Lampiran</button>'+
   '<input type="file" multiple hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.tsv,.json,.xml">'+
-  '<p class="lamp-hint">Gambar, video, PDF, Word, atau file teks. Bisa juga drag-drop / paste gambar. Video dikirim sebagai beberapa frame.</p>'+
+  '<p class="lamp-hint">Gambar, video, PDF, Word, atau file teks (total maks 4 MB). Bisa juga drag-drop / paste gambar. Video dikirim sebagai beberapa frame.</p>'+
   '<div class="lamp-list" aria-live="polite"></div></div>';
  const btn=el.querySelector('.lamp-btn'),input=el.querySelector('input'),
        list=el.querySelector('.lamp-list');
@@ -820,7 +814,7 @@ window.__lampiran=function(el,opts){
    try{const r=await process(file);
     it.parts=r.parts;it.thumb=r.thumb;it.note=r.note;it.busy=false;
     const total=items.reduce((a,x)=>a+JSON.stringify(x.parts).length,0);
-    if(total>20*1048576){it.error='total lampiran terlalu besar (batas request 25 MiB)';it.parts=[]}
+    if(total>3.6*1048576){it.error='total lampiran terlalu besar (batas kirim Chat AI 4 MB), kurangi lampirannya';it.parts=[]}
    }catch(e){it.busy=false;it.error=e.message;toast(it.name+': '+e.message)}
    draw()}}
  btn.onclick=()=>input.click();
@@ -880,14 +874,12 @@ document.addEventListener('kelas-tab',()=>setTimeout(()=>{
   const fab=$m('#fab');fab.textContent='＋ Chat Baru';
   fab.setAttribute('aria-label','Aksi utama: Chat Baru');
   fab.onclick=()=>{localStorage.removeItem('fluentf_chat_hist');gambarChat();toast('Obrolan baru dimulai')}}},60));
-/* --- Chat AI umum: key dari pengguna, localStorage saja --- */
+/* --- Chat AI umum via proxy Vercel: pengunjung langsung chat, tanpa API key --- */
+const CHAT_PROXY='https://madinzgodgithubio-fluentf-chat-verc.vercel.app/api/chat';
+try{localStorage.removeItem('fluentf_chat_key')}catch(e){}
 const SYS='Kamu asisten AI umum yang ramah dan membantu. Jawab dalam Bahasa Indonesia yang jelas dan ringkas, kecuali pengguna memakai bahasa lain. Bantu untuk belajar, menulis, brainstorming, dan pertanyaan sehari-hari.';
 let hist=[];try{hist=JSON.parse(localStorage.getItem('fluentf_chat_hist')||'[]')}catch(e){}
 if(!Array.isArray(hist))hist=[];
-function statusKey(){const k=localStorage.getItem('fluentf_chat_key');
- $m('#chatKeyStatus').textContent=k?'API key tersimpan di browser ini. Siap chat.':
-  'Belum ada API key. Tempel dulu, lalu tekan Simpan.';
- $m('#chatKey').placeholder=k?'API key sudah tersimpan (tempel untuk mengganti)':'Tempel API key…'}
 const lamp=window.__lampiran($m('#chatLampiran'),{toast:toast,dropEl:$m('#v-chat'),pasteEl:$m('#chatMsg')});
 function teksPesan(m){if(!Array.isArray(m.content))return m.content;
  const t=m.content.filter(x=>x.type==='text').map(x=>x.text).join(' ');
@@ -896,44 +888,37 @@ function gambarChat(){$m('#chatLog').innerHTML=hist.map(m=>
  '<div class="bubble '+(m.role==='user'?'user':String(m.content).startsWith('Gagal:')?'ai err':'ai')+'">'+
  esc(teksPesan(m))+'</div>').join('');
  const log=$m('#chatLog');log.lastElementChild&&log.lastElementChild.scrollIntoView({block:'nearest'})}
-$m('#chatKeySimpan').onclick=()=>{const k=$m('#chatKey').value.trim();
- if(!k){toast('Tempel API key dulu');return}
- localStorage.setItem('fluentf_chat_key',k);$m('#chatKey').value='';
- statusKey();toast('API key tersimpan di browser ini')};
-$m('#chatKeyHapus').onclick=()=>{localStorage.removeItem('fluentf_chat_key');
- $m('#chatKey').value='';statusKey();toast('API key dihapus dari browser ini')};
 $m('#chatBaru').onclick=()=>{hist=[];lamp.clear();localStorage.removeItem('fluentf_chat_hist');
  gambarChat();toast('Obrolan baru dimulai')};
 async function kirim(){const msg=$m('#chatMsg').value.trim();
  if(lamp.busy()){toast('Lampiran masih diproses, tunggu sebentar');return}
  if(!msg&&!lamp.count())return;
- const key=localStorage.getItem('fluentf_chat_key');
- if(!key){toast('Isi API key dulu di kotak atas');$m('#chatKey').focus();return}
- const btn=$m('#chatKirim');btn.disabled=true;btn.textContent='Mengirim…';
  const parts=lamp.parts(),labels=lamp.labels();
- hist.push({role:'user',lampiran:labels,content:parts.length?
-  [{type:'text',text:msg||'Tolong lihat lampiran ini dan jelaskan isinya.'}].concat(parts):msg});
- lamp.clear();$m('#chatMsg').value='';gambarChat();
- const payload=model=>({method:'POST',
-  headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-  body:JSON.stringify({model:model,messages:[{role:'system',content:SYS}]
-   .concat(hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:')))
-   .slice(-20).map(m=>({role:m.role,content:m.content})))})});
- try{let res=await fetch('https://api.subq.ai/v1/chat/completions',payload('subq-savant-1.5'));
-  if(res.status===404||res.status===400)
-   res=await fetch('https://api.subq.ai/v1/chat/completions',payload('subq-savant-latest'));
-  if(!res.ok)throw new Error('API '+res.status);
-  const d=await res.json();
-  const ans=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'(jawaban kosong)';
-  hist.push({role:'assistant',content:ans});
+ const userMsg={role:'user',lampiran:labels,content:parts.length?
+  [{type:'text',text:msg||'Tolong lihat lampiran ini dan jelaskan isinya.'}].concat(parts):msg};
+ const messages=[{role:'system',content:SYS}]
+  .concat(hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:')))
+  .slice(-19).map(m=>({role:m.role,content:m.content})),[userMsg]
+  .map(m=>({role:m.role,content:m.content})));
+ const body=JSON.stringify({messages:messages});
+ if(new Blob([body]).size>3.9*1048576){
+  toast('Lampiran kegedean, total kiriman maks 4 MB. Kurangi lampirannya ya');return}
+ const btn=$m('#chatKirim');btn.disabled=true;btn.textContent='Mengirim…';
+ hist.push(userMsg);lamp.clear();$m('#chatMsg').value='';gambarChat();
+ try{const res=await fetch(CHAT_PROXY,{method:'POST',
+   headers:{'Content-Type':'application/json'},body:body});
+  let d=null;try{d=await res.json()}catch(e){}
+  if(!res.ok)throw new Error((d&&(d.error||d.message))||
+   (res.status===413?'Lampiran kegedean, total kiriman maks 4 MB':'Chat AI lagi bermasalah ('+res.status+')'));
+  hist.push({role:'assistant',content:(d&&d.reply)||'(jawaban kosong)'});
  }catch(e){hist.push({role:'assistant',
-  content:'Gagal: '+e.message+'. Cek API key dan koneksi, lalu coba lagi.'})}
+  content:'Gagal: '+e.message+'. Cek koneksi, lalu coba lagi.'})}
  try{localStorage.setItem('fluentf_chat_hist',JSON.stringify(window.__sanitizeHist(hist)))}catch(e){}
  gambarChat();btn.disabled=false;btn.textContent='Kirim'}
 $m('#chatKirim').onclick=kirim;
 $m('#chatMsg').addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();kirim()}});
-statusKey();gambarChat();
+gambarChat();
 })();
 </script>
 </body>
