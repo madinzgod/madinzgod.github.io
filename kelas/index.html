@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kelas F — Website Kelas Kuliah</title>
+<meta name="description" content="Website Kelas F: jadwal kuliah, tugas, materi, kalender akademik, dan kalkulator IPK.">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+ --krem:#fff6e5;--tinta:#141414;--kuning:#ffd23f;--pink:#ff8fab;--biru:#7cc7ff;--mint:#8ff0c8;--oranye:#ffb35c;--ungu:#c9a7ff;--putih:#fffdf7;
+ --font:"Arial Black","Segoe UI",system-ui,sans-serif;--body:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+ --bd:3px solid var(--tinta);--sh:6px 6px 0 var(--tinta);--sh2:4px 4px 0 var(--tinta);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--krem);color:var(--tinta);font-family:var(--body);background-image:radial-gradient(#14141422 1.6px,transparent 1.7px);background-size:22px 22px;padding-bottom:96px}
+h1,h2,h3{font-family:var(--font);line-height:1.02;margin:0;overflow-wrap:break-word;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+header{position:sticky;top:0;z-index:40;background:var(--kuning);border-bottom:var(--bd);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{font-family:var(--font);font-size:22px;background:var(--putih);border:var(--bd);box-shadow:var(--sh2);padding:4px 10px;transform:rotate(-2deg)}
+header .sub{font-size:12px;font-weight:700}
+header .sp{flex:1}
+.chip{border:var(--bd);background:var(--putih);box-shadow:var(--sh2);padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+main{max-width:1060px;margin:0 auto;padding:16px 14px 30px}
+.view{display:none}.view.on{display:block;animation:masuk .28s ease}
+@keyframes masuk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{background:var(--putih);border:var(--bd);box-shadow:var(--sh);padding:22px 18px;position:relative;margin-bottom:18px}
+.hero h1{font-size:clamp(38px,10vw,76px);text-transform:uppercase}
+.hero h1 .hl{background:var(--pink);padding:0 10px;display:inline-block;transform:rotate(-1.5deg);border:var(--bd)}
+.hero p{font-size:16px;font-weight:600;max-width:620px}
+.stiker{position:absolute;right:12px;top:-14px;background:var(--mint);border:var(--bd);box-shadow:var(--sh2);font-family:var(--font);padding:6px 10px;transform:rotate(4deg);font-size:14px}
+.marquee{background:var(--tinta);color:var(--kuning);border:var(--bd);overflow:hidden;white-space:nowrap;font-family:var(--font);padding:8px 0;margin-bottom:18px}
+.marquee span{display:inline-block;padding-left:100%;animation:jalan 18s linear infinite}
+@keyframes jalan{to{transform:translateX(-100%)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.kartu{background:var(--putih);border:var(--bd);box-shadow:var(--sh);padding:16px}
+.kartu h2{font-size:22px;text-transform:uppercase;margin-bottom:10px}
+.kartu h3{font-size:17px;margin-bottom:6px}
+.w-kuning{background:var(--kuning)}.w-pink{background:var(--pink)}.w-biru{background:var(--biru)}.w-mint{background:var(--mint)}.w-oranye{background:var(--oranye)}.w-ungu{background:var(--ungu)}
+.badge{display:inline-block;border:2px solid var(--tinta);padding:1px 8px;font-size:12px;font-weight:800;background:var(--putih)}
+.badge.merah{background:#ff6b6b;color:#fff}.badge.hijau{background:var(--mint)}
+.item{border:var(--bd);background:var(--putih);box-shadow:var(--sh2);padding:12px;margin-bottom:12px}
+.item .atas{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.item .judul{font-weight:900;font-size:16px;flex:1;min-width:140px}
+.meta{font-size:13px;font-weight:600;opacity:.85;margin-top:4px}
+.btn{border:var(--bd);background:var(--kuning);box-shadow:var(--sh2);font-family:var(--font);padding:10px 14px;cursor:pointer;transition:transform .08s ease,box-shadow .08s ease}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta)}
+.btn.kecil{padding:5px 10px;font-size:13px}
+.btn.putih{background:var(--putih)}.btn.pink{background:var(--pink)}.btn.mint{background:var(--mint)}.btn.biru{background:var(--biru)}
+input,select,textarea{width:100%;border:var(--bd);background:#fff;padding:10px;box-shadow:var(--sh2);margin:4px 0 12px}
+input[type=checkbox]{width:24px;height:24px;box-shadow:none;margin:0;accent-color:#141414;flex:none}
+label{font-weight:800;font-size:13px}
+.baris{display:flex;gap:10px;flex-wrap:wrap}.baris>*{flex:1;min-width:130px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.chips button{flex:none;border:var(--bd);background:var(--putih);box-shadow:var(--sh2);font-weight:900;padding:7px 13px;cursor:pointer}
+.chips button.on{background:var(--tinta);color:var(--kuning)}
+table{width:100%;border-collapse:collapse;background:var(--putih)}
+th,td{border:2px solid var(--tinta);padding:8px;text-align:left;font-size:14px}
+th{background:var(--kuning);font-family:var(--font);font-size:13px;text-transform:uppercase}
+.bungkus-tabel{overflow-x:auto;border:var(--bd);box-shadow:var(--sh);margin-bottom:16px}
+.anggota{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.orang{border:var(--bd);box-shadow:var(--sh2);padding:12px;text-align:center;background:var(--putih)}
+.avatar{width:56px;height:56px;margin:0 auto 8px;border:var(--bd);border-radius:50%;display:grid;place-items:center;font-family:var(--font);font-size:20px}
+.galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.foto{border:var(--bd);box-shadow:var(--sh2);aspect-ratio:4/3;display:grid;place-items:center;font-family:var(--font);text-align:center;padding:10px}
+.selesai .judul{text-decoration:line-through;opacity:.55}
+.kosong{border:3px dashed var(--tinta);padding:18px;text-align:center;font-weight:800;background:#ffffff88}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--putih);border-top:var(--bd);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;border-right:2px solid var(--tinta);padding:9px 2px 8px;font-weight:900;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button:last-child{border-right:0}
+nav button .ikon{font-size:19px;line-height:1}
+nav button.on{background:var(--kuning)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);background:var(--tinta);color:var(--kuning);border:var(--bd);box-shadow:var(--sh2);font-weight:900;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:60;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.besar{font-family:var(--font);font-size:clamp(34px,9vw,56px)}
+footer{text-align:center;font-weight:700;font-size:13px;padding:10px 14px 4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">F</div>
+ <div><div style="font-family:var(--font)" id="hNama">Kelas F</div><div class="sub" id="hSub">Website kelas kuliah</div></div>
+ <div class="sp"></div><div class="chip" id="hJam">--:--</div>
+</header>
+<main>
+<!-- BERANDA -->
+<section class="view on" id="v-beranda">
+ <div class="hero"><div class="stiker">KELAS F!</div>
+  <h1>Kelas <span class="hl">F</span><br>kuliah santai,<br>deadline aman.</h1>
+  <p id="heroSub">Jadwal kuliah, tugas, materi, dan kalender akademik dalam satu tempat. Buka, cek, beres.</p>
+  <div class="baris" style="max-width:520px">
+   <button class="btn pink" data-go="jadwal">Jadwal Kuliah</button>
+   <button class="btn biru" data-go="tugas">Cek Tugas</button>
+  </div>
+ </div>
+ <div class="marquee" aria-hidden="true"><span>KELAS F ★ JADWAL ★ TUGAS ★ MATERI ★ UTS ★ UAS ★ IPK ★ KELAS F ★ JADWAL ★ TUGAS ★ MATERI ★ UTS ★ UAS ★ IPK ★&nbsp;</span></div>
+ <div class="grid">
+  <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div></div>
+  <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
+  <div class="kartu w-biru"><h2>Deadline terdekat</h2><div id="deadlineDekat"></div></div>
+  <div class="kartu w-mint"><h2>Link penting</h2><div id="linkPenting"></div></div>
+ </div>
+</section>
+
+<!-- JADWAL -->
+<section class="view" id="v-jadwal">
+ <div class="hero"><div class="stiker">SENIN–SABTU</div><h1 style="font-size:clamp(32px,8vw,56px)">Jadwal Kuliah</h1>
+ <p>Mata kuliah, dosen, SKS, dan ruang. Data contoh, ganti di objek CONFIG.</p></div>
+ <div class="chips" id="chipHari"></div>
+ <div id="jadwalIsi"></div>
+ <div class="kartu"><h2>Semua mata kuliah</h2><div class="bungkus-tabel" style="box-shadow:none"><table>
+  <thead><tr><th>Mata kuliah</th><th>Dosen</th><th>SKS</th><th>Ruang</th><th>Waktu</th></tr></thead>
+  <tbody id="tabelMatkul"></tbody></table></div>
+  <p class="meta" id="totalSks"></p></div>
+</section>
+
+<!-- TUGAS -->
+<section class="view" id="v-tugas">
+ <div class="hero"><div class="stiker">DEADLINE!</div><h1 style="font-size:clamp(32px,8vw,56px)">Tugas &amp; Deadline</h1>
+ <p>Tugas, makalah, presentasi. Tambah, centang, hapus, tersimpan di browser ini.</p></div>
+ <div class="grid">
+  <form class="kartu w-kuning" id="formTugas"><h2>Tambah tugas</h2>
+   <label>Judul tugas<input id="tJudul" required placeholder="cth. Makalah bab 3"></label>
+   <div class="baris">
+    <label>Mata kuliah<select id="tMatkul"></select></label>
+    <label>Jenis<select id="tJenis"><option>Tugas</option><option>Makalah</option><option>Presentasi</option><option>Kuis</option><option>Praktikum</option><option>Lainnya</option></select></label>
+   </div>
+   <label>Deadline<input type="datetime-local" id="tDeadline" required></label>
+   <button class="btn pink" type="submit" style="width:100%">Tambah Tugas</button>
+  </form>
+  <div class="kartu"><h2>Daftar tugas</h2>
+   <div class="chips" id="chipTugas">
+    <button data-f="semua" class="on">Semua</button><button data-f="belum">Belum</button><button data-f="selesai">Selesai</button>
+   </div>
+   <div id="daftarTugas"></div>
+  </div>
+ </div>
+</section>
+
+<!-- MATERI -->
+<section class="view" id="v-materi">
+ <div class="hero"><div class="stiker">SLIDE + CATATAN</div><h1 style="font-size:clamp(32px,8vw,56px)">Materi</h1>
+ <p>Slide, modul, dan catatan per mata kuliah. Cari cepat di bawah.</p></div>
+ <input id="cariMateri" type="search" placeholder="Cari materi / mata kuliah…" aria-label="Cari materi">
+ <div id="daftarMateri"></div>
+</section>
+
+<!-- KELAS -->
+<section class="view" id="v-kelas">
+ <div class="hero"><div class="stiker">ANGGOTA</div><h1 style="font-size:clamp(32px,8vw,56px)">Kelas F</h1>
+ <p id="kelasSub">Anggota, struktur kelas, kalender akademik, dan galeri.</p></div>
+ <div class="kartu" style="margin-bottom:16px"><h2>Struktur kelas</h2><div class="grid" id="struktur"></div></div>
+ <div class="kartu" style="margin-bottom:16px"><h2>Anggota kelas</h2>
+  <input id="cariAnggota" type="search" placeholder="Cari nama anggota…" aria-label="Cari anggota">
+  <div class="anggota" id="daftarAnggota"></div></div>
+ <div class="kartu w-biru" style="margin-bottom:16px"><h2>Kalender akademik</h2><div id="kalender"></div></div>
+ <div class="kartu"><h2>Galeri</h2><div class="galeri" id="galeri"></div>
+  <p class="meta">Placeholder rapi, ganti dengan foto kelas asli nanti.</p></div>
+</section>
+
+<!-- IPK -->
+<section class="view" id="v-ipk">
+ <div class="hero"><div class="stiker">HITUNG IPK</div><h1 style="font-size:clamp(32px,8vw,56px)">Kalkulator IPK</h1>
+ <p>Masukkan mata kuliah, SKS, dan nilai huruf. IP semester langsung keluar.</p></div>
+ <div class="grid">
+  <form class="kartu w-mint" id="formIpk"><h2>Tambah mata kuliah</h2>
+   <label>Mata kuliah<input id="iNama" required placeholder="cth. Kalkulus"></label>
+   <div class="baris">
+    <label>SKS<input id="iSks" type="number" min="1" max="6" value="3" required></label>
+    <label>Nilai<select id="iNilai"><option>A</option><option>AB</option><option>B</option><option>BC</option><option>C</option><option>D</option><option>E</option></select></label>
+   </div>
+   <button class="btn" type="submit" style="width:100%">Tambah</button>
+   <button class="btn putih" type="button" id="ipkContoh" style="width:100%;margin-top:10px">Isi contoh semester</button>
+  </form>
+  <div class="kartu w-kuning"><h2>IP semester</h2>
+   <div class="besar" id="ipHasil">0.00</div>
+   <p class="meta" id="ipMeta">Belum ada mata kuliah.</p>
+   <div id="daftarIpk"></div>
+   <button class="btn pink kecil" id="ipkReset" type="button">Reset semua</button>
+  </div>
+ </div>
+</section>
+<footer id="kaki">Kelas F</footer>
+</main>
+<nav id="navBawah" aria-label="Navigasi utama"></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ================= CONFIG — GANTI DATA KELAS DI SINI ================= */
+const CONFIG={
+ namaKelas:"Kelas F",
+ prodi:"Program Studi (contoh)",
+ universitas:"Universitas (contoh)",
+ semester:"Semester (contoh)",
+ pengumuman:[
+  {judul:"Selamat datang di Kelas F",isi:"Website kelas ini masih memakai data contoh. Ganti jadwal, anggota, dan link di objek CONFIG.",tag:"Info"},
+  {judul:"Cek deadline tiap hari",isi:"Tugas, makalah, dan presentasi yang belum selesai muncul di tab Tugas.",tag:"Pengingat"},
+  {judul:"UTS dan UAS",isi:"Tanggal contoh ada di Kalender Akademik, tab Kelas. Sesuaikan dengan kalender kampus.",tag:"Akademik"}
+ ],
+ jadwal:{ /* hari: [ {matkul,dosen,sks,ruang,mulai,selesai} ] — DATA CONTOH */
+  "Senin":[{matkul:"Kalkulus",dosen:"Dr. Contoh, M.Si.",sks:3,ruang:"R.301",mulai:"08:00",selesai:"10:30"},{matkul:"Bahasa Inggris",dosen:"Contoh, M.Pd.",sks:2,ruang:"R.302",mulai:"13:00",selesai:"14:40"}],
+  "Selasa":[{matkul:"Pemrograman Dasar",dosen:"Contoh, M.Kom.",sks:3,ruang:"Lab Komputer 1",mulai:"09:00",selesai:"11:30"}],
+  "Rabu":[{matkul:"Statistika",dosen:"Dr. Contoh, M.Si.",sks:3,ruang:"R.305",mulai:"08:00",selesai:"10:30"},{matkul:"Pancasila",dosen:"Contoh, M.H.",sks:2,ruang:"R.201",mulai:"13:00",selesai:"14:40"}],
+  "Kamis":[{matkul:"Basis Data",dosen:"Contoh, M.Kom.",sks:3,ruang:"Lab Komputer 2",mulai:"10:00",selesai:"12:30"}],
+  "Jumat":[{matkul:"Kewirausahaan",dosen:"Contoh, M.M.",sks:2,ruang:"R.204",mulai:"08:00",selesai:"09:40"}],
+  "Sabtu":[{matkul:"Seminar / Kelas Pengganti",dosen:"Bergilir",sks:0,ruang:"Aula",mulai:"09:00",selesai:"11:00"}]
+ },
+ materi:[
+  {judul:"Slide Kalkulus — Limit dan Turunan",matkul:"Kalkulus",jenis:"Slide",catatan:"Contoh materi, ganti dengan link drive kelas."},
+  {judul:"Modul Pemrograman Dasar Bab 1–3",matkul:"Pemrograman Dasar",jenis:"Modul",catatan:"Variabel, percabangan, perulangan."},
+  {judul:"Catatan Statistika — Peluang",matkul:"Statistika",jenis:"Catatan",catatan:"Ringkasan rumus yang sering keluar di kuis."},
+  {judul:"Slide Basis Data — ERD dan SQL",matkul:"Basis Data",jenis:"Slide",catatan:"Contoh query untuk praktikum."},
+  {judul:"Template Makalah Kelas F",matkul:"Umum",jenis:"Template",catatan:"Format cover, daftar isi, dan sitasi."}
+ ],
+ anggota:["Andi Pratama","Budi Santoso","Citra Lestari","Dewi Anggraini","Eko Saputra","Fitri Rahmawati","Gilang Ramadhan","Hana Pertiwi","Irfan Hakim","Joko Susilo","Kania Putri","Lukman Nulhakim","Maya Sari","Nanda Rizky","Oki Firmansyah","Putri Ayu","Rian Hidayat","Sinta Dewi","Taufik Rahman","Umi Kalsum"],
+ struktur:[
+  {jabatan:"Ketua Kelas / Komting",nama:"(contoh) Andi Pratama"},
+  {jabatan:"Wakil Ketua",nama:"(contoh) Citra Lestari"},
+  {jabatan:"Sekretaris",nama:"(contoh) Dewi Anggraini"},
+  {jabatan:"Bendahara",nama:"(contoh) Fitri Rahmawati"},
+  {jabatan:"Koordinator Tugas",nama:"(contoh) Gilang Ramadhan"},
+  {jabatan:"Admin Grup / Info",nama:"(contoh) Hana Pertiwi"}
+ ],
+ kalender:[
+  {acara:"Perkuliahan dimulai",tanggal:"2027-02-08",jenis:"Akademik"},
+  {acara:"UTS (contoh)",tanggal:"2027-03-29",jenis:"Ujian"},
+  {acara:"Libur tengah semester (contoh)",tanggal:"2027-04-05",jenis:"Libur"},
+  {acara:"UAS (contoh)",tanggal:"2027-06-14",jenis:"Ujian"},
+  {acara:"Pengisian KRS semester berikut (contoh)",tanggal:"2027-07-05",jenis:"Akademik"}
+ ],
+ linkPenting:[
+  {nama:"LMS / E-Learning Kampus",url:"#",catatan:"ganti URL LMS"},
+  {nama:"Portal Akademik / SIAKAD",url:"#",catatan:"ganti URL portal"},
+  {nama:"Perpustakaan Digital",url:"#",catatan:"ganti URL perpus"},
+  {nama:"Drive Materi Kelas F",url:"#",catatan:"ganti URL drive"}
+ ],
+ galeri:["Foto kelas pertama","Presentasi kelompok","Praktikum lab","Buka bersama","Study tour","Wisuda nanti"]
+};
+/* ================= AKHIR CONFIG ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const simpan=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ambil=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const WARNA=["w-kuning","w-pink","w-biru","w-mint","w-oranye","w-ungu"];
+/* header */
+$("#hNama").textContent=CONFIG.namaKelas;
+$("#hSub").textContent=CONFIG.prodi+" • "+CONFIG.semester;
+$("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+", "+CONFIG.semester+". Jadwal kuliah, tugas, materi, dan kalender akademik dalam satu tempat.";
+$("#kelasSub").textContent="Anggota, struktur kelas, kalender akademik, dan galeri "+CONFIG.namaKelas+".";
+$("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas+" • data contoh, ganti di CONFIG";
+function jam(){const d=new Date();$("#hJam").textContent=HARI[d.getDay()]+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+jam();setInterval(jam,30000);
+/* nav */
+const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["tugas","✓","Tugas"],["materi","▤","Materi"],["kelas","◉","Kelas"],["ipk","★","IPK"]];
+$("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
+function keTab(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo({top:0,behavior:"smooth"})}
+$("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
+/* beranda */
+const hariIni=HARI[new Date().getDay()];
+$("#hariIniJudul").textContent="Kuliah "+hariIni;
+function kartuMatkul(m){return `<div class="item"><div class="atas"><span class="judul">${esc(m.matkul)}</span><span class="badge">${m.sks} SKS</span></div><div class="meta">${esc(m.mulai)}–${esc(m.selesai)} • ${esc(m.ruang)}<br>Dosen: ${esc(m.dosen)}</div></div>`}
+const kuliahHariIni=CONFIG.jadwal[hariIni]||[];
+$("#hariIni").innerHTML=kuliahHariIni.length?kuliahHariIni.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada kuliah ${esc(hariIni)}. Istirahat, atau cicil tugas.</div>`;
+$("#pengumuman").innerHTML=CONFIG.pengumuman.map(p=>`<div class="item"><div class="atas"><span class="judul">${esc(p.judul)}</span><span class="badge">${esc(p.tag)}</span></div><div class="meta">${esc(p.isi)}</div></div>`).join("");
+$("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&l.url!=="#"?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
+/* jadwal */
+let hariDipilih=CONFIG.jadwal[hariIni]?hariIni:"Senin";
+function renderChipHari(){$("#chipHari").innerHTML=Object.keys(CONFIG.jadwal).map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}">${h}${h===hariIni?" •":""}</button>`).join("")}
+function renderJadwal(){renderChipHari();const list=CONFIG.jadwal[hariDipilih]||[];
+ $("#jadwalIsi").innerHTML=list.length?list.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada jadwal ${esc(hariDipilih)}.</div>`}
+$("#chipHari").addEventListener("click",e=>{const b=e.target.closest("[data-hari]");if(b){hariDipilih=b.dataset.hari;renderJadwal()}});
+renderJadwal();
+const semuaMatkul=Object.entries(CONFIG.jadwal).flatMap(([h,arr])=>arr.map(m=>({...m,hari:h})));
+$("#tabelMatkul").innerHTML=semuaMatkul.map(m=>`<tr><td><b>${esc(m.matkul)}</b></td><td>${esc(m.dosen)}</td><td>${m.sks}</td><td>${esc(m.ruang)}</td><td>${esc(m.hari)} ${esc(m.mulai)}–${esc(m.selesai)}</td></tr>`).join("");
+$("#totalSks").textContent="Total beban contoh: "+semuaMatkul.reduce((a,m)=>a+(+m.sks||0),0)+" SKS per minggu.";
+$("#tMatkul").innerHTML=[...new Set(semuaMatkul.map(m=>m.matkul))].concat(["Umum"]).map(m=>`<option>${esc(m)}</option>`).join("");
+/* tugas */
+let tugas=ambil("fluentf_tugas",null);
+if(!Array.isArray(tugas)){const besok=new Date(Date.now()+864e5);besok.setHours(23,59,0,0);
+ tugas=[{id:Date.now(),judul:"(contoh) Makalah bab 1",matkul:"Umum",jenis:"Makalah",deadline:besok.toISOString().slice(0,16),selesai:false}];simpan("fluentf_tugas",tugas)}
+let filterTugas="semua";
+function sisaWaktu(dl){const ms=new Date(dl)-Date.now();if(isNaN(ms))return{teks:"",kelas:""};
+ if(ms<0)return{teks:"lewat deadline",kelas:"merah"};
+ const j=Math.floor(ms/36e5),h=Math.floor(j/24);
+ if(h>=1)return{teks:h+" hari "+(j%24)+" jam lagi",kelas:h<=1?"merah":""};
+ if(j>=1)return{teks:j+" jam lagi",kelas:"merah"};
+ return{teks:Math.max(1,Math.floor(ms/6e4))+" menit lagi",kelas:"merah"}}
+function renderTugas(){
+ const urut=[...tugas].sort((a,b)=>(a.selesai-b.selesai)||(new Date(a.deadline)-new Date(b.deadline)));
+ const tampil=urut.filter(t=>filterTugas==="semua"||(filterTugas==="selesai")===!!t.selesai);
+ $("#daftarTugas").innerHTML=tampil.length?tampil.map(t=>{const s=sisaWaktu(t.deadline);
+  return `<div class="item ${t.selesai?"selesai":""}"><div class="atas">
+   <input type="checkbox" data-centang="${t.id}" ${t.selesai?"checked":""} aria-label="Tandai selesai">
+   <span class="judul">${esc(t.judul)}</span><span class="badge">${esc(t.jenis)}</span>
+   ${t.selesai?'<span class="badge hijau">selesai</span>':`<span class="badge ${s.kelas}">${esc(s.teks)}</span>`}
+   <button class="btn kecil pink" data-hapus-tugas="${t.id}" type="button">Hapus</button></div>
+   <div class="meta">${esc(t.matkul)} • deadline ${esc(String(t.deadline).replace("T"," "))}</div></div>`}).join("")
+  :`<div class="kosong">Tidak ada tugas di filter ini. Aman.</div>`;
+ const dekat=urut.filter(t=>!t.selesai).slice(0,3);
+ $("#deadlineDekat").innerHTML=dekat.length?dekat.map(t=>{const s=sisaWaktu(t.deadline);
+  return `<div class="item"><div class="atas"><span class="judul">${esc(t.judul)}</span><span class="badge ${s.kelas}">${esc(s.teks)}</span></div><div class="meta">${esc(t.matkul)} • ${esc(t.jenis)}</div></div>`}).join("")
+  :`<div class="kosong">Semua tugas selesai. Mantap.</div>`;
+}
+$("#chipTugas").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filterTugas=b.dataset.f;$$("#chipTugas button").forEach(x=>x.classList.toggle("on",x===b));renderTugas()});
+$("#formTugas").addEventListener("submit",e=>{e.preventDefault();
+ tugas.push({id:Date.now(),judul:$("#tJudul").value.trim(),matkul:$("#tMatkul").value,jenis:$("#tJenis").value,deadline:$("#tDeadline").value,selesai:false});
+ simpan("fluentf_tugas",tugas);e.target.reset();renderTugas();toast("Tugas ditambahkan")});
+$("#daftarTugas").addEventListener("click",e=>{
+ const c=e.target.closest("[data-centang]"),h=e.target.closest("[data-hapus-tugas]");
+ if(c){const t=tugas.find(x=>x.id==c.dataset.centang);if(t)t.selesai=c.checked;simpan("fluentf_tugas",tugas);renderTugas()}
+ if(h){tugas=tugas.filter(x=>x.id!=h.dataset.hapusTugas);simpan("fluentf_tugas",tugas);renderTugas();toast("Tugas dihapus")}});
+renderTugas();setInterval(renderTugas,60000);
+/* materi */
+function renderMateri(){const q=$("#cariMateri").value.trim().toLowerCase();
+ const list=CONFIG.materi.filter(m=>!q||(m.judul+" "+m.matkul+" "+m.jenis).toLowerCase().includes(q));
+ $("#daftarMateri").innerHTML=list.length?list.map((m,i)=>`<div class="item"><div class="atas"><span class="judul">${esc(m.judul)}</span><span class="badge ${WARNA[i%6]}">${esc(m.jenis)}</span></div><div class="meta">${esc(m.matkul)} — ${esc(m.catatan)}</div></div>`).join("")
+ :`<div class="kosong">Materi tidak ketemu. Coba kata lain.</div>`}
+$("#cariMateri").addEventListener("input",renderMateri);renderMateri();
+/* kelas */
+$("#struktur").innerHTML=CONFIG.struktur.map((s,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(s.jabatan)}</div><div class="judul">${esc(s.nama)}</div></div>`).join("");
+function renderAnggota(){const q=$("#cariAnggota").value.trim().toLowerCase();
+ const list=CONFIG.anggota.filter(n=>!q||n.toLowerCase().includes(q));
+ $("#daftarAnggota").innerHTML=list.length?list.map((n,i)=>{const inisial=n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
+  return `<div class="orang"><div class="avatar ${WARNA[i%6]}">${esc(inisial)}</div><b>${esc(n)}</b><div class="meta">${esc(CONFIG.namaKelas)}</div></div>`}).join("")
+ :`<div class="kosong">Nama tidak ketemu.</div>`}
+$("#cariAnggota").addEventListener("input",renderAnggota);renderAnggota();
+$("#kalender").innerHTML=[...CONFIG.kalender].sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal)).map(k=>{
+ const t=new Date(k.tanggal+"T00:00:00"),sisa=Math.ceil((t-new Date().setHours(0,0,0,0))/864e5);
+ return `<div class="item"><div class="atas"><span class="judul">${esc(k.acara)}</span><span class="badge">${esc(k.jenis)}</span>
+ <span class="badge ${sisa<0?"":sisa<=14?"merah":"hijau"}">${sisa<0?"sudah lewat":sisa===0?"hari ini":sisa+" hari lagi"}</span></div>
+ <div class="meta">${t.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div></div>`}).join("");
+$("#galeri").innerHTML=CONFIG.galeri.map((g,i)=>`<div class="foto ${WARNA[i%6]}">${esc(g)}</div>`).join("");
+/* ipk */
+const BOBOT={A:4,AB:3.5,B:3,BC:2.5,C:2,D:1,E:0};
+let ipk=ambil("fluentf_ipk",[]);if(!Array.isArray(ipk))ipk=[];
+function renderIpk(){const totalSks=ipk.reduce((a,m)=>a+(+m.sks||0),0);
+ const ip=totalSks?ipk.reduce((a,m)=>a+(BOBOT[m.nilai]??0)*(+m.sks||0),0)/totalSks:0;
+ $("#ipHasil").textContent=ip.toFixed(2);
+ $("#ipMeta").textContent=totalSks?totalSks+" SKS • "+ipk.length+" mata kuliah • "+(ip>=3.5?"cumlaude range, gas terus":ip>=3?"aman, pertahankan":ip>=2.5?"cukup, bisa naik lagi":"semangat, semester depan balas"):"Belum ada mata kuliah.";
+ $("#daftarIpk").innerHTML=ipk.length?ipk.map((m,i)=>`<div class="item"><div class="atas"><span class="judul">${esc(m.nama)}</span><span class="badge">${m.sks} SKS</span><span class="badge w-mint">${esc(m.nilai)} (${BOBOT[m.nilai]})</span><button class="btn kecil pink" data-hapus-ipk="${i}" type="button">Hapus</button></div></div>`).join(""):`<div class="kosong">Tambah mata kuliah di samping.</div>`}
+$("#formIpk").addEventListener("submit",e=>{e.preventDefault();
+ ipk.push({nama:$("#iNama").value.trim(),sks:Math.min(6,Math.max(1,+$("#iSks").value||3)),nilai:$("#iNilai").value});
+ simpan("fluentf_ipk",ipk);$("#iNama").value="";renderIpk();toast("Mata kuliah ditambahkan")});
+$("#ipkContoh").addEventListener("click",()=>{ipk=semuaMatkul.filter(m=>m.sks>0).map(m=>({nama:m.matkul,sks:m.sks,nilai:"A"}));simpan("fluentf_ipk",ipk);renderIpk();toast("Contoh semester dimuat")});
+$("#ipkReset").addEventListener("click",()=>{ipk=[];simpan("fluentf_ipk",ipk);renderIpk();toast("IPK direset")});
+$("#daftarIpk").addEventListener("click",e=>{const b=e.target.closest("[data-hapus-ipk]");if(b){ipk.splice(+b.dataset.hapusIpk,1);simpan("fluentf_ipk",ipk);renderIpk()}});
+renderIpk();
+</script>
+</body>
+</html>
