@@ -585,6 +585,7 @@ header.top.scrolled .logo{font-size:16px}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
  .hero canvas#heroCv{display:none!important}
 }
+#skel:not(.on){visibility:hidden}#skel:not(.on) .sk{animation:none!important}
 </style>
 <script>/* LITE-PERF flag */window.__LITE__=matchMedia('(pointer:coarse)').matches||innerWidth<=900||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);if(window.__LITE__)document.documentElement.classList.add('lite');</script>
 </head>
@@ -917,7 +918,7 @@ renderIpk();
 const $f=s=>document.querySelector(s), $$f=s=>[...document.querySelectorAll(s)];
 const sheet=$f('#sheet'),back=$f('#sheetBack'),fab=$f('#fab'),ptr=$f('#ptr'),skel=$f('#skel');
 /* --- skeleton loading --- */
-let skT;window.__skel=function(ms){skel.classList.add('on');clearTimeout(skT);
+let skT;window.__skel=function(ms){if(window.__LITE__)return;skel.classList.add('on');clearTimeout(skT);
  skT=setTimeout(()=>skel.classList.remove('on'),ms||340)};
 window.__skel(480);
 /* --- bottom sheet + swipe to dismiss --- */
@@ -957,20 +958,21 @@ sheet.addEventListener('click',e=>{if(e.target.closest('[data-sheet-close]'))win
   bar.style.transform='scaleX('+(max>0?Math.min(1,y/max):0)+')'})};
  addEventListener('scroll',on,{passive:true});on()})();
 /* --- pull to refresh --- */
-window.__ptrRefresh=window.__ptrRefresh||function(){window.__skel(420)};
+window.__ptrRefresh=window.__ptrRefresh||function(){window.__skel(160)};
 (function(){let y0=null,x0=null,dy=0,active=false;
  addEventListener('touchstart',e=>{const t=e.touches[0];
-  if(window.scrollY>2||sheet.classList.contains('on')||
+  if(window.scrollY>0||sheet.classList.contains('on')||
      e.target.closest('input,textarea,select,canvas.game')){y0=null;return}
   y0=t.clientY;x0=t.clientX;dy=0;active=false},{passive:true});
  addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0];
   dy=t.clientY-y0;const dx=Math.abs(t.clientX-x0);
-  if(dy>12&&dy>dx*1.4&&window.scrollY<=2){active=true;e.preventDefault();
-   const pull=Math.min(dy*.55,96);
+  if(window.scrollY>0||dx>40){y0=null;active=false;ptr.style.transform='';return}
+  if(dy>56&&dy>dx*1.8&&window.scrollY<=0){active=true;e.preventDefault();
+   const pull=Math.min((dy-56)*.45,84);
    ptr.style.transform='translate(-50%,'+(pull-78)+'px)';
-   ptr.textContent=dy>84?'↻ Lepas untuk muat ulang':'↓ Tarik untuk muat ulang'}
+   ptr.textContent=dy>180?'↻ Lepas untuk muat ulang':'↓ Tarik lebih jauh untuk muat ulang'}
   else if(dy<-8){y0=null;ptr.style.transform=''}},{passive:false});
- addEventListener('touchend',()=>{if(y0===null)return;const go=active&&dy>84;y0=null;active=false;
+ addEventListener('touchend',()=>{if(y0===null)return;const go=active&&dy>180;y0=null;active=false;
   ptr.style.transform='';ptr.textContent='↓ Tarik untuk muat ulang';
   if(go){ptr.classList.add('spin');setTimeout(()=>ptr.classList.remove('spin'),520);
    window.__ptrRefresh()}})})();
@@ -1030,7 +1032,7 @@ function syncBadge(){let n=0;try{n=(JSON.parse(localStorage.getItem('fluentf_tug
 new MutationObserver(syncBadge).observe(document.querySelector('#daftarTugas'),{childList:true});
 syncBadge();
 /* pull to refresh: render ulang semua data tampilan */
-window.__ptrRefresh=function(){window.__skel(420);
+window.__ptrRefresh=function(){window.__skel(160);
  try{jam();renderJadwal();renderTugas();renderMateri();renderAnggota();renderIpk();syncBadge()}catch(e){}
  toast('Data dimuat ulang')};
 })();
