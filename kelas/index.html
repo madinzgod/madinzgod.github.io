@@ -479,6 +479,59 @@ transition:transform .42s cubic-bezier(.2,1.35,.35,1),opacity .25s ease,backgrou
 @media(max-width:480px){.radial-item{width:74px;height:74px;margin:-37px}.radial-hub{width:76px;height:76px;margin:-38px}}
 @media(prefers-reduced-motion:reduce){.radial-item,.radial-hub{transition:none}}
 </style>
+
+<style id="micro">
+/* ===== MICROINTERACTION (konsep TikTok @zackyarta: detail kecil terasa mahal) ===== */
+button{cursor:pointer}
+.btn,.cta,.chip,.chips button,.iconbtn,.chat-send,.prompt-chip,.menu-grid button,.radial-trigger,.chat-new,.back{
+ position:relative;overflow:hidden;transition:transform .16s cubic-bezier(.2,.9,.3,1.4),box-shadow .2s ease,background .2s ease,opacity .15s ease}
+.btn:active,.cta:active,.chip:active,.chips button:active,.iconbtn:active,.prompt-chip:active,
+.menu-grid button:active,.chat-new:active,.back:active{transform:scale(.955)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.65) 0%,rgba(232,200,119,.35) 55%,transparent 70%);
+transform:scale(0);animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.card,.kartu,.item,.orang,.foto{will-change:transform}
+.card:hover,.kartu:hover{box-shadow:0 34px 56px -30px rgba(40,32,10,.6)}
+.card .ic,.avatar{transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
+.card:hover .ic{transform:scale(1.14) rotate(-5deg)}
+.orang:hover .avatar{transform:scale(1.1) rotate(4deg)}
+.view.on{animation:viewin .38s cubic-bezier(.2,.85,.3,1) both}
+@keyframes viewin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#skel .sk{background:linear-gradient(100deg,rgba(201,162,75,.14) 35%,rgba(232,200,119,.5) 50%,rgba(201,162,75,.14) 65%)!important;
+background-size:220% 100%!important;border:1px solid rgba(201,162,75,.35)!important;box-shadow:none!important;border-radius:22px!important}
+.toast{transition:opacity .28s ease,transform .38s cubic-bezier(.2,1.35,.4,1)!important}
+input,select,textarea{transition:border-color .2s ease,box-shadow .25s ease,background .2s ease}
+input:focus,select:focus,textarea:focus{border-color:var(--gold,#c9a24b)!important;
+box-shadow:0 0 0 4px rgba(201,162,75,.28),0 14px 30px -22px rgba(120,90,20,.65)!important;outline:none!important}
+.chat-inputbar:focus-within{border-color:var(--gold,#c9a24b);box-shadow:0 0 0 4px rgba(201,162,75,.25),0 26px 48px -26px rgba(40,32,10,.6)}
+input[type=checkbox]{transition:transform .18s cubic-bezier(.2,1.6,.4,1);cursor:pointer}
+input[type=checkbox]:active{transform:scale(1.35)}
+input[type=checkbox]:checked{animation:checkpop .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes checkpop{0%{transform:scale(.6)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+nav button .ikon,nav.bottom button .d{transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+nav button:hover .ikon,nav.bottom button:hover .d{transform:translateY(-2px) scale(1.12)}
+nav button.on .ikon{animation:navpop .4s cubic-bezier(.2,1.6,.4,1)}
+.is-loading{pointer-events:none;opacity:.85}
+.is-loading::after{content:"";position:absolute;right:12px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;
+border:2.5px solid rgba(26,20,5,.3);border-top-color:#1a1405;animation:spin .7s linear infinite}
+.chat-send.is-loading::after{right:50%;margin-right:-8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#checkPop{position:fixed;left:50%;top:44%;z-index:120;width:92px;height:92px;margin:-46px;border-radius:50%;
+background:radial-gradient(circle at 32% 26%,#fff3d0,#e8c877 58%,#a37f2c);display:grid;place-items:center;
+box-shadow:0 34px 60px -22px rgba(120,90,20,.8);opacity:0;pointer-events:none;transform:scale(.4)}
+#checkPop svg{width:48px;height:48px}
+#checkPop path{stroke:#1a1405;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;
+stroke-dasharray:60;stroke-dashoffset:60}
+#checkPop.on{animation:checkin 1.15s cubic-bezier(.2,1.4,.4,1) forwards}
+#checkPop.on path{animation:draw .45s .12s ease forwards}
+@keyframes checkin{0%{opacity:0;transform:scale(.4)}22%{opacity:1;transform:scale(1.08)}34%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(.92) translateY(-8px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+a{transition:color .15s ease}
+::selection{background:rgba(232,200,119,.55)}
+@media(prefers-reduced-motion:reduce){
+ .ripple{display:none}.view.on{animation:none}input[type=checkbox]:checked{animation:none}
+ #checkPop{display:none}.is-loading::after{animation-duration:1.6s}}
+</style>
 </head>
 <body>
 <header>
@@ -1153,7 +1206,7 @@ async function kirim(){const msg=$m('#chatMsg').value.trim();
  const body=JSON.stringify({messages:messages});
  if(new Blob([body]).size>3.9*1048576){
   toast('Lampiran kegedean, total kiriman maks 4 MB. Kurangi lampirannya ya');return}
- const btn=$m('#chatKirim');btn.disabled=true;btn.textContent='…';
+ const btn=$m('#chatKirim');btn.disabled=true;btn.classList.add('is-loading');btn.textContent='…';
  userMsg.ts=Date.now();hist.push(userMsg);lamp.clear();$m('#chatMsg').value='';chatTyping=true;gambarChat();
  try{const res=await fetch(CHAT_PROXY,{method:'POST',
    headers:{'Content-Type':'application/json'},body:body});
@@ -1164,7 +1217,7 @@ async function kirim(){const msg=$m('#chatMsg').value.trim();
  }catch(e){hist.push({role:'assistant',ts:Date.now(),
   content:'Gagal: '+e.message+'. Cek koneksi, lalu coba lagi.'})}
  try{localStorage.setItem('fluentf_chat_hist',JSON.stringify(window.__sanitizeHist(hist)))}catch(e){}
- chatTyping=false;gambarChat();btn.disabled=false;btn.textContent='↑'}
+ chatTyping=false;gambarChat();btn.disabled=false;btn.classList.remove('is-loading');btn.textContent='↑'}
 $m('#chatKirim').onclick=kirim;
 $m('#chatMsg').addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();kirim()}});
@@ -1335,6 +1388,57 @@ document.addEventListener('keydown',function(e){
   var all=[hub].concat(btns),j=all.indexOf(document.activeElement);
   all[(j+(e.shiftKey?-1:1)+all.length)%all.length].focus()}
 });
+})();
+</script>
+
+<script>
+/* microinteraction: ripple, tilt kartu, magnetic button, checkmark sukses */
+(function(){
+'use strict';
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var fine=matchMedia('(pointer:fine)').matches;
+/* ripple halus */
+if(!reduced)document.addEventListener('pointerdown',function(e){
+ var b=e.target.closest&&e.target.closest('.btn,.cta,.chip,.chips button,.iconbtn,.prompt-chip,.menu-grid button,.chat-new,.back,nav button');
+ if(!b||b.disabled)return;
+ var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.1;
+ var s=document.createElement('span');s.className='ripple';
+ s.style.width=s.style.height=d+'px';
+ s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
+ b.appendChild(s);setTimeout(function(){s.remove()},600);
+});
+/* tilt ringan kartu + magnetic button (desktop) */
+if(!reduced&&fine){
+ document.addEventListener('pointermove',function(e){
+  var card=e.target.closest&&e.target.closest('.card,.kartu,.orang');
+  if(card&&!(card.classList.contains('rv')&&!card.classList.contains('in'))){card.classList.remove('rv','in');
+   var r=card.getBoundingClientRect();
+   var dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+   card.style.transform='perspective(800px) rotateY('+(dx*5)+'deg) rotateX('+(-dy*5)+'deg) translateY(-4px)';
+  }
+  var btn=e.target.closest&&e.target.closest('.cta,.hero .btn');
+  if(btn){var br=btn.getBoundingClientRect();
+   var bx=(e.clientX-br.left)/br.width-.5,by=(e.clientY-br.top)/br.height-.5;
+   btn.style.transform='translate('+(bx*7)+'px,'+(by*5-2)+'px)'}
+ });
+ document.addEventListener('pointerout',function(e){
+  var card=e.target.closest&&e.target.closest('.card,.kartu,.orang');
+  if(card&&!card.contains(e.relatedTarget))card.style.transform='';
+  var btn=e.target.closest&&e.target.closest('.cta,.hero .btn');
+  if(btn&&!btn.contains(e.relatedTarget))btn.style.transform='';
+ });
+}
+/* success checkmark animasi */
+var pop=document.createElement('div');pop.id='checkPop';pop.setAttribute('aria-hidden','true');
+pop.innerHTML='<svg viewBox="0 0 52 52"><path d="M12 27 L22 37 L41 15"/></svg>';
+document.body.appendChild(pop);
+window.__successCheck=function(){if(reduced)return;
+ pop.classList.remove('on');void pop.offsetWidth;pop.classList.add('on')};
+var toastEl=document.querySelector('.toast');
+if(toastEl)new MutationObserver(function(){
+ if(toastEl.classList.contains('on')&&/tersimpan|berhasil|ditambah|selesai|tersalin/i.test(toastEl.textContent))
+  window.__successCheck();
+}).observe(toastEl,{attributes:true,attributeFilter:['class'],childList:true,characterData:true});
 })();
 </script>
 </body>
