@@ -566,6 +566,18 @@ box-shadow:0 22px 42px -18px rgba(0,0,0,.75);display:none}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
+
+<style id="header-scroll">
+/* header ringkas + sembunyi saat scroll turun, muncul saat naik */
+header.top,body>header{transition:transform .34s cubic-bezier(.2,.9,.3,1),padding .25s ease,box-shadow .25s ease;will-change:transform}
+body.header-hide header.top,body.header-hide>header{transform:translateY(-115%)}
+body>header.scrolled{padding-top:6px;padding-bottom:6px}
+body>header.scrolled .logo{width:34px;height:34px;font-size:17px}
+body>header.scrolled .sub{display:none}
+header.top.scrolled .topin{padding-top:6px;padding-bottom:6px}
+header.top.scrolled .logo{font-size:16px}
+@media(prefers-reduced-motion:reduce){header.top,body>header{transition:none}}
+</style>
 </head>
 <body>
 <header class="top"><div class="topin">
@@ -1261,6 +1273,20 @@ btn.onclick=function(){
  deferred.userChoice.then(function(){deferred=null;btn.classList.remove('on')});
 };
 addEventListener('appinstalled',function(){btn.classList.remove('on');deferred=null});
+})();
+</script>
+
+<script>
+/* header hilang saat scroll turun, muncul saat scroll naik/di atas */
+(function(){
+'use strict';
+var anchorY=scrollY;
+addEventListener('scroll',function(){
+ var y=scrollY;
+ if(y<=140){document.body.classList.remove('header-hide');anchorY=y}
+ else if(y-anchorY>42){document.body.classList.add('header-hide');anchorY=y}
+ else if(anchorY-y>24){document.body.classList.remove('header-hide');anchorY=y}
+},{passive:true});
 })();
 </script>
 </body>
