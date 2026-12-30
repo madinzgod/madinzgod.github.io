@@ -77,6 +77,52 @@ nav button.on{background:var(--kuning)}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .besar{font-family:var(--font);font-size:clamp(34px,9vw,56px)}
 footer{text-align:center;font-weight:700;font-size:13px;padding:10px 14px 4px}
+
+@media (min-width:900px){
+ body{padding-bottom:24px;padding-left:216px}
+ header{margin-left:-216px;padding-left:230px}
+ nav{left:0;right:auto;top:0;bottom:0;width:216px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;border-top:0;border-right:var(--bd);padding:84px 0 0}
+ nav button{flex-direction:row;justify-content:flex-start;gap:12px;border-right:0;border-bottom:2px solid var(--tinta);padding:16px 20px;font-size:16px}
+ nav button .ikon{font-size:22px}
+ main{max-width:1240px;padding:22px 28px 30px}
+ .hero{padding:26px 30px}.hero h1{font-size:clamp(44px,5.2vw,72px)}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #jadwalIsi,#daftarMateri,#kalender{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #jadwalIsi .item,#daftarMateri .item,#kalender .item{margin-bottom:0}
+ .anggota{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+ .galeri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ .toast{bottom:28px}
+}
+@media (min-width:1280px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#struktur,#koordinator{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* variasi per tab, anti monoton */
+.item,.kartu,.orang,.foto{transition:transform .16s ease,box-shadow .16s ease}
+.item:hover,.orang:hover,.foto:hover{transform:translate(-2px,-2px) rotate(-.4deg);box-shadow:8px 8px 0 var(--tinta)}
+#v-jadwal .hero{background:var(--biru)}#v-tugas .hero{background:var(--pink)}
+#v-materi .hero{background:var(--mint)}#v-kelas .hero{background:var(--oranye)}#v-ipk .hero{background:var(--ungu)}
+#v-jadwal .hero .stiker{background:var(--kuning);transform:rotate(-4deg)}
+#v-tugas .hero .stiker{background:var(--biru)}#v-materi .hero .stiker{background:var(--pink)}
+#v-kelas .hero .stiker{background:var(--mint)}#v-ipk .hero .stiker{background:var(--kuning)}
+#jadwalIsi{position:relative}
+#jadwalIsi .item{border-left:14px solid var(--kuning)}
+#jadwalIsi .item:nth-child(even){border-left-color:var(--pink);transform:rotate(.35deg)}
+#daftarTugas .item:nth-child(odd){transform:rotate(-.35deg)}
+#daftarTugas .item:nth-child(even){background:#fff0f4}
+#daftarMateri .item:nth-child(3n+1){background:#eaf7ff}
+#daftarMateri .item:nth-child(3n+2){background:#eafff3;transform:rotate(.3deg)}
+#daftarMateri .item:nth-child(3n){background:#fff4e0}
+.anggota .orang:nth-child(odd){transform:rotate(-1deg)}
+.anggota .orang:nth-child(even){transform:rotate(1deg)}
+.anggota .orang:hover{transform:rotate(0) translateY(-4px) scale(1.03)}
+.galeri{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:12px}
+.galeri .foto{aspect-ratio:auto}
+.galeri .foto:nth-child(odd){grid-row:span 11}.galeri .foto:nth-child(even){grid-row:span 14}
+.galeri .foto:nth-child(3n){grid-row:span 17;transform:rotate(-1deg)}
+#v-ipk .besar{background:var(--tinta);color:var(--kuning);display:inline-block;padding:6px 18px;box-shadow:var(--sh2);transform:rotate(-1.5deg);margin-bottom:10px}
+#pengumuman .item:nth-child(odd){transform:rotate(-.4deg)}
+#linkPenting .item:nth-child(even){background:#eaf7ff}
+.chips button{transition:transform .12s ease}.chips button:hover{transform:translateY(-2px) rotate(-1deg)}
+nav button{transition:background .15s ease}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
