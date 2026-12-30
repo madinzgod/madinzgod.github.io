@@ -137,7 +137,7 @@ header.top,body>header{transition:box-shadow .2s ease}
 header.top.scrolled,body>header.scrolled{box-shadow:0 5px 0 rgba(0,0,0,.9)}
 header.top.scrolled .topin{padding-top:5px;padding-bottom:5px}
 body>header.scrolled{padding-top:5px;padding-bottom:5px}
-#sprog{position:fixed;top:0;left:0;height:6px;width:0;background:var(--fx-pink);
+#sprog{position:fixed;top:0;left:0;height:6px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--fx-pink);
 border-bottom:2px solid #111;z-index:80;pointer-events:none}
 /* bottom navigation polish: indikator aktif memantul, feedback tekan, badge */
 nav.bottom button,nav#navBawah button{transition:background .15s ease,transform .08s ease;position:relative}
@@ -567,6 +567,26 @@ header.top.scrolled .topin{padding-top:6px;padding-bottom:6px}
 header.top.scrolled .logo{font-size:16px}
 @media(prefers-reduced-motion:reduce){header.top,body>header{transition:none}}
 </style>
+
+<style id="lite-perf">
+/* LITE-PERF: HP jangan panas — matikan animasi terus-menerus & blur di layar kecil/sentuh */
+@media (pointer:coarse),(max-width:900px){
+ *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .card,.kartu,.item,.orang,.foto,header.top,body>header{will-change:auto!important}
+ .hero canvas#heroCv{display:none!important}
+ .marquee .track,.marquee span,.mq-track,.marquee-track{animation:none!important}
+ .orb,.orb-core,.book,.heroBook,#heroBook,.float,.sticker,.stiker{animation:none!important}
+ #skel{display:none!important}#skel .sk,.skel,.skeleton{animation:none!important}
+ .orb-core::after,.orb-shadow,.book-shadow{filter:none!important}
+ .card,.kartu,.item,.orang,.foto{box-shadow:0 6px 16px -10px rgba(40,32,10,.35)!important}
+ #toolBody,.sheet,.modal{box-shadow:0 10px 24px -16px rgba(40,32,10,.4)!important}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .hero canvas#heroCv{display:none!important}
+}
+</style>
+<script>/* LITE-PERF flag */window.__LITE__=matchMedia('(pointer:coarse)').matches||innerWidth<=900||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);if(window.__LITE__)document.documentElement.classList.add('lite');</script>
 </head>
 <body>
 <header>
@@ -934,7 +954,7 @@ sheet.addEventListener('click',e=>{if(e.target.closest('[data-sheet-close]'))win
  const on=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;
   const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
   if(hd)hd.classList.toggle('scrolled',y>24);
-  bar.style.width=(max>0?Math.min(100,y/max*100):0)+'%'})};
+  bar.style.transform='scaleX('+(max>0?Math.min(1,y/max):0)+')'})};
  addEventListener('scroll',on,{passive:true});on()})();
 /* --- pull to refresh --- */
 window.__ptrRefresh=window.__ptrRefresh||function(){window.__skel(420)};
@@ -1271,7 +1291,7 @@ gambarChat();
    book.style.transform='rotateY('+(-11+dx*18)+'deg) rotateX('+(4-dy*10)+'deg)'});
   hero.addEventListener('pointerleave',function(){book.style.animation='';book.style.transform=''});
  }
- if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if('IntersectionObserver' in window&&!window.__LITE__&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   var io=new IntersectionObserver(function(es){es.forEach(function(en,i){
    if(en.isIntersecting){en.target.style.transitionDelay=((i%6)*55)+'ms';en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.06});
   var watch=function(){document.querySelectorAll('.kartu,.item,.orang').forEach(function(c){
@@ -1430,7 +1450,7 @@ document.addEventListener('keydown',function(e){
 /* microinteraction: ripple, tilt kartu, magnetic button, checkmark sukses */
 (function(){
 'use strict';
-var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var reduced=window.__LITE__||matchMedia('(prefers-reduced-motion: reduce)').matches;
 var fine=matchMedia('(pointer:fine)').matches;
 /* ripple halus */
 if(!reduced)document.addEventListener('pointerdown',function(e){
