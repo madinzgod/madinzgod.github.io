@@ -881,7 +881,6 @@ main{padding-top:16px!important}
  </div>
 </section>
 <footer id="kaki">Class F</footer>
-<p style="text-align:center"><a href="/edit" id="linkEdit" style="font-weight:900;color:inherit">✎ Edit web</a></p>
 </main>
 <nav id="navBawah" aria-label="Navigasi utama"></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -966,7 +965,6 @@ function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(
 function keTab(id,push){if(id!=="edit"&&!TAB.some(t=>t[0]===id))id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic Class 2026":id==="edit"?"Edit — Class F":TAB.find(t=>t[0]===id)[2]+" — Class F");try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
-$("#linkEdit").addEventListener("click",e=>{e.preventDefault();keTab("edit")});
 addEventListener("popstate",()=>keTab(tabDariURL(),false));
 keTab(tabDariURL(),false);
 function renderSemua(){
