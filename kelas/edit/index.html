@@ -2278,6 +2278,7 @@ inp.addEventListener('change',async()=>{
  btn.disabled=false;btn.textContent='＋ Tambah Foto';await muat();
  if(typeof toast==='function')toast(ok?(keServer===ok?ok+' foto ditambahkan, tampil di semua HP':ok+' foto ditambahkan di perangkat ini'):'Foto gagal ditambahkan')});
 async function hapus(kunci){
+ if(!confirm('Yakin ingin menghapus foto?'))return;
  try{
   if(kunci.startsWith('s:'))await fetch(API+'?id='+encodeURIComponent(kunci.slice(2)),{method:'DELETE'});
   else await hapusLokal(+kunci.slice(2));
