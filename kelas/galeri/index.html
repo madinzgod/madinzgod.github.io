@@ -7,6 +7,7 @@
 <meta name="description" content="Website Class F: jadwal kuliah, materi, kalender akademik.">
 <meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic"><meta property="og:description" content="Jadwal kuliah, materi, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#fff6e5">
+<script>try{if(localStorage.getItem("classf-tema")==="gelap")document.documentElement.dataset.tema="gelap"}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -765,8 +766,46 @@ nav#navBawah{grid-template-columns:none!important;grid-auto-flow:column;grid-aut
 nav#navBawah::-webkit-scrollbar{display:none}
 @media(min-width:900px){nav#navBawah{grid-auto-flow:row;grid-auto-columns:auto;overflow-x:visible;overflow-y:auto}}
 </style>
+<style id="tema-gelap">
+/* TEMA GELAP neubrutal + tombol kanan atas, transisi melingkar dari tombol */
+#btnTema{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:95;width:48px;height:48px;border-radius:50%!important;border:3px solid #141414!important;background:#141414!important;color:#ffd23f!important;box-shadow:3px 3px 0 rgba(20,20,20,.55)!important;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#btnTema:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(20,20,20,.55)!important}
+html[data-tema=gelap] #btnTema{background:#ffd23f!important;color:#141414!important;border-color:#ffd23f!important}
+main{padding-top:70px!important}
+@media(min-width:900px){main{padding-top:76px!important}}
+::view-transition-old(root),::view-transition-new(root){animation:none!important;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}::view-transition-old(root){z-index:1}
+html[data-tema=gelap] body{background:#12121c!important;background-image:radial-gradient(#ffffff26 1.6px,transparent 1.7px)!important;background-size:22px 22px!important;color:#f5f0e6!important}
+html[data-tema=gelap] h1,html[data-tema=gelap] h2,html[data-tema=gelap] h3{color:#f5f0e6!important}
+html[data-tema=gelap] .hero h1,html[data-tema=gelap] .hero h2,html[data-tema=gelap] .hero p,html[data-tema=gelap] .hero .eyebrow,html[data-tema=gelap] .hero-meta{color:#141414!important}
+html[data-tema=gelap] .kartu,html[data-tema=gelap] .card,html[data-tema=gelap] .item,html[data-tema=gelap] .orang,html[data-tema=gelap] .foto,html[data-tema=gelap] .sheet,html[data-tema=gelap] .bungkus-tabel,html[data-tema=gelap] .edit-row,html[data-tema=gelap] .edit-preview{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:6px 6px 0 #000!important}
+html[data-tema=gelap] .kartu.w-kuning{background:#ffd23f!important;color:#141414!important}
+html[data-tema=gelap] .kartu.w-pink{background:#ff8fab!important;color:#141414!important}
+html[data-tema=gelap] .kartu.w-biru{background:#7cc7ff!important;color:#141414!important}
+html[data-tema=gelap] .kartu.w-mint{background:#8ff0c8!important;color:#141414!important}
+html[data-tema=gelap] .kartu.w-oranye{background:#ffb35c!important;color:#141414!important}
+html[data-tema=gelap] .kartu.w-ungu{background:#c9a7ff!important;color:#141414!important}
+html[data-tema=gelap] .kartu[class*=w-] h2,html[data-tema=gelap] .kartu[class*=w-] h3,html[data-tema=gelap] .kartu[class*=w-] .item{background:transparent!important;color:#141414!important;box-shadow:none!important}
+html[data-tema=gelap] .meta,html[data-tema=gelap] .orang .meta{color:#cfc9ba!important}
+html[data-tema=gelap] .kartu[class*=w-] .meta{color:#141414!important}
+html[data-tema=gelap] .btn-back,html[data-tema=gelap] .btn.putih,html[data-tema=gelap] .chip,html[data-tema=gelap] .chips button,html[data-tema=gelap] .chat-copy{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:4px 4px 0 #000!important}
+html[data-tema=gelap] .chips button.on{background:#ffd23f!important;color:#141414!important}
+html[data-tema=gelap] input,html[data-tema=gelap] select,html[data-tema=gelap] textarea{background:#12121c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:4px 4px 0 #000!important}
+html[data-tema=gelap] nav#navBawah{background:#1e1e2c!important;border-color:#000!important}
+html[data-tema=gelap] nav#navBawah button{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important}
+html[data-tema=gelap] nav#navBawah button.on{background:#ffd23f!important;color:#141414!important}
+@media(min-width:900px){html[data-tema=gelap] nav#navBawah{background:#ffd23f!important}html[data-tema=gelap] nav#navBawah::before{color:#141414}}
+html[data-tema=gelap] .chat-shell,html[data-tema=gelap] .chat-log{background:#12121c!important;color:#f5f0e6!important}
+html[data-tema=gelap] .chat-bubble{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:4px 4px 0 #000!important}
+html[data-tema=gelap] .msg-row.me .chat-bubble,html[data-tema=gelap] .msg-row.user .chat-bubble{background:#ffd23f!important;color:#141414!important}
+html[data-tema=gelap] .chat-inputbar{background:#1e1e2c!important;border-color:#000!important;box-shadow:5px 5px 0 #000!important}
+html[data-tema=gelap] td{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important}
+html[data-tema=gelap] #kaki,html[data-tema=gelap] footer{color:#cfc9ba!important}
+html[data-tema=gelap] .kosong{color:#f5f0e6!important}
+</style>
 </head>
 <body>
+<button type="button" id="btnTema" aria-label="Ganti tema gelap / terang" title="Tema gelap / terang">☾</button>
 <main>
 <!-- BERANDA -->
 <section class="view on" id="v-beranda">
@@ -2073,6 +2112,22 @@ if(location.hostname==='fluentf.cv'||location.hostname==='www.fluentf.cv'||locat
  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
  var vaScript=document.createElement('script');vaScript.defer=true;vaScript.src='/_vercel/insights/script.js';document.head.appendChild(vaScript);
 }
+</script>
+<script>
+/* tema gelap: klik langsung, menyebar melingkar dari kanan atas, tersimpan */
+(function(){var b=document.getElementById("btnTema");if(!b)return;
+function ikon(){var g=document.documentElement.dataset.tema==="gelap";b.textContent=g?"☀":"☾";b.setAttribute("aria-pressed",g);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=g?"#12121c":"#fff6e5"}
+function ganti(){var g=document.documentElement.dataset.tema!=="gelap";if(g)document.documentElement.dataset.tema="gelap";else delete document.documentElement.dataset.tema;try{localStorage.setItem("classf-tema",g?"gelap":"terang")}catch(e){}ikon()}
+ikon();
+b.addEventListener("click",function(){var kurangGerak=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(!document.startViewTransition||kurangGerak){ganti();return}
+ var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ var radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ var vt=document.startViewTransition(ganti);
+ vt.ready.then(function(){document.documentElement.animate(
+  {clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+radius+"px at "+x+"px "+y+"px)"]},
+  {duration:650,easing:"ease-in-out",pseudoElement:"::view-transition-new(root)"})}).catch(function(){})});
+})();
 </script>
 </body>
 </html>
