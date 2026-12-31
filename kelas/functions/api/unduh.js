@@ -269,6 +269,10 @@ async function proksi(request, target, namaFile) {
   if (range) headers['Range'] = range;
   const r = await fetch(url.href, { headers, redirect: 'follow' });
   if (!r.ok && r.status !== 206) return json(502, { ok: false, error: 'File gagal diambil (' + r.status + '). Link videonya mungkin sudah kedaluwarsa, ambil ulang.' });
+  // TikTok kadang memblokir IP server dan membalas halaman HTML:
+  // alihkan browser pengunjung langsung ke file-nya (IP pengunjung lolos).
+  if (namaFile && (r.headers.get('Content-Type') || '').includes('text/html'))
+    return Response.redirect(url.href, 302);
   const keluar = new Headers();
   keluar.set('Content-Type', r.headers.get('Content-Type') || 'application/octet-stream');
   const len = r.headers.get('Content-Length'); if (len) keluar.set('Content-Length', len);
