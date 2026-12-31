@@ -1,6 +1,6 @@
 {
   "routes": [
-    { "src": "/(beranda|jadwal|materi|kelas|galeri|chat)/?", "dest": "/index.html" },
+    { "src": "/(beranda|jadwal|materi|kelas|kalender|galeri|chat)/?", "dest": "/index.html" },
     { "handle": "filesystem" }
   ]
 }
