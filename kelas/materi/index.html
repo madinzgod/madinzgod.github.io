@@ -985,7 +985,7 @@ function renderAnggota(){const q=$("#cariAnggota").value.trim().toLowerCase();
  const list=CONFIG.anggota.map((n,i)=>({n,no:i+1})).filter(a=>!q||a.n.toLowerCase().includes(q)||(/^[0-9]+$/.test(qAngka)&&a.no===Number(qAngka)));
  $("#anggotaCount").textContent=list.length+" dari "+CONFIG.anggota.length+" anggota";
  $("#daftarAnggota").innerHTML=list.length?list.map(a=>{const inisial=a.n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
-  return `<div class="orang"><span class="badge no-absen">No. Absen ${a.no}</span><div class="avatar ${WARNA[(a.no-1)%6]}">${esc(inisial)}</div><b>${esc(a.n)}</b><div class="meta">${esc(CONFIG.namaKelas)}</div></div>`}).join("")
+  return `<div class="orang"><span class="badge no-absen">${a.no}</span><div class="avatar ${WARNA[(a.no-1)%6]}">${esc(inisial)}</div><b>${esc(a.n)}</b><div class="meta">${esc(CONFIG.namaKelas)}</div></div>`}).join("")
  :`<div class="kosong">Nama atau nomor absen tidak ketemu.</div>`}
 $("#cariAnggota").addEventListener("input",renderAnggota);renderAnggota();
 $("#kalender").innerHTML=[...CONFIG.kalender].sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal)).map(k=>{
