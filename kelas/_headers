@@ -26,6 +26,9 @@
 /chat
   Cache-Control: no-cache
 
+/serbaguna
+  Cache-Control: no-cache
+
 /edit
   Cache-Control: no-cache
 

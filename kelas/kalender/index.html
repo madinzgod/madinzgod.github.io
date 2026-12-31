@@ -1086,7 +1086,7 @@ html[data-tema=gelap] #editLoginMsg,html[data-tema=gelap] #analyticsMsg{color:#f
    <div class="book-shadow"></div>
   </div></div>
  </div>
- <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ CHAT AI ★ CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ CHAT AI ★&nbsp;</span></div>
+ <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ SERBAGUNA ★ CHAT AI ★ CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ SERBAGUNA ★ CHAT AI ★&nbsp;</span></div>
  <div class="grid">
   <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div><div id="kuliahBerikutnya"></div></div>
   <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
@@ -1139,6 +1139,48 @@ html[data-tema=gelap] #editLoginMsg,html[data-tema=gelap] #analyticsMsg{color:#f
   <input type="file" id="inputFoto" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v,video/3gpp,.mov,.m4v" multiple hidden>
   <div class="galeri" id="galeri"></div>
 </div>
+</section>
+
+<!-- SERBAGUNA -->
+<section class="view" id="v-serbaguna">
+ <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
+ <div class="hero"><div class="stiker">DOWNLOAD VIDEO</div>
+ <p class="eyebrow">Alat Serbaguna Class F</p>
+ <h1>Serba<span class="hl">guna</span></h1>
+ <p>Download video dari TikTok, Instagram, Facebook, X, YouTube, Threads, Pinterest, Reddit, dan Snapchat. Tempel linknya, tekan Ambil Video, lalu unduh. Tanpa watermark untuk TikTok.</p></div>
+ <div class="kartu w-mint" style="margin-bottom:16px"><h2>Download Video Sosmed</h2>
+  <label for="unduhLink" style="font-weight:900">Link video</label>
+  <input id="unduhLink" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Tempel link TikTok / IG / Facebook / dll di sini…" aria-label="Link video sosmed">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+   <button type="button" class="btn putih" id="unduhTempel">Tempel Link</button>
+   <button type="button" class="btn" id="unduhAmbil" style="flex:1;min-width:160px">⬇ Ambil Video</button>
+  </div>
+  <p class="meta" id="unduhStatus" aria-live="polite" style="font-weight:700"></p>
+  <div id="unduhHasil"></div>
+  <p class="meta">Hanya untuk postingan publik. Pakai untuk keperluan pribadi, hormati hak cipta pemilik video.</p>
+ </div>
+ <div class="kartu w-biru" style="margin-bottom:16px"><h2>Konversi File</h2>
+  <p style="font-weight:700">Ubah PDF ke Word, Word ke PDF, foto ke PDF, kompres gambar, dan format lain. File diproses langsung di HP/komputermu, tidak diunggah ke server.</p>
+  <div class="chips" id="konvMode" role="group" aria-label="Pilih jenis konversi">
+   <button type="button" data-mode="pdf-word" class="on" aria-pressed="true">PDF → Word</button>
+   <button type="button" data-mode="pdf-txt" aria-pressed="false">PDF → Teks</button>
+   <button type="button" data-mode="word-pdf" aria-pressed="false">Word → PDF</button>
+   <button type="button" data-mode="txt-pdf" aria-pressed="false">Teks → PDF</button>
+   <button type="button" data-mode="foto-pdf" aria-pressed="false">Foto → PDF</button>
+   <button type="button" data-mode="gambar" aria-pressed="false">Gambar / Kompres</button>
+  </div>
+  <label for="konvFile" style="font-weight:900">Pilih file</label>
+  <input id="konvFile" type="file" accept="application/pdf,.pdf" aria-label="Pilih file untuk dikonversi">
+  <div id="konvOpsiGambar" hidden>
+   <label for="konvFormat" style="font-weight:900">Format hasil</label>
+   <select id="konvFormat"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
+   <label for="konvTarget" style="font-weight:900">Target maks KB per gambar (kosongkan kalau bebas)</label>
+   <input id="konvTarget" type="number" inputmode="numeric" min="10" placeholder="mis. 500 untuk SPADA">
+  </div>
+  <button type="button" class="btn" id="konvBtn" style="width:100%;margin-top:12px">Konversi &amp; Unduh</button>
+  <p class="meta" id="konvStatus" aria-live="polite" style="font-weight:700"></p>
+  <p class="meta">PDF → Word mengambil teksnya jadi dokumen Word yang bisa diedit. Tata letak rumit, tabel, dan gambar di PDF tidak ikut — cocok untuk tugas dan dokumen teks.</p>
+ </div>
 </section>
 
 <!-- CHAT AI -->
@@ -1267,10 +1309,10 @@ $("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.univ
 $("#kelasSub").textContent="Anggota dan struktur kelas "+CONFIG.namaKelas+".";
 $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
-const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["chat","✦","Chat AI"]];
+const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["serbaguna","⬇","Serbaguna"],["chat","✦","Chat AI"]];
 const RESERVED=new Set([...TAB.map(t=>t[0]),"edit","analytics","api","materi","konverter"]);
 function slugMenu(nama){let x=String(nama||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!x||RESERVED.has(x))x="menu-"+(x||"baru");return x}
-function menuTabs(){const seen=new Set();const out=[];for(const m of (CONFIG.menuBaru||[])){if(!m||!m.nama||["materi","konverter"].includes(String(m.nama).trim().toLowerCase()))continue;let id=slugMenu(m.nama);let n=2;while(seen.has(id))id=slugMenu(m.nama)+"-"+(n++);seen.add(id);out.push([id,"✚",String(m.nama)])}return out}
+function menuTabs(){const seen=new Set();const out=[];for(const m of (CONFIG.menuBaru||[])){if(!m||!m.nama||["materi","konverter","serbaguna"].includes(String(m.nama).trim().toLowerCase()))continue;let id=slugMenu(m.nama);let n=2;while(seen.has(id))id=slugMenu(m.nama)+"-"+(n++);seen.add(id);out.push([id,"✚",String(m.nama)])}return out}
 function semuaTab(){return TAB.concat(menuTabs())}
 function renderNav(){const aktif=(document.querySelector(".view.on")||{}).id||"v-beranda";const idAktif=aktif.replace(/^v-/,"");
  $("#navBawah").innerHTML=semuaTab().map(([id,ikon,nama])=>`<button data-tab="${id}" class="${id===idAktif?"on":""}" ${id===idAktif?'aria-current="page"':""} aria-label="${esc(nama)}"><span class="ikon">${ikon}</span>${esc(nama)}</button>`).join("")}
@@ -1350,7 +1392,7 @@ renderSemua();
 /* ===== data dari panel edit (backend) ===== */
 const DATA_KEYS=["libur","pengumuman","jadwal","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
 function gantiPJ(v){if(typeof v==="string")return v.replace(/\bKoordinator\b/g,"PJ").replace(/\bkoordinator\b/g,"PJ");if(Array.isArray(v))return v.map(gantiPJ);if(v&&typeof v==="object"){for(const k in v)v[k]=gantiPJ(v[k]);return v}return v}
-function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.pengumuman))d.pengumuman=d.pengumuman.map(p=>p&&typeof p.isi==="string"?{...p,isi:p.isi.replace(/,?\s*Rabu libur\./g,".").replace(/\.\./g,".")}:p);if(Array.isArray(d.linkPenting))d.linkPenting=d.linkPenting.filter(l=>!(l&&/whatsapp\.com\/channel/i.test(String(l.url||""))));if(Array.isArray(d.linkPenting)){const wajib=[{nama:"SIAKANG Untirta",url:"https://siakang.untirta.ac.id/",catatan:"Sistem Informasi Akademik Untirta"},{nama:"SPADA Untirta",url:"https://spada.untirta.ac.id/",catatan:"Sistem Pembelajaran Daring Untirta"}];for(const w of wajib.reverse())if(!d.linkPenting.some(l=>l&&String(l.url||"").includes(new URL(w.url).hostname)))d.linkPenting.unshift(w)}if(Array.isArray(d.kalender))d.kalender=d.kalender.filter(k=>!(k&&/penyesuaian\s+UKT/i.test(String(k.acara||""))));if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&["materi","konverter"].includes(String(m.nama||"").trim().toLowerCase())));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS){if(d[k]===undefined)continue;if(k==="jadwal"){if(d[k]&&typeof d[k]==="object"&&!Array.isArray(d[k]))CONFIG[k]=d[k]}else if(k==="libur"){CONFIG[k]=typeof d[k]==="string"?d[k]:""}else if(Array.isArray(d[k]))CONFIG[k]=d[k]}renderSemua()}
+function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.pengumuman))d.pengumuman=d.pengumuman.map(p=>p&&typeof p.isi==="string"?{...p,isi:p.isi.replace(/,?\s*Rabu libur\./g,".").replace(/\.\./g,".")}:p);if(Array.isArray(d.linkPenting))d.linkPenting=d.linkPenting.filter(l=>!(l&&/whatsapp\.com\/channel/i.test(String(l.url||""))));if(Array.isArray(d.linkPenting)){const wajib=[{nama:"SIAKANG Untirta",url:"https://siakang.untirta.ac.id/",catatan:"Sistem Informasi Akademik Untirta"},{nama:"SPADA Untirta",url:"https://spada.untirta.ac.id/",catatan:"Sistem Pembelajaran Daring Untirta"}];for(const w of wajib.reverse())if(!d.linkPenting.some(l=>l&&String(l.url||"").includes(new URL(w.url).hostname)))d.linkPenting.unshift(w)}if(Array.isArray(d.kalender))d.kalender=d.kalender.filter(k=>!(k&&/penyesuaian\s+UKT/i.test(String(k.acara||""))));if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&["materi","konverter","serbaguna"].includes(String(m.nama||"").trim().toLowerCase())));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS){if(d[k]===undefined)continue;if(k==="jadwal"){if(d[k]&&typeof d[k]==="object"&&!Array.isArray(d[k]))CONFIG[k]=d[k]}else if(k==="libur"){CONFIG[k]=typeof d[k]==="string"?d[k]:""}else if(Array.isArray(d[k]))CONFIG[k]=d[k]}renderSemua()}
 function rapikanURL(){const t=tabDariURL();const dikenal=t==="edit"||t==="analytics"||semuaTab().some(x=>x[0]===t);if(!dikenal)keTab("beranda",false);else if(location.pathname!==urlTab(t)&&!(t==="beranda"&&location.pathname===BASE+"/beranda"))keTab(t,false)}
 if(!location.hostname.endsWith(".github.io")){
  fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data);rapikanURL()}).catch(()=>rapikanURL());
@@ -3089,7 +3131,7 @@ function indeks(){
     sub:'Anggota Class F · nomor absen '+(i+1),
     cari:norm(n+' absen '+(i+1)+' anggota'),aksi:{tab:'kelas',anggota:String(n)}});
   });
-  [['beranda','Beranda'],['jadwal','Jadwal Kuliah'],['kelas','Kelas'],['kalender','Kalender'],['galeri','Galeri'],['chat','Chat AI']].forEach(function(m){
+  [['beranda','Beranda'],['jadwal','Jadwal Kuliah'],['kelas','Kelas'],['kalender','Kalender'],['galeri','Galeri'],['serbaguna','Serbaguna — Download Video Sosmed'],['chat','Chat AI']].forEach(function(m){
    out.push({kat:'Menu',ic:'➜',warna:'#ffd23f',judul:m[1],sub:'Buka menu '+m[1],
     cari:norm('menu '+m[1]),aksi:{tab:m[0]}});
   });
@@ -3355,5 +3397,399 @@ html[data-tema=gelap] #btnSuara{background:#1e1e2c;color:#fff;border-color:#fff;
  sinkron();
 })();
 </script>
+<style>
+#unduhHasil .unduh-kartu{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+#unduhHasil img{width:150px;max-width:45vw;aspect-ratio:3/4;object-fit:cover;border:3px solid #141414;box-shadow:5px 5px 0 #141414;background:#fff}
+#unduhHasil .unduh-info{flex:1;min-width:200px}
+#unduhHasil .unduh-judul{font-weight:900;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+#unduhHasil .unduh-tombol{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+#unduhHasil .unduh-tombol a{text-align:center;text-decoration:none;font-weight:900}
+html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #fff}
+</style>
+<script>
+/* ===== Serbaguna: download video sosmed ===== */
+(function(){
+ var input=document.getElementById('unduhLink'),btn=document.getElementById('unduhAmbil'),
+     tempel=document.getElementById('unduhTempel'),status=document.getElementById('unduhStatus'),
+     hasil=document.getElementById('unduhHasil');
+ if(!input||!btn)return;
+ function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ tempel.addEventListener('click',function(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+   navigator.clipboard.readText().then(function(t){
+    if(t&&t.trim()){input.value=t.trim();status.textContent='Link tertempel. Tekan Ambil Video.';ambil();}
+    else status.textContent='Clipboard kosong. Salin dulu link videonya.';
+   }).catch(function(){input.focus();status.textContent='Tempel manual ya: tekan lama kotak link, pilih Tempel.';});
+  }else{input.focus();status.textContent='Tempel manual ya: tekan lama kotak link, pilih Tempel.';}
+ });
+ function ambil(){
+  var link=input.value.trim();
+  var cocok=link.match(/https?:\/\/[^\s]+/);
+  if(cocok)link=cocok[0];
+  if(!link){status.textContent='Tempel link videonya dulu.';input.focus();return;}
+  btn.disabled=true;btn.textContent='Mengambil…';
+  status.textContent='Lagi mengambil video dari link itu…';
+  hasil.innerHTML='';
+  fetch('/api/unduh?url='+encodeURIComponent(link),{cache:'no-store'})
+   .then(function(r){return r.json()})
+   .then(function(d){
+    if(!d||!d.ok)throw new Error((d&&d.error)||'Gagal mengambil video.');
+    status.textContent='Ketemu! Video '+d.platform+' siap diunduh.';
+    var nama=(d.platform+'-'+String(d.judul||'video')).replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'video';
+    var tombol=d.media.map(function(m){
+     var ext=m.jenis==='audio'?'.mp3':'.mp4';
+     var href='/api/unduh?file='+encodeURIComponent(m.url)+'&nama='+encodeURIComponent(nama+ext);
+     return '<a class="btn '+(m.jenis==='audio'?'putih':'')+'" href="'+esc2(href)+'" download>'+esc2('⬇ ')+esc2(m.label)+'</a>';
+    }).join('');
+    hasil.innerHTML='<div class="unduh-kartu">'
+     +(d.thumbnail?'<img src="/api/unduh?thumb='+encodeURIComponent(d.thumbnail)+'" alt="Sampul video '+esc2(d.platform)+'">':'')
+     +'<div class="unduh-info"><span class="badge">'+esc2(d.platform)+'</span>'
+     +'<div class="unduh-judul">'+esc2(d.judul)+'</div>'
+     +'<div class="unduh-tombol">'+tombol+'</div></div></div>';
+   })
+   .catch(function(e){status.textContent=e.message||'Gagal mengambil video. Coba lagi.';})
+   .then(function(){btn.disabled=false;btn.innerHTML='⬇ Ambil Video';});
+ }
+ btn.addEventListener('click',ambil);
+ input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ambil();}});
+})();
+</script>
+<script>
+/* ===== Serbaguna: konversi file (100% di browser, tanpa unggah) ===== */
+(function(){
+ var modeBox=document.getElementById('konvMode'),fileIn=document.getElementById('konvFile'),
+     btn=document.getElementById('konvBtn'),status=document.getElementById('konvStatus'),
+     opsi=document.getElementById('konvOpsiGambar'),fmt=document.getElementById('konvFormat'),
+     target=document.getElementById('konvTarget');
+ if(!modeBox||!fileIn||!btn)return;
+ var mode='pdf-word';
+ var INFO={
+  'pdf-word':{accept:'application/pdf,.pdf',multi:false},
+  'pdf-txt':{accept:'application/pdf,.pdf',multi:false},
+  'word-pdf':{accept:'.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',multi:false},
+  'txt-pdf':{accept:'.txt,.md,text/plain',multi:false},
+  'foto-pdf':{accept:'image/*',multi:true},
+  'gambar':{accept:'image/*',multi:true}
+ };
+ modeBox.addEventListener('click',function(e){
+  var b=e.target.closest('[data-mode]');if(!b)return;
+  mode=b.dataset.mode;
+  modeBox.querySelectorAll('[data-mode]').forEach(function(x){
+   var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+  fileIn.accept=INFO[mode].accept;fileIn.multiple=INFO[mode].multi;fileIn.value='';
+  opsi.hidden=mode!=='gambar';status.textContent='';
+ });
+ function unduhBlob(blob,nama){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+ }
+ function namaDasar(f){return f.name.replace(/\.[^.]+$/,'')||'hasil';}
+ /* --- ZIP tulis (store) + baca, CRC32 --- */
+ var CRC_T=null;
+ function crc32(buf){
+  if(!CRC_T){CRC_T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[n]=c>>>0;}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<buf.length;i++)crc=CRC_T[(crc^buf[i])&255]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+ }
+ function zipStore(files){
+  var enc=new TextEncoder(),bagian=[],pusat=[],offset=0;
+  files.forEach(function(f){
+   var nama=enc.encode(f.name),crc=crc32(f.data);
+   var h=new DataView(new ArrayBuffer(30));
+   h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);
+   h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);
+   h.setUint16(26,nama.length,true);
+   bagian.push(new Uint8Array(h.buffer),nama,f.data);
+   var c=new DataView(new ArrayBuffer(46));
+   c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
+   c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);
+   c.setUint16(28,nama.length,true);c.setUint32(42,offset,true);
+   pusat.push(new Uint8Array(c.buffer),nama);
+   offset+=30+nama.length+f.data.length;
+  });
+  var ukuranPusat=pusat.reduce(function(a,x){return a+x.length;},0);
+  var e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
+  e.setUint32(12,ukuranPusat,true);e.setUint32(16,offset,true);
+  return new Blob(bagian.concat(pusat,[new Uint8Array(e.buffer)]),{type:'application/zip'});
+ }
+ async function inflate(data,format){
+  var ds=new DecompressionStream(format);
+  var buf=await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+  return new Uint8Array(buf);
+ }
+ async function zipBaca(buf,namaCari){
+  var dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength),i=buf.length-22;
+  while(i>=0&&dv.getUint32(i,true)!==0x06054b50)i--;
+  if(i<0)throw new Error('File bukan ZIP/Word yang valid.');
+  var jumlah=dv.getUint16(i+10,true),pos=dv.getUint32(i+16,true),dec=new TextDecoder();
+  for(var n=0;n<jumlah;n++){
+   var namaLen=dv.getUint16(pos+28,true),extraLen=dv.getUint16(pos+30,true),komenLen=dv.getUint16(pos+32,true);
+   var nama=dec.decode(buf.subarray(pos+46,pos+46+namaLen));
+   var metode=dv.getUint16(pos+10,true),ukuran=dv.getUint32(pos+20,true),lokal=dv.getUint32(pos+42,true);
+   if(nama===namaCari){
+    var ln=dv.getUint16(lokal+26,true),le=dv.getUint16(lokal+28,true);
+    var data=buf.subarray(lokal+30+ln+le,lokal+30+ln+le+ukuran);
+    return metode===8?inflate(data,'deflate-raw'):data;
+   }
+   pos+=46+namaLen+extraLen+komenLen;
+  }
+  throw new Error('Isi dokumen tidak ketemu di file itu.');
+ }
+ /* --- DOCX tulis/baca --- */
+ function escXml(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function docxDariTeks(teks){
+  var enc=new TextEncoder();
+  var paras=teks.split(/\n{2,}/).map(function(p){
+   var baris=p.split('\n').map(function(b){
+    return '<w:r><w:t xml:space="preserve">'+escXml(b)+'</w:t></w:r>';}).join('<w:r><w:br/></w:r>');
+   return '<w:p>'+baris+'</w:p>';
+  }).join('');
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+paras+
+   '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:bottom="1134" w:left="1134" w:right="1134"/></w:sectPr></w:body></w:document>';
+  var types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+   '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+   '<Default Extension="xml" ContentType="application/xml"/>'+
+   '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  var blob=zipStore([
+   {name:'[Content_Types].xml',data:enc.encode(types)},
+   {name:'_rels/.rels',data:enc.encode(rels)},
+   {name:'word/document.xml',data:enc.encode(doc)}]);
+  return new Blob([blob],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ }
+ async function teksDariDocx(file){
+  var buf=new Uint8Array(await file.arrayBuffer());
+  var xml=new TextDecoder().decode(await zipBaca(buf,'word/document.xml'));
+  var teks=xml.replace(/<w:tab[^>]*\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n')
+   .replace(/<\/w:p>/g,'\n\n').replace(/<[^>]+>/g,'');
+  var ta=document.createElement('textarea');ta.innerHTML=teks;
+  return ta.value.replace(/\n{3,}/g,'\n\n').trim();
+ }
+ /* --- PDF baca teks --- */
+ function decodeLiteral(s){
+  var out='';
+  for(var i=0;i<s.length;i++){
+   var c=s[i];
+   if(c==='\\'&&i+1<s.length){
+    var n=s[++i];
+    if(n==='n')out+='\n';else if(n==='r')out+='\r';else if(n==='t')out+='\t';
+    else if(n>='0'&&n<='7'){var o=n;while(o.length<3&&s[i+1]>='0'&&s[i+1]<='7')o+=s[++i];
+     out+=String.fromCharCode(parseInt(o,8));}
+    else if(n!=='\n'&&n!=='\r')out+=n;
+   }else out+=c;
+  }
+  return out;
+ }
+ function decodeHex(s){
+  s=s.replace(/\s/g,'');if(s.length%2)s+='0';
+  var byte=[];for(var i=0;i<s.length;i+=2)byte.push(parseInt(s.substr(i,2),16));
+  if(byte[0]===0xFE&&byte[1]===0xFF){
+   var out='';for(var j=2;j+1<byte.length;j+=2)out+=String.fromCharCode((byte[j]<<8)|byte[j+1]);
+   return out;
+  }
+  if(byte.length>3&&byte.filter(function(b){return b===0;}).length>byte.length/3){
+   var o2='';for(var k=0;k+1<byte.length;k+=2)o2+=String.fromCharCode((byte[k]<<8)|byte[k+1]);
+   return o2;
+  }
+  return String.fromCharCode.apply(null,byte);
+ }
+ function teksDariStream(s){
+  var out='',i=0;
+  var pola=/\((?:\\.|[^()\\])*\)|<([0-9A-Fa-f\s]+)>|\b(Tj|TJ|'|"|Td|TD|T\*|ET)\b/g,m,terakhir='';
+  while((m=pola.exec(s))){
+   var tok=m[0];
+   if(tok[0]==='(')terakhir=decodeLiteral(tok.slice(1,-1));
+   else if(tok[0]==='<')terakhir=decodeHex(m[1]||'');
+   else if(tok==='Tj'||tok==="'"||tok==='"'){out+=terakhir;if(tok!=='Tj')out+='\n';terakhir='';}
+   else if(tok==='TJ'){out+=terakhir;terakhir='';}
+   else if(tok==='Td'||tok==='TD'||tok==='T*'){if(out&&!out.endsWith('\n'))out+='\n';}
+   else if(tok==='ET'){if(out&&!out.endsWith('\n\n'))out+='\n';}
+  }
+  return out;
+ }
+ async function teksDariPdf(file){
+  var buf=new Uint8Array(await file.arrayBuffer());
+  var latin='';for(var i=0;i<buf.length;i+=32768)
+   latin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
+  if(!latin.startsWith('%PDF'))throw new Error('File itu bukan PDF.');
+  var halaman=[],pos=0;
+  while(true){
+   var a=latin.indexOf('stream',pos);if(a<0)break;
+   var awal=a+6;if(latin[awal]==='\r')awal++;if(latin[awal]==='\n')awal++;
+   var b=latin.indexOf('endstream',awal);if(b<0)break;
+   var data=buf.subarray(awal,b);
+   while(data.length&&(data[data.length-1]===10||data[data.length-1]===13))data=data.subarray(0,data.length-1);
+   var teksStream=null;
+   try{teksStream=new TextDecoder('latin1').decode(await inflate(data,'deflate'));}
+   catch(e){try{teksStream=new TextDecoder('latin1').decode(data);}catch(e2){}}
+   if(teksStream&&/\b(BT|Tj|TJ)\b/.test(teksStream)){
+    var t=teksDariStream(teksStream).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(t)halaman.push(t);
+   }
+   pos=b+9;
+  }
+  if(!halaman.length)throw new Error('Teks PDF tidak ketemu. PDF hasil scan/foto memang tidak ada teksnya.');
+  return halaman.join('\n\n');
+ }
+ /* --- PDF tulis (teks & gambar JPEG) --- */
+ function pdfBlob(objek){
+  var enc=new TextEncoder(),bagian=[enc.encode('%PDF-1.4\n')],offset=[0],pos=bagian[0].length;
+  objek.forEach(function(o,i){
+   offset[i+1]=pos;
+   var kepala=enc.encode((i+1)+' 0 obj\n'),ekor=enc.encode('\nendobj\n');
+   bagian.push(kepala,o,ekor);pos+=kepala.length+o.length+ekor.length;
+  });
+  var xref='xref\n0 '+(objek.length+1)+'\n0000000000 65535 f \n';
+  for(var i=1;i<=objek.length;i++)xref+=String(offset[i]).padStart(10,'0')+' 00000 n \n';
+  xref+='trailer\n<< /Size '+(objek.length+1)+' /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF';
+  bagian.push(enc.encode(xref));
+  return new Blob(bagian,{type:'application/pdf'});
+ }
+ function pdfDariTeks(teks){
+  var enc=new TextEncoder(),baris=[];
+  teks.split('\n').forEach(function(p){
+   if(!p.trim()){baris.push('');return;}
+   var kata=p.split(/\s+/),kini='';
+   kata.forEach(function(k){
+    if((kini+' '+k).trim().length>92){baris.push(kini);kini=k;}
+    else kini=(kini+' '+k).trim();
+   });
+   if(kini)baris.push(kini);
+  });
+  var perHalaman=44,halaman=[];
+  for(var i=0;i<baris.length;i+=perHalaman)halaman.push(baris.slice(i,i+perHalaman));
+  if(!halaman.length)halaman=[['']];
+  var objek=[null,null]; /* 1 katalog, 2 pages; font di akhir */
+  var idFont=3+halaman.length*2;
+  halaman.forEach(function(h,idx){
+   var isi='BT /F1 11 Tf 48 794 Td 15 TL '+
+    h.map(function(b){
+     var aman=b.replace(/[^\x20-\x7E]/g,'?').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+     return '('+aman+') Tj T*';
+    }).join(' ')+' ET';
+   objek.push(enc.encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '+
+    '/Resources << /Font << /F1 '+idFont+' 0 R >> >> /Contents '+(4+idx*2)+' 0 R >>'));
+   objek.push(enc.encode('<< /Length '+isi.length+' >>\nstream\n'+isi+'\nendstream'));
+  });
+  objek.push(enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
+  objek[0]=enc.encode('<< /Type /Catalog /Pages 2 0 R >>');
+  objek[1]=enc.encode('<< /Type /Pages /Kids ['+
+   halaman.map(function(_,i){return (3+i*2)+' 0 R';}).join(' ')+'] /Count '+halaman.length+' >>');
+  return pdfBlob(objek);
+ }
+ function pdfDariGambar(gambar){
+  var enc=new TextEncoder(),objek=[null,null];
+  gambar.forEach(function(g,idx){
+   var skala=Math.min(595/g.w,842/g.h),w=Math.round(g.w*skala),h=Math.round(g.h*skala);
+   var x=Math.round((595-w)/2),y=Math.round((842-h)/2);
+   var isi='q '+w+' 0 0 '+h+' '+x+' '+y+' cm /Im0 Do Q';
+   var idGambar=5+idx*3;
+   objek.push(enc.encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '+
+    '/Resources << /XObject << /Im0 '+idGambar+' 0 R >> >> /Contents '+(4+idx*3)+' 0 R >>'));
+   objek.push(enc.encode('<< /Length '+isi.length+' >>\nstream\n'+isi+'\nendstream'));
+   var kepala=enc.encode('<< /Type /XObject /Subtype /Image /Width '+g.w+' /Height '+g.h+
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+g.data.length+' >>\nstream\n');
+   var gabung=new Uint8Array(kepala.length+g.data.length+10);
+   gabung.set(kepala);gabung.set(g.data,kepala.length);
+   gabung.set(enc.encode('\nendstream'),kepala.length+g.data.length);
+   objek.push(gabung);
+  });
+  objek[0]=enc.encode('<< /Type /Catalog /Pages 2 0 R >>');
+  objek[1]=enc.encode('<< /Type /Pages /Kids ['+
+   gambar.map(function(_,i){return (3+i*3)+' 0 R';}).join(' ')+'] /Count '+gambar.length+' >>');
+  return pdfBlob(objek);
+ }
+ /* --- gambar --- */
+ async function gambarKeCanvas(file,maksSisi){
+  var bmp=await createImageBitmap(file);
+  var skala=Math.min(1,maksSisi/Math.max(bmp.width,bmp.height));
+  var c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*skala));c.height=Math.max(1,Math.round(bmp.height*skala));
+  var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(bmp,0,0,c.width,c.height);
+  return c;
+ }
+ function canvasBlob(c,type,q){
+  return new Promise(function(res){c.toBlob(res,type,q);});
+ }
+ async function kompresGambar(file,type,targetKB){
+  var sisi=2048;
+  for(var putaran=0;putaran<6;putaran++){
+   var c=await gambarKeCanvas(file,sisi);
+   var q=0.92,blob=await canvasBlob(c,type,q);
+   while(targetKB&&blob&&blob.size>targetKB*1024&&q>0.3){
+    q-=0.12;blob=await canvasBlob(c,type,q);
+   }
+   if(!targetKB||!blob||blob.size<=targetKB*1024||sisi<=480)return blob;
+   sisi=Math.round(sisi*0.7);
+  }
+  return blob;
+ }
+ btn.addEventListener('click',async function(){
+  var files=[].slice.call(fileIn.files||[]);
+  if(!files.length){status.textContent='Pilih file-nya dulu.';fileIn.focus();return;}
+  btn.disabled=true;btn.textContent='Mengonversi…';status.textContent='Lagi diproses di perangkatmu…';
+  try{
+   var f=files[0];
+   if(mode==='pdf-word'){
+    var teks=await teksDariPdf(f);
+    unduhBlob(docxDariTeks(teks),namaDasar(f)+'.docx');
+    status.textContent='Beres! '+namaDasar(f)+'.docx terunduh, tinggal diedit di Word.';
+   }else if(mode==='pdf-txt'){
+    var t2=await teksDariPdf(f);
+    unduhBlob(new Blob([t2],{type:'text/plain;charset=utf-8'}),namaDasar(f)+'.txt');
+    status.textContent='Beres! Teks PDF terunduh.';
+   }else if(mode==='word-pdf'){
+    var t3=await teksDariDocx(f);
+    if(!t3)throw new Error('Dokumen Word itu kosong.');
+    unduhBlob(pdfDariTeks(t3),namaDasar(f)+'.pdf');
+    status.textContent='Beres! '+namaDasar(f)+'.pdf terunduh.';
+   }else if(mode==='txt-pdf'){
+    var t4=await f.text();
+    unduhBlob(pdfDariTeks(t4),namaDasar(f)+'.pdf');
+    status.textContent='Beres! '+namaDasar(f)+'.pdf terunduh.';
+   }else if(mode==='foto-pdf'){
+    var gambar=[];
+    for(var i=0;i<files.length;i++){
+     status.textContent='Memproses foto '+(i+1)+' dari '+files.length+'…';
+     var c=await gambarKeCanvas(files[i],1600);
+     var jpg=await canvasBlob(c,'image/jpeg',0.85);
+     gambar.push({data:new Uint8Array(await jpg.arrayBuffer()),w:c.width,h:c.height});
+    }
+    unduhBlob(pdfDariGambar(gambar),'foto-class-f.pdf');
+    status.textContent='Beres! '+files.length+' foto jadi PDF '+files.length+' halaman.';
+   }else if(mode==='gambar'){
+    var type=fmt.value,ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';
+    var targetKB=parseInt(target.value,10)||0;
+    if(files.length===1){
+     var b=await kompresGambar(files[0],type,targetKB);
+     unduhBlob(b,namaDasar(files[0])+'.'+ext);
+     status.textContent='Beres! Ukuran hasil '+Math.round(b.size/1024)+' KB.';
+    }else{
+     var isi=[];
+     for(var j=0;j<files.length;j++){
+      status.textContent='Memproses gambar '+(j+1)+' dari '+files.length+'…';
+      var bj=await kompresGambar(files[j],type,targetKB);
+      isi.push({name:namaDasar(files[j])+'.'+ext,data:new Uint8Array(await bj.arrayBuffer())});
+     }
+     unduhBlob(zipStore(isi),'gambar-class-f.zip');
+     status.textContent='Beres! '+files.length+' gambar terunduh dalam ZIP.';
+    }
+   }
+  }catch(e){
+   status.textContent=(e&&e.message)||'Konversi gagal. Coba file lain.';
+  }
+  btn.disabled=false;btn.textContent='Konversi & Unduh';
+ });
+})();
+</script>
 </body>
+
 </html>
