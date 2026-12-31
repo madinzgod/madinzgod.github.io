@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/(beranda|jadwal|materi|kelas|kalender|galeri|chat|edit)",
+      "source": "/((?!api/|_vercel/|.*\\.).*)",
       "destination": "/index.html"
     }
   ],

@@ -751,7 +751,13 @@ main{padding-top:16px!important}
 .edit-row input,.edit-row textarea{margin:2px 0 8px;box-shadow:none}
 .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:560px){.edit-grid{grid-template-columns:1fr}}
-.edit-save{position:sticky;bottom:96px;z-index:5;width:100%;font-size:18px;font-weight:900;padding:14px}
+.edit-save{position:sticky;bottom:96px;z-index:5;width:100%;font-size:20px;font-weight:900;padding:18px}
+#panelBaru{display:contents}.panel-isi,.menu-isi{white-space:pre-line;font-size:16px;line-height:1.6}
+.edit-besar{width:100%;font-size:18px;font-weight:900;padding:16px;margin-top:4px}
+.edit-row select{margin:2px 0 8px;box-shadow:none;width:100%;padding:10px;font:inherit}
+nav#navBawah{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);overflow-x:auto;scrollbar-width:none}
+nav#navBawah::-webkit-scrollbar{display:none}
+@media(min-width:900px){nav#navBawah{grid-auto-flow:row;grid-auto-columns:auto;overflow-x:visible;overflow-y:auto}}
 </style>
 </head>
 <body>
@@ -779,6 +785,7 @@ main{padding-top:16px!important}
   <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div><div id="kuliahBerikutnya"></div></div>
   <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
   <div class="kartu w-mint"><h2>Link penting</h2><div id="linkPenting"></div></div>
+  <div id="panelBaru"></div>
  </div>
 </section>
 
@@ -864,7 +871,7 @@ main{padding-top:16px!important}
 <section class="view" id="v-edit">
  <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
  <div class="hero"><div class="stiker">PANEL EDIT</div><h1 style="font-size:clamp(32px,8vw,56px)">Edit Web Kelas</h1>
- <p>Ubah jadwal, mata kuliah, PJ, pengumuman, kalender, dan anggota. Simpan, langsung terlihat semua pengunjung.</p></div>
+ <p>Tambah panel, tambah menu, ubah jadwal dan lainnya. Isi, tekan SIMPAN SEMUA, langsung terlihat semua pengunjung.</p></div>
  <div class="kartu" id="editLogin" style="margin-bottom:16px"><h2>Login</h2>
   <label for="editPw">Password panel</label>
   <input id="editPw" type="password" autocomplete="current-password" placeholder="Masukkan password">
@@ -880,6 +887,7 @@ main{padding-top:16px!important}
   <p class="meta" id="editMsg" aria-live="polite" style="text-align:center;font-weight:900"></p>
  </div>
 </section>
+<div id="menuBaruViews"></div>
 <footer id="kaki">Class F</footer>
 </main>
 <nav id="navBawah" aria-label="Navigasi utama"></nav>
@@ -942,7 +950,9 @@ const CONFIG={
   {nama:"Assignment Channel WhatsApp",url:"https://whatsapp.com/channel/0029VbDPwHnJENyB2pvh913P",catatan:"info tugas Class F"},
   {nama:"Instagram Fantastic Class 2026",url:"https://www.instagram.com/fantasticclass2026",catatan:"@fantasticclass2026"},
   {nama:"Kalender Akademik Untirta 2026/2027",url:"https://siska.untirta.ac.id/Website/ProdukHukum/lihat/97fd7921-1b9f-4005-8736-039bae27b514",catatan:"SK Rektor di SISKA Untirta (sumber resmi)"}
- ]
+ ],
+ panelBaru:[],
+ menuBaru:[]
 };
 /* ================= AKHIR CONFIG ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -957,12 +967,18 @@ $("#kelasSub").textContent="Anggota dan struktur kelas "+CONFIG.namaKelas+".";
 $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
 const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▥","Materi"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["chat","✦","Chat AI"]];
-$("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
+const RESERVED=new Set([...TAB.map(t=>t[0]),"edit","api"]);
+function slugMenu(nama){let x=String(nama||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!x||RESERVED.has(x))x="menu-"+(x||"baru");return x}
+function menuTabs(){const seen=new Set();const out=[];for(const m of (CONFIG.menuBaru||[])){if(!m||!m.nama)continue;let id=slugMenu(m.nama);let n=2;while(seen.has(id))id=slugMenu(m.nama)+"-"+(n++);seen.add(id);out.push([id,"✚",String(m.nama)])}return out}
+function semuaTab(){return TAB.concat(menuTabs())}
+function renderNav(){const aktif=(document.querySelector(".view.on")||{}).id||"v-beranda";const idAktif=aktif.replace(/^v-/,"");
+ $("#navBawah").innerHTML=semuaTab().map(([id,ikon,nama])=>`<button data-tab="${id}" class="${id===idAktif?"on":""}" ${id===idAktif?'aria-current="page"':""} aria-label="${esc(nama)}"><span class="ikon">${ikon}</span>${esc(nama)}</button>`).join("")}
+renderNav();
 /* routing path: fluentf.cv/jadwal dst (GitHub Pages: /kelas/jadwal), bukan #hash */
 const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
 function urlTab(id){return BASE+(id==="beranda"?"/":"/"+id)}
-function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(last==="edit")return"edit";if(TAB.some(t=>t[0]===last))return last;const h=location.hash.slice(1);return TAB.some(t=>t[0]===h)?h:"beranda"}
-function keTab(id,push){if(id!=="edit"&&!TAB.some(t=>t[0]===id))id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic Class 2026":id==="edit"?"Edit — Class F":TAB.find(t=>t[0]===id)[2]+" — Class F");try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
+function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(last==="edit")return"edit";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1);return semuaTab().some(t=>t[0]===h)?h:"beranda"}
+function keTab(id,push){const dikenal=id==="edit"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic Class 2026":id==="edit"?"Edit — Class F":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
 addEventListener("popstate",()=>keTab(tabDariURL(),false));
@@ -987,6 +1003,15 @@ $("#hariIni").innerHTML=CONFIG.libur?`<div class="kosong" style="font-size:20px;
  else if(berikut)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Kuliah berikutnya</span><span class="badge">${berikut.d===0?"hari ini":berikut.d===1?"besok":esc(berikut.hari)}</span></div><div class="meta">${esc(berikut.matkul)} • ${esc(berikut.hari)} ${esc(berikut.mulai)} • ${esc(berikut.ruang)}</div></div>`})();
 $("#pengumuman").innerHTML=CONFIG.pengumuman.map(p=>`<div class="item"><div class="atas"><span class="judul">${esc(p.judul)}</span><span class="badge">${esc(p.tag)}</span></div><div class="meta">${esc(p.isi)}</div></div>`).join("");
 $("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&l.url!=="#"?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
+/* panel tambahan di beranda (dari panel edit) */
+const WARNA_PANEL={kuning:"w-kuning",pink:"w-pink",biru:"w-biru",mint:"w-mint",oranye:"w-oranye",ungu:"w-ungu"};
+$("#panelBaru").innerHTML=(CONFIG.panelBaru||[]).filter(x=>x&&x.judul).map((x,i)=>`<div class="kartu ${WARNA_PANEL[x.warna]||WARNA[i%6]}"><h2>${esc(x.judul)}</h2><div class="panel-isi">${esc(x.isi||"")}</div></div>`).join("");
+/* menu tambahan (dari panel edit) */
+const menuAktifId=((document.querySelector(".view.on")||{}).id||"").replace(/^v-/,"");
+$("#menuBaruViews").innerHTML=menuTabs().map(([id,,nama],i)=>{const m=(CONFIG.menuBaru||[]).filter(x=>x&&x.nama)[i]||{};
+ return `<section class="view${id===menuAktifId?" on":""}" id="v-${id}"><button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button><div class="hero" style="background:${["#ffd23f","#ff8fab","#7cc7ff","#8ff0c8","#ffb35c","#c9a7ff"][i%6]}!important"><h1 style="font-size:clamp(32px,8vw,56px)">${esc(nama)}</h1></div><div class="kartu"><div class="menu-isi">${esc(m.isi||"")}</div></div></section>`}).join("");
+renderNav();
+const tabURL=tabDariURL();if(tabURL!==menuAktifId&&semuaTab().some(t=>t[0]===tabURL))keTab(tabURL,false);
 /* jadwal */
 let hariDipilih=CONFIG.jadwal[hariIni]?hariIni:"Senin";
 function renderChipHari(){$("#chipHari").innerHTML=Object.keys(CONFIG.jadwal).map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}" aria-pressed="${h===hariDipilih}">${h}${h===hariIni?" •":""}</button>`).join("")}
@@ -1029,7 +1054,7 @@ renderJadwal();renderMateri();renderAnggota();
 renderSemua();
 
 /* ===== data dari panel edit (backend) ===== */
-const DATA_KEYS=["libur","pengumuman","jadwal","materi","anggota","struktur","koordinator","kalender","linkPenting"];
+const DATA_KEYS=["libur","pengumuman","jadwal","materi","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
 function terapkanData(d){if(!d||typeof d!=="object")return;for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
 if(!location.hostname.endsWith(".github.io")){
  fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data)}).catch(()=>{});
@@ -1049,9 +1074,13 @@ function fieldHTML(sek,i,f,val){
  if(tipe==="area")return `<label>${label}</label><textarea data-sek="${sek}" data-i="${i}" data-k="${k}" rows="2">${esc(val||"")}</textarea>`;
  return `<label>${label}</label><input data-sek="${sek}" data-i="${i}" data-k="${k}" type="${tipe==="date"?"date":"text"}" value="${esc(val||"")}">`;
 }
+const PILIH_WARNA=[["kuning","Kuning"],["pink","Pink"],["biru","Biru"],["mint","Mint"],["oranye","Oranye"],["ungu","Ungu"]];
+function barisPanel(x){x=x||{};return `<div class="edit-row" data-row="panelBaru"><label>Judul panel</label><input data-k="judul" placeholder="mis. Info Praktikum" value="${esc(x.judul||"")}"><label>Isi panel</label><textarea data-k="isi" rows="3" placeholder="Tulis isinya di sini">${esc(x.isi||"")}</textarea><label>Warna</label><select data-k="warna">${PILIH_WARNA.map(([v,l])=>`<option value="${v}"${x.warna===v?" selected":""}>${l}</option>`).join("")}</select><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
+function barisMenu(x){x=x||{};return `<div class="edit-row" data-row="menuBaru"><label>Nama menu</label><input data-k="nama" placeholder="mis. Galeri Foto" value="${esc(x.nama||"")}"><label>Isi menu</label><textarea data-k="isi" rows="4" placeholder="Tulis isi menunya di sini">${esc(x.isi||"")}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
 function bangunPanel(){
  $("#edLibur").value=CONFIG.libur||"";
- let h="";
+ let h=`<div class="kartu w-pink" style="margin-bottom:16px"><h2>Tambah Panel di Beranda</h2><p style="font-weight:700">Isi judul dan isi, pilih warna, lalu tekan SIMPAN SEMUA di bawah. Panel langsung tampil di beranda untuk semua pengunjung.</p><div id="ed-panelBaru">${(CONFIG.panelBaru||[]).map(barisPanel).join("")}</div><button type="button" class="btn mint edit-besar" data-tambah-panel>＋ Panel Baru</button></div>`;
+ h+=`<div class="kartu w-biru" style="margin-bottom:16px"><h2>Tambah Menu Baru</h2><p style="font-weight:700">Isi nama menu dan isinya, lalu tekan SIMPAN SEMUA di bawah. Menu langsung jadi tab baru untuk semua pengunjung.</p><div id="ed-menuBaru">${(CONFIG.menuBaru||[]).map(barisMenu).join("")}</div><button type="button" class="btn mint edit-besar" data-tambah-menu>＋ Menu Baru</button></div>`;
  h+=`<div class="kartu w-biru" style="margin-bottom:16px"><h2>Jadwal Kuliah</h2>`;
  for(const hari of HARI_EDIT){
   h+=`<h3 style="margin:14px 0 8px;text-transform:uppercase">${hari}</h3><div id="ed-jadwal-${hari}">`;
@@ -1061,7 +1090,7 @@ function bangunPanel(){
        .map(([k,l])=>`<div><label>${l}</label><input data-jk="${k}" value="${esc(m[k]??"")}"></div>`).join("")
      +`</div><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div>`;
   });
-  h+=`</div><button type="button" class="btn kecil mint" data-tambah-jadwal="${hari}">+ Tambah ${hari}</button>`;
+  h+=`</div><button type="button" class="btn mint edit-besar" data-tambah-jadwal="${hari}">+ Tambah ${hari}</button>`;
  }
  h+=`</div>`;
  for(const [sek,judul,fields] of SEKSI){
@@ -1070,7 +1099,7 @@ function bangunPanel(){
    h+=`<div class="edit-row" data-row="${sek}">`+fields.map(f=>fieldHTML(sek,i,f,row[f[0]])).join("")
      +`<button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div>`;
   });
-  h+=`</div><button type="button" class="btn kecil mint" data-tambah="${sek}">+ Tambah</button></div>`;
+  h+=`</div><button type="button" class="btn mint edit-besar" data-tambah="${sek}">+ Tambah</button></div>`;
  }
  h+=`<div class="kartu w-mint" style="margin-bottom:16px"><h2>Anggota (satu nama per baris, urutan = nomor absen)</h2>
  <textarea id="edAnggota" rows="14">${esc(CONFIG.anggota.join("\n"))}</textarea></div>`;
@@ -1088,10 +1117,19 @@ function kumpulData(){
    const o={};row.querySelectorAll("[data-k]").forEach(inp=>{if(inp.value.trim())o[inp.dataset.k]=inp.value.trim()});return o;
   }).filter(o=>Object.keys(o).length);
  }
+ const kumpulBaris=(id,kunci)=>[...document.querySelectorAll(`#${id} .edit-row`)].map(row=>{
+   const o={};row.querySelectorAll("[data-k]").forEach(inp=>{o[inp.dataset.k]=inp.value.trim()});return o;
+  }).filter(o=>o[kunci]);
+ d.panelBaru=kumpulBaris("ed-panelBaru","judul");
+ d.menuBaru=kumpulBaris("ed-menuBaru","nama");
  return d;
 }
 $("#editIsi").addEventListener("click",e=>{
  const hapus=e.target.closest("[data-hapus-row]");if(hapus){hapus.closest(".edit-row").remove();return}
+ const naik=e.target.closest("[data-naik]");if(naik){const r=naik.closest(".edit-row");if(r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);return}
+ const turun=e.target.closest("[data-turun]");if(turun){const r=turun.closest(".edit-row");if(r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);return}
+ if(e.target.closest("[data-tambah-panel]")){$("#ed-panelBaru").insertAdjacentHTML("beforeend",barisPanel());$("#ed-panelBaru .edit-row:last-child input").focus();return}
+ if(e.target.closest("[data-tambah-menu]")){$("#ed-menuBaru").insertAdjacentHTML("beforeend",barisMenu());$("#ed-menuBaru .edit-row:last-child input").focus();return}
  const tj=e.target.closest("[data-tambah-jadwal]");
  if(tj){const hari=tj.dataset.tambahJadwal;const div=document.createElement("div");div.className="edit-row";div.dataset.hari=hari;
   div.innerHTML=`<div class="edit-grid">`+[["matkul","Mata kuliah"],["dosen","Dosen"],["sks","SKS"],["ruang","Ruang"],["mulai","Mulai (08:00)"],["selesai","Selesai (09:40)"]].map(([k,l])=>`<div><label>${l}</label><input data-jk="${k}" value=""></div>`).join("")+`</div><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button>`;
