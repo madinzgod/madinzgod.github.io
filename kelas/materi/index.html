@@ -1588,7 +1588,7 @@ addEventListener('scroll',function(){
 /* service worker (hanya https, subfolder aman) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  addEventListener('load',function(){
-  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=6',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
+  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=8',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
  var swReloaded=false,hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){
   if(!hadController||swReloaded||sessionStorage.getItem('swv4'))return;
@@ -1867,6 +1867,13 @@ grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){
  const el=e.target.closest('.foto[data-foto-id]');if(el){e.preventDefault();el.click()}}});
 render();
 })();
+</script>
+<!-- Vercel Web Analytics: cookieless, tanpa data pribadi. Hanya dimuat di domain Vercel (fluentf.cv), bukan GitHub Pages. -->
+<script>
+if(location.hostname==='fluentf.cv'||location.hostname==='www.fluentf.cv'||location.hostname.endsWith('.vercel.app')){
+ window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+ var vaScript=document.createElement('script');vaScript.defer=true;vaScript.src='/_vercel/insights/script.js';document.head.appendChild(vaScript);
+}
 </script>
 </body>
 </html>

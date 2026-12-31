@@ -1,7 +1,7 @@
 /* Service worker PWA v7: HTML selalu ambil versi terbaru (no-store, lewati cache HTTP GitHub Pages max-age=600), cache hanya cadangan offline.
    Pengecualian: video splash (splash-*.b64, 2-3 MB) cache-first supaya tidak diunduh ulang tiap kunjungan.
    Kalau file splash diganti, naikkan nomor versi CACHE ini (dan nama cache di index.html) supaya cache lama dibuang. */
-const CACHE='kelas-f-v7';
+const CACHE='kelas-f-v8';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(
  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
@@ -10,6 +10,7 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const url=new URL(e.request.url);
  if(url.origin!==location.origin)return;
+ if(url.pathname.startsWith('/_vercel/'))return;
  if(/\/splash-(portrait|landscape)-\d+\.b64$/.test(url.pathname)){
   e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{
     if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});}
