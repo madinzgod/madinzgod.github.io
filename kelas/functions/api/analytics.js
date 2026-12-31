@@ -10,6 +10,7 @@
 // GET  /api/analytics                     -> ringkasan + daftar terbaru (login analytics)
 // DELETE /api/analytics                   -> kosongkan data (login analytics)
 const PREFIX = 'analytics:visit:';
+const PREFIX_EVENT = 'analytics:event:';
 const MAKS_DAFTAR = 1000;          // kunjungan terbaru yang diringkas
 const TTL = 90 * 24 * 3600;        // data disimpan 90 hari
 
@@ -91,6 +92,16 @@ export async function onRequest(context) {
     const path = potong(body.path || '/', 80);
     if (!/^\/[a-z0-9\-/]*$/i.test(path) || path.startsWith('/edit') || path.startsWith('/analytics') || path.startsWith('/api'))
       return json(200, { ok: true, dilewati: 'path' });
+    if (body.action === 'durasi' || body.action === 'klik') {
+      const ev = { ts: Date.now(), ip: potong(request.headers.get('CF-Connecting-IP') || '', 45),
+        jenisEvent: body.action, path, menu: potong(body.menu || '', 40),
+        label: potong(body.label || '', 80),
+        durasiDetik: Math.max(0, Math.min(86400, Math.round(Number(body.durasi) || 0))),
+        scrollPersen: Math.max(0, Math.min(100, Math.round(Number(body.scroll) || 0))) };
+      const acakE = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('');
+      await kv.put(PREFIX_EVENT + ev.ts + ':' + acakE, JSON.stringify(ev), { expirationTtl: TTL, metadata: ev });
+      return json(200, { ok: true });
+    }
     const cf = request.cf || {};
     const p = perangkatDariUA(ua);
     const ts = Date.now();
@@ -106,9 +117,51 @@ export async function onRequest(context) {
       zona: potong(cf.timezone || '', 40),
       isp: potong(cf.asOrganization || '', 80),
       jenis: p.jenis, os: p.os, browser: p.browser,
+      kodePos: potong(cf.postalCode || '', 12),
+      kodeWilayah: potong(cf.regionCode || '', 8),
+      benua: potong(cf.continent || '', 4),
+      asn: potong(cf.asn || '', 12),
+      colo: potong(cf.colo || '', 8),
+      protokol: potong(cf.httpProtocol || '', 12),
+      tls: potong(cf.tlsVersion || '', 16),
+      rtt: potong(cf.clientTcpRtt || '', 8),
+      bahasa: potong((request.headers.get('Accept-Language') || '').split(',')[0], 20),
+      ua: potong(ua, 220),
+      model: potong((request.headers.get('Sec-CH-UA-Model') || '').replace(/"/g, ''), 40),
+      platform: potong((request.headers.get('Sec-CH-UA-Platform') || '').replace(/"/g, ''), 30),
       layar: potong(body.layar || '', 12),
+      viewport: potong(body.viewport || '', 12),
+      dpr: potong(body.dpr || '', 6),
+      sentuh: potong(body.sentuh || '', 4),
+      bahasaBrowser: potong(body.bahasa || '', 20),
+      zonaBrowser: potong(body.zona || '', 40),
+      tema: potong(body.tema || '', 10),
+      koneksi: potong(body.koneksi || '', 30),
+      inti: potong(body.inti || '', 4),
+      ram: potong(body.ram || '', 6),
+      utm: potong(body.utm || '', 120),
+      baterai: potong(body.baterai || '', 30),
+      orientasi: potong(body.orientasi || '', 30),
+      warna: potong(body.warna || '', 4),
+      cookie: potong(body.cookie || '', 4),
+      bahasaSemua: potong(body.bahasaSemua || '', 80),
+      vendor: potong(body.vendor || '', 40),
+      dnt: potong(request.headers.get('DNT') || '', 4),
+      secChUa: potong(request.headers.get('Sec-CH-UA') || '', 120),
+      pointer: potong(body.pointer || '', 20), hover: potong(body.hover || '', 10),
+      gerak: potong(body.gerak || '', 20), gamut: potong(body.gamut || '', 10),
+      modeTampil: potong(body.modeTampil || '', 20),
+      layarTersedia: potong(body.layarTersedia || '', 12),
+      jendelaLuar: potong(body.jendelaLuar || '', 12),
+      plugin: potong(body.plugin || '', 4), pdf: potong(body.pdf || '', 4),
+      webdriver: potong(body.webdriver || '', 4), suara: potong(body.suara || '', 6),
+      penyimpanan: potong(body.penyimpanan || '', 20),
+      secFetch: potong([request.headers.get('Sec-Fetch-Mode'), request.headers.get('Sec-Fetch-Site'), request.headers.get('Sec-Fetch-Dest')].filter(Boolean).join('/'), 40),
+      encoding: potong(request.headers.get('Accept-Encoding') || '', 60),
+      skorBot: potong(cf.botManagement && cf.botManagement.score != null ? cf.botManagement.score : '', 6),
+      botTerverifikasi: potong(cf.verifiedBotCategory || '', 40),
       path,
-      ref: potong(body.ref || '', 120)
+      ref: potong(body.ref || '', 200)
     };
     const acak = [...crypto.getRandomValues(new Uint8Array(6))]
       .map(b => b.toString(36).padStart(2, '0')).join('');
@@ -134,18 +187,19 @@ export async function onRequest(context) {
       cursor = r.list_complete ? undefined : r.cursor;
     } while (cursor && kunci.length < 5000);
 
-    if (request.method === 'DELETE') {
-      for (const k of kunci) await kv.delete(k.name);
-      return json(200, { ok: true, dihapus: kunci.length });
-    }
 
+    const kunciEvent = [];
+    { let cur; do { const r = await kv.list({ prefix: PREFIX_EVENT, cursor: cur, limit: 1000 }); for (const k of r.keys) kunciEvent.push(k); cur = r.list_complete ? undefined : r.cursor; } while (cur && kunciEvent.length < 5000); }
+    if (request.method === 'DELETE') { for (const k of kunci) await kv.delete(k.name); for (const k of kunciEvent) await kv.delete(k.name); return json(200, { ok: true, dihapus: kunci.length + kunciEvent.length }); }
+    const event = kunciEvent.map(k => k.metadata).filter(Boolean);
     const kunjungan = kunci
       .map(k => k.metadata)
       .filter(Boolean)
       .sort((a, b) => b.ts - a.ts)
       .slice(0, MAKS_DAFTAR);
 
-    const hariIni = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const tglWIB = ts => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const hariIni = tglWIB(Date.now());
     const hitung = (fn) => {
       const m = {};
       for (const v of kunjungan) { const k = fn(v) || 'Tidak diketahui'; m[k] = (m[k] || 0) + 1; }
@@ -156,15 +210,45 @@ export async function onRequest(context) {
       ringkasan: {
         total: kunjungan.length,
         pengunjungUnik: new Set(kunjungan.map(v => v.ip).filter(Boolean)).size,
-        hariIni: kunjungan.filter(v =>
-          new Date(v.ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) === hariIni).length,
+        hariIni: kunjungan.filter(v => tglWIB(v.ts) === hariIni).length,
+        kemarin: kunjungan.filter(v => tglWIB(v.ts) === tglWIB(Date.now() - 864e5)).length,
+        mingguIni: kunjungan.filter(v => v.ts >= Date.now() - 7 * 864e5).length,
+        bulanIni: kunjungan.filter(v => v.ts >= Date.now() - 30 * 864e5).length,
+        pengunjungBaruHariIni: (() => { const pertama = {}; for (const v of [...kunjungan].reverse()) if (v.ip && !(v.ip in pertama)) pertama[v.ip] = tglWIB(v.ts); return Object.values(pertama).filter(t => t === hariIni).length; })(),
+        halamanPerPengunjung: kunjungan.length ? Math.round(kunjungan.length / Math.max(1, new Set(kunjungan.map(v => v.ip).filter(Boolean)).size) * 10) / 10 : 0,
+        terakhir: kunjungan.length ? kunjungan[0].ts : 0,
+        kotaUnik: new Set(kunjungan.map(v => v.kota).filter(Boolean)).size,
+        negaraUnik: new Set(kunjungan.map(v => v.negara).filter(Boolean)).size,
+        ispUnik: new Set(kunjungan.map(v => v.isp).filter(Boolean)).size,
+        pengunjungKembali: (() => { const m = {}; for (const v of kunjungan) if (v.ip) m[v.ip] = (m[v.ip] || 0) + 1; const ip = Object.keys(m); return ip.length ? Math.round(ip.filter(x => m[x] > 1).length / ip.length * 100) : 0; })(),
+        perHari: Array.from({ length: 14 }, (_, i) => { const t = tglWIB(Date.now() - (13 - i) * 864e5); const hari = kunjungan.filter(v => tglWIB(v.ts) === t); return { tanggal: t, jumlah: hari.length, unik: new Set(hari.map(v => v.ip).filter(Boolean)).size }; }),
+        perJam: Array.from({ length: 24 }, (_, jam) => ({ jam, jumlah: kunjungan.filter(v => Number(new Date(v.ts).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false })) % 24 === jam).length })),
+        negara: hitung(v => v.negara),
+        isp: hitung(v => v.isp),
+        referrer: hitung(v => { try { return v.ref ? new URL(v.ref).hostname : 'Langsung / tanpa referrer'; } catch (e) { return 'Langsung / tanpa referrer'; } }),
+        layar: hitung(v => v.layar),
+        bahasa: hitung(v => v.bahasaBrowser || v.bahasa),
+        tema: hitung(v => v.tema),
+        koneksi: hitung(v => v.koneksi),
+        ipTeratas: hitung(v => v.ip),
+        zonaBrowser: hitung(v => v.zonaBrowser || v.zona),
+        baterai: hitung(v => v.baterai),
+        durasiRataRata: (() => { const d = event.filter(e => e.jenisEvent === 'durasi' && e.durasiDetik > 0); return d.length ? Math.round(d.reduce((a, e) => a + e.durasiDetik, 0) / d.length) : 0; })(),
+        durasiTotal: event.filter(e => e.jenisEvent === 'durasi').reduce((a, e) => a + (e.durasiDetik || 0), 0),
+        durasiPerHalaman: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'durasi') { m[e.path] = m[e.path] || { total: 0, n: 0 }; m[e.path].total += e.durasiDetik || 0; m[e.path].n++; } return Object.entries(m).map(([nama, x]) => ({ nama, jumlah: Math.round(x.total / x.n) })).sort((a, b) => b.jumlah - a.jumlah); })(),
+        klikMenu: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'klik') { const k = e.menu || e.label || '?'; m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        klikLabel: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'klik' && e.label) m[e.label] = (m[e.label] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        totalKlik: event.filter(e => e.jenisEvent === 'klik').length,
+        scrollRataRata: (() => { const d = event.filter(e => e.jenisEvent === 'durasi'); return d.length ? Math.round(d.reduce((a, e) => a + (e.scrollPersen || 0), 0) / d.length) : 0; })(),
+        orientasi: hitung(v => v.orientasi),
+        pointer: hitung(v => v.pointer), modeTampil: hitung(v => v.modeTampil),
         perangkat: hitung(v => v.jenis),
         os: hitung(v => v.os),
         browser: hitung(v => v.browser),
         kota: hitung(v => [v.kota, v.wilayah].filter(Boolean).join(', ')),
         halaman: hitung(v => v.path)
       },
-      terbaru: kunjungan.slice(0, 100)
+      terbaru: (() => { const hit = {}; const urut = [...kunjungan].reverse().map(v => { hit[v.ip] = (hit[v.ip] || 0) + 1; return { ...v, kunjunganKe: hit[v.ip] }; }); return urut.reverse().slice(0, 200); })()
     });
   }
 

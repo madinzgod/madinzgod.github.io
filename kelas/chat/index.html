@@ -1306,28 +1306,96 @@ $("#editPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#editMasuk").c
 
 /* ===== analytics pengunjung (IP, lokasi kota/wilayah, perangkat) ===== */
 let kunjunganTerakhir={path:"",ts:0};
+let bateraiInfo="";
+try{if(navigator.getBattery)navigator.getBattery().then(b=>{const upd=()=>{bateraiInfo=Math.round(b.level*100)+"%"+(b.charging?" (mengisi)":"")};upd();b.addEventListener("levelchange",upd);b.addEventListener("chargingchange",upd)}).catch(()=>{})}catch(e){}
+function kirimAnalytics(payload){
+ try{
+  if(location.hostname.endsWith(".github.io"))return;
+  const body=JSON.stringify(payload);
+  if(navigator.sendBeacon)navigator.sendBeacon("/api/analytics",new Blob([body],{type:"application/json"}));
+  else fetch("/api/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:true}).catch(()=>{});
+ }catch(e){}
+}
+let halamanSejak=Date.now(),halamanPath="/",scrollMaks=0;
+window.addEventListener("scroll",()=>{try{const h=document.documentElement;const maks=h.scrollHeight-innerHeight;if(maks>0)scrollMaks=Math.max(scrollMaks,Math.min(100,Math.round(scrollY/maks*100)))}catch(e){}},{passive:true});
+function kirimDurasi(){
+ const detik=Math.round((Date.now()-halamanSejak)/1000);
+ if(detik>=2&&halamanPath!=="/edit"&&halamanPath!=="/analytics")
+  kirimAnalytics({action:"durasi",path:halamanPath,durasi:detik,scroll:scrollMaks});
+ halamanSejak=Date.now();scrollMaks=0;
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")kirimDurasi()});
+window.addEventListener("pagehide",kirimDurasi);
+document.addEventListener("click",e=>{
+ try{
+  const el=e.target.closest("button,a");if(!el)return;
+  if(location.pathname.includes("/edit")||location.pathname.includes("/analytics"))return;
+  const menu=el.dataset&&el.dataset.tab?el.dataset.tab:"";
+  const label=(el.innerText||el.getAttribute("aria-label")||"").trim().replace(/\s+/g," ").slice(0,60);
+  if(menu||label)kirimAnalytics({action:"klik",path:halamanPath,menu,label});
+ }catch(err){}
+},true);
 function catatKunjungan(id){
  try{
   if(location.hostname.endsWith(".github.io")||id==="edit"||id==="analytics")return;
   const path=id==="beranda"?"/":"/"+id;
+  if(halamanPath!==path)kirimDurasi();
+  halamanPath=path;halamanSejak=Date.now();scrollMaks=0;
   const kini=Date.now();
   if(kunjunganTerakhir.path===path&&kini-kunjunganTerakhir.ts<5000)return;
   kunjunganTerakhir={path,ts:kini};
-  const payload=JSON.stringify({path,ref:document.referrer||"",layar:screen.width+"x"+screen.height});
-  if(navigator.sendBeacon)navigator.sendBeacon("/api/analytics",new Blob([payload],{type:"application/json"}));
-  else fetch("/api/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true}).catch(()=>{});
+  const c=navigator.connection||{};
+  const utm=[...new URLSearchParams(location.search).entries()].filter(([k])=>k.startsWith("utm_")).map(([k,v])=>k+"="+v).join("&");
+  kirimAnalytics({path,ref:document.referrer||"",layar:screen.width+"x"+screen.height,
+   viewport:innerWidth+"x"+innerHeight,dpr:String(devicePixelRatio||1),
+   sentuh:String(navigator.maxTouchPoints||0),bahasa:navigator.language||"",
+   zona:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),
+   tema:document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"terang"),
+   koneksi:[c.effectiveType,c.downlink?c.downlink+" Mbps":"",c.rtt?"RTT "+c.rtt+"ms":"",c.saveData?"hemat data":""].filter(Boolean).join(" • "),
+   inti:String(navigator.hardwareConcurrency||""),ram:String(navigator.deviceMemory||""),
+   baterai:bateraiInfo,utm,
+   orientasi:(screen.orientation&&screen.orientation.type)||(innerWidth>innerHeight?"landscape":"portrait"),
+   warna:String(screen.colorDepth||""),cookie:navigator.cookieEnabled?"ya":"tidak",
+   bahasaSemua:(navigator.languages||[]).join(", ").slice(0,80),
+   vendor:(navigator.vendor||"").slice(0,40),
+   pointer:matchMedia("(pointer: coarse)").matches?"sentuh (coarse)":matchMedia("(pointer: fine)").matches?"mouse (fine)":"",
+   hover:matchMedia("(hover: hover)").matches?"bisa hover":"tanpa hover",
+   gerak:matchMedia("(prefers-reduced-motion: reduce)").matches?"kurangi gerak":"normal",
+   gamut:matchMedia("(color-gamut: rec2020)").matches?"rec2020":matchMedia("(color-gamut: p3)").matches?"p3":"srgb",
+   modeTampil:matchMedia("(display-mode: standalone)").matches?"aplikasi (standalone)":"browser",
+   layarTersedia:screen.availWidth+"x"+screen.availHeight,
+   jendelaLuar:outerWidth+"x"+outerHeight,
+   plugin:String((navigator.plugins||[]).length),
+   pdf:navigator.pdfViewerEnabled?"ya":"tidak",
+   webdriver:navigator.webdriver?"ya":"tidak",
+   suara:String((window.speechSynthesis?speechSynthesis.getVoices().length:0)||""),
+   penyimpanan:window.__kuotaStorage||""});
+  try{if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{window.__kuotaStorage=e.quota?Math.round(e.quota/1073741824*10)/10+" GB":""}).catch(()=>{})}catch(e){}
  }catch(e){}
 }
-function barisHitung(judul,daftar){
+function barisHitung(judul,daftar,satuan){
  if(!daftar||!daftar.length)return "";
- return `<h3 style="margin:14px 0 6px">${judul}</h3>`+daftar.slice(0,8).map(x=>
-  `<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid rgba(0,0,0,.15);padding:4px 0"><span>${esc(x.nama)}</span><b>${x.jumlah}</b></div>`).join("");
+ const maks=Math.max(...daftar.map(x=>x.jumlah),1);
+ return `<h3 style="margin:16px 0 6px">${judul}</h3>`+daftar.slice(0,10).map(x=>
+  `<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nama)}</span><b>${x.jumlah}${satuan||""}</b></div>
+  <div style="height:10px;border:2px solid #141414;background:#fff"><div style="height:100%;width:${Math.round(x.jumlah/maks*100)}%;background:#ffd400"></div></div></div>`).join("");
 }
+function grafikBatang(judul,data,labelFn){
+ if(!data||!data.length)return "";
+ const maks=Math.max(...data.map(x=>x.jumlah),1);
+ return `<h3 style="margin:16px 0 6px">${judul}</h3><div style="display:flex;align-items:flex-end;gap:3px;height:110px;border:3px solid #141414;background:#fff;padding:8px 6px 4px">`+
+  data.map(x=>`<div title="${esc(labelFn(x))}: ${x.jumlah}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">
+   <div style="font-size:10px;font-weight:900">${x.jumlah||""}</div>
+   <div style="width:100%;height:${Math.max(2,Math.round(x.jumlah/maks*78))}px;background:#ff7ab6;border:2px solid #141414"></div>
+   <div style="font-size:9px;font-weight:700;white-space:nowrap">${esc(labelFn(x))}</div></div>`).join("")+`</div>`;
+}
+function fmtDurasi(d){d=Math.round(d||0);if(d<60)return d+" dtk";if(d<3600)return Math.floor(d/60)+" mnt "+(d%60)+" dtk";return Math.floor(d/3600)+" jam "+Math.floor(d%3600/60)+" mnt"}
 function tampilKunciAnalytics(pesan){
  const k=$("#analyticsKunci"),b=$("#analyticsBuka");if(!k||!b)return;
  k.hidden=false;b.hidden=true;
  if(pesan!==undefined)$("#analyticsMsg").textContent=pesan;
 }
+let analyticsTerbaru=[];
 async function muatAnalytics(){
  const el=$("#analyticsIsi");if(!el)return;
  try{
@@ -1336,24 +1404,68 @@ async function muatAnalytics(){
   if(r.status===401||r.status===503){tampilKunciAnalytics(r.status===503?(j.error||"Password analytics belum dipasang."):"");return}
   if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
   $("#analyticsKunci").hidden=true;$("#analyticsBuka").hidden=false;
-  el.innerHTML='<p class="meta">Memuat analytics…</p>';
-  const g=j.ringkasan||{};
+  const g=j.ringkasan||{};analyticsTerbaru=j.terbaru||[];
+  const kartu=[["Kunjungan",g.total||0],["Pengunjung unik",g.pengunjungUnik||0],["Hari ini",g.hariIni||0],
+   ["Kemarin",g.kemarin||0],["7 hari",g.mingguIni||0],["30 hari",g.bulanIni||0],
+   ["Baru hari ini",g.pengunjungBaruHariIni||0],["Halaman/pengunjung",g.halamanPerPengunjung||0],
+   ["Total klik",g.totalKlik||0],["Scroll rata-rata",(g.scrollRataRata||0)+"%"],["Pengunjung kembali",(g.pengunjungKembali||0)+"%"],
+   ["Kota unik",g.kotaUnik||0],["Negara unik",g.negaraUnik||0],["ISP unik",g.ispUnik||0],["Durasi rata-rata",fmtDurasi(g.durasiRataRata)],["Total durasi",fmtDurasi(g.durasiTotal)]];
   let h=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">`+
-   [["Kunjungan",g.total||0],["Pengunjung unik",g.pengunjungUnik||0],["Hari ini",g.hariIni||0]]
-   .map(([l,n])=>`<div style="border:3px solid #141414;background:#fff;padding:10px 4px"><div style="font-size:26px;font-weight:900">${n}</div><div style="font-size:12px;font-weight:900;text-transform:uppercase">${l}</div></div>`).join("")+`</div>`;
-  h+=barisHitung("Jenis Perangkat",g.perangkat)+barisHitung("Kota / Wilayah",g.kota)+
-     barisHitung("Halaman",g.halaman)+barisHitung("Sistem Operasi",g.os)+barisHitung("Browser",g.browser);
-  h+=`<h3 style="margin:16px 0 6px">Kunjungan Terbaru</h3>`;
-  if(!(j.terbaru||[]).length)h+='<p class="meta">Belum ada kunjungan tercatat.</p>';
-  else h+=j.terbaru.map(v=>{
-   const waktu=new Date(v.ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-   const lokasi=[v.kota,v.wilayah,v.negara].filter(Boolean).join(", ")||"Lokasi tidak diketahui";
-   return `<div style="border:3px solid #141414;background:#fff;padding:10px;margin-bottom:8px">
-    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(v.ip||"-")}</b><span>${esc(waktu)} WIB</span></div>
-    <div>${esc(lokasi)}</div>
-    <div class="meta">${esc(v.jenis||"")} • ${esc(v.os||"")} • ${esc(v.browser||"")}${v.layar?" • layar "+esc(v.layar):""} • halaman ${esc(v.path||"/")}${v.isp?" • "+esc(v.isp):""}</div></div>`;
-  }).join("");
+   kartu.map(([l,n])=>`<div style="border:3px solid #141414;background:#fff;padding:10px 4px"><div style="font-size:22px;font-weight:900">${esc(String(n))}</div><div style="font-size:11px;font-weight:900;text-transform:uppercase">${l}</div></div>`).join("")+`</div>`;
+  h+=grafikBatang("Kunjungan 14 Hari Terakhir",g.perHari,x=>x.tanggal.slice(8)+"/"+x.tanggal.slice(5,7));
+  h+=grafikBatang("Kunjungan per Jam (WIB)",g.perJam,x=>String(x.jam).padStart(2,"0"));
+  h+=barisHitung("Klik Menu",g.klikMenu)+barisHitung("Klik Terbanyak",g.klikLabel)+
+     barisHitung("Durasi Rata-rata per Halaman (detik)",g.durasiPerHalaman," dtk")+
+     barisHitung("Jenis Perangkat",g.perangkat)+barisHitung("Kota / Wilayah",g.kota)+
+     barisHitung("Negara",g.negara)+barisHitung("ISP / Operator",g.isp)+
+     barisHitung("IP Teratas",g.ipTeratas)+barisHitung("Halaman",g.halaman)+
+     barisHitung("Sumber Kunjungan (Referrer)",g.referrer)+
+     barisHitung("Sistem Operasi",g.os)+barisHitung("Browser",g.browser)+
+     barisHitung("Bahasa",g.bahasa)+barisHitung("Timezone Pengunjung",g.zonaBrowser)+
+     barisHitung("Koneksi",g.koneksi)+barisHitung("Baterai",g.baterai)+
+     barisHitung("Ukuran Layar",g.layar)+barisHitung("Tema",g.tema)+barisHitung("Pointer",g.pointer)+barisHitung("Mode Tampil",g.modeTampil);
+  h+=`<h3 style="margin:18px 0 6px">Kunjungan Terbaru (${analyticsTerbaru.length})</h3>
+  <input id="analyticsCari" type="search" placeholder="Cari IP, kota, ISP, perangkat…" style="width:100%;margin-bottom:10px">
+  <div id="analyticsDaftar"></div>`;
   el.innerHTML=h;
+  const gambarDaftar=q=>{
+   const daftar=analyticsTerbaru.filter(v=>!q||JSON.stringify(v).toLowerCase().includes(q));
+   $("#analyticsDaftar").innerHTML=daftar.length?daftar.map(v=>{
+    const waktu=new Date(v.ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    const lokasi=[v.kota,v.wilayah,v.negara].filter(Boolean).join(", ")||"Lokasi tidak diketahui";
+    const baris=(k,val)=>val?`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(0,0,0,.15);padding:3px 0"><span class="meta">${k}</span><b style="text-align:right;word-break:break-word">${esc(String(val))}</b></div>`:"";
+    return `<div style="border:3px solid #141414;background:#fff;padding:10px;margin-bottom:8px">
+     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(v.ip||"-")}</b><span>${esc(waktu)} WIB</span></div>
+     <div>${esc(lokasi)}${v.kodePos?" "+esc(v.kodePos):""}</div>
+     <div class="meta">${esc(v.jenis||"")} • ${esc(v.os||"")} • ${esc(v.browser||"")} • halaman ${esc(v.path||"/")}${v.kunjunganKe?" • kunjungan ke-"+v.kunjunganKe:""}</div>
+     <details style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Detail lengkap</summary><div style="margin-top:6px">
+     ${baris("IP",v.ip)}${baris("Kota",v.kota)}${baris("Wilayah",v.wilayah)}${baris("Kode wilayah",v.kodeWilayah)}
+     ${baris("Negara",v.negara)}${baris("Benua",v.benua)}${baris("Kode pos",v.kodePos)}
+     ${baris("Koordinat kota",(v.lat&&v.lon)?v.lat+", "+v.lon:"")}
+     ${baris("ISP / operator",v.isp)}${baris("ASN",v.asn)}${baris("Server Cloudflare (colo)",v.colo)}
+     ${baris("Perangkat",v.jenis)}${baris("Model",v.model)}${baris("Platform",v.platform)}
+     ${baris("OS",v.os)}${baris("Browser",v.browser)}${baris("Layar",v.layar)}${baris("Viewport",v.viewport)}
+     ${baris("Pixel ratio",v.dpr)}${baris("Titik sentuh",v.sentuh)}${baris("Orientasi",v.orientasi)}
+     ${baris("Kedalaman warna",v.warna?v.warna+" bit":"")}${baris("Cookie aktif",v.cookie)}
+     ${baris("Bahasa",v.bahasaBrowser||v.bahasa)}${baris("Semua bahasa",v.bahasaSemua)}
+     ${baris("Timezone",v.zonaBrowser||v.zona)}${baris("Tema",v.tema)}${baris("Koneksi",v.koneksi)}
+     ${baris("Baterai",v.baterai)}${baris("Inti CPU",v.inti)}${baris("RAM (GB)",v.ram)}
+     ${baris("Protokol",v.protokol)}${baris("TLS",v.tls)}${baris("RTT jaringan",v.rtt?v.rtt+" ms":"")}
+     ${baris("Halaman",v.path)}${baris("Referrer",v.ref)}${baris("UTM",v.utm)}${baris("Vendor browser",v.vendor)}
+     ${baris("Pointer",v.pointer)}${baris("Hover",v.hover)}${baris("Preferensi gerak",v.gerak)}
+     ${baris("Gamut warna",v.gamut)}${baris("Mode tampil",v.modeTampil)}
+     ${baris("Layar tersedia",v.layarTersedia)}${baris("Jendela luar",v.jendelaLuar)}
+     ${baris("Jumlah plugin",v.plugin)}${baris("PDF viewer",v.pdf)}${baris("Webdriver (bot)",v.webdriver)}
+     ${baris("Suara TTS",v.suara)}${baris("Kuota penyimpanan",v.penyimpanan)}
+     ${baris("Sec-Fetch",v.secFetch)}${baris("Encoding",v.encoding)}
+     ${baris("Skor bot Cloudflare",v.skorBot)}${baris("Bot terverifikasi",v.botTerverifikasi)}
+     ${baris("Do Not Track",v.dnt)}${baris("Client Hints",v.secChUa)}
+     ${baris("User-Agent",v.ua)}
+     </div></details></div>`;
+   }).join(""):'<p class="meta">Tidak ada yang cocok.</p>';
+  };
+  gambarDaftar("");
+  $("#analyticsCari").addEventListener("input",e=>gambarDaftar(e.target.value.trim().toLowerCase()));
  }catch(err){if($("#analyticsBuka").hidden)tampilKunciAnalytics(err.message);else el.innerHTML='<p class="meta">'+esc(err.message)+'</p>'}
 }
 $("#analyticsMasuk").addEventListener("click",async()=>{
