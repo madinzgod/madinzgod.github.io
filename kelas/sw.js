@@ -1,7 +1,7 @@
-/* Service worker PWA v5: HTML selalu ambil versi terbaru (no-store, lewati cache HTTP GitHub Pages max-age=600), cache hanya cadangan offline.
+/* Service worker PWA v6: HTML selalu ambil versi terbaru (no-store, lewati cache HTTP GitHub Pages max-age=600), cache hanya cadangan offline.
    Pengecualian: video splash (splash-*.b64, 2-3 MB) cache-first supaya tidak diunduh ulang tiap kunjungan.
    Kalau file splash diganti, naikkan nomor versi CACHE ini (dan nama cache di index.html) supaya cache lama dibuang. */
-const CACHE='kelas-f-v5';
+const CACHE='kelas-f-v6';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(
  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))

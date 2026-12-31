@@ -158,6 +158,9 @@ padding:10px 20px calc(22px + env(safe-area-inset-bottom));max-height:82dvh;over
 transform:translateY(105%);transition:transform .32s cubic-bezier(.32,1.2,.4,1);visibility:hidden}
 #sheet.on{transform:translateY(0);visibility:visible}
 #sheet.drag{transition:none}
+#sheetX{position:absolute;top:10px;right:12px;z-index:5;width:48px;height:48px;border:3px solid #141414;background:#ff8fab;color:#141414;box-shadow:3px 3px 0 #141414;font-size:30px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center}
+#sheetX:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}
+#sheetBody{padding-right:44px}
 #sheet .grab{width:64px;height:8px;border:2.5px solid var(--fx-ink);border-radius:999px;
 background:var(--fx-yolk);margin:2px auto 14px;cursor:grab;touch-action:none}
 #sheet h3{font-family:var(--disp,var(--font));font-weight:900;text-transform:uppercase;
@@ -690,7 +693,7 @@ nav.bottom button{color:#141414!important}nav.bottom button[aria-current="page"]
 <style id="nav-awal">
 /* NAV AWAL: bottom bar HP, sidebar desktop, tanpa tombol Menu radial */
 #menuBtn,#radial,#radialBack{display:none!important}
-nav#navBawah{display:grid!important;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fffdf7;border-top:3px solid #141414;padding-bottom:env(safe-area-inset-bottom)}
+nav#navBawah{display:grid!important;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fffdf7;border-top:3px solid #141414;padding-bottom:env(safe-area-inset-bottom)}
 nav#navBawah button{position:relative;background:none;border:0;border-right:2px solid #141414;color:#141414;padding:8px 1px 7px;font-weight:900;font-size:10.5px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;white-space:nowrap}
 nav#navBawah button:last-child{border-right:0}
 nav#navBawah button .ikon{font-size:18px;line-height:1}
@@ -700,7 +703,7 @@ body{padding-bottom:104px!important;padding-left:0!important}
 main{padding-top:16px!important}
 #fab{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 .toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}
-@media(max-width:360px){nav#navBawah button{font-size:9px;padding:7px 0 6px}nav#navBawah button .ikon{font-size:16px}}
+@media(max-width:360px){nav#navBawah button{font-size:8.5px;padding:7px 0 6px;letter-spacing:-.2px}nav#navBawah button .ikon{font-size:15px}}
 @media(min-width:900px){
  body{padding-left:216px!important;padding-bottom:24px!important}
  nav#navBawah{left:0;right:auto;top:0;bottom:0;width:216px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;border-top:0;border-right:3px solid #141414;padding:28px 0 0;background:#ffd23f}
@@ -761,7 +764,7 @@ main{padding-top:16px!important}
     <button class="btn" data-go="jadwal">Jadwal Kuliah</button>
     <button class="btn biru" data-go="materi">Lihat Materi</button>
    </div>
-   <p class="hero-meta">41 anggota · 10 mata kuliah · Sedang libur tengah semester</p>
+   <p class="hero-meta">40 anggota · 10 mata kuliah · Sedang libur tengah semester</p>
   </div>
   <div class="book-wrap" aria-hidden="true"><span class="glass-chip gc1">JADWAL</span><span class="glass-chip gc2">MATERI</span>
    <div class="book" id="heroBook"><div class="cover"></div><div class="page l"></div><div class="page r"></div><div class="emblem">F</div></div>
@@ -803,7 +806,7 @@ main{padding-top:16px!important}
 <section class="view" id="v-kelas">
  <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
  <div class="hero"><div class="stiker">ANGGOTA</div><h1 style="font-size:clamp(32px,8vw,56px)">Kelas F</h1>
- <p id="kelasSub">Anggota, struktur kelas, kalender akademik, dan galeri.</p></div>
+ <p id="kelasSub">Anggota, struktur kelas, dan kalender akademik.</p></div>
  <div class="kartu" style="margin-bottom:16px"><h2>Struktur kelas</h2><div class="grid" id="struktur"></div></div>
  <div class="kartu w-oranye" style="margin-bottom:16px"><h2>Koordinator mata kuliah</h2><div class="grid" id="koordinator"></div></div>
  <div class="kartu" style="margin-bottom:16px"><h2>Anggota kelas</h2>
@@ -811,6 +814,13 @@ main{padding-top:16px!important}
   <p class="meta" id="anggotaCount" aria-live="polite"></p>
   <div class="anggota" id="daftarAnggota"></div></div>
  <div class="kartu w-biru" style="margin-bottom:16px"><h2>Kalender akademik</h2><div id="kalender"></div></div>
+</section>
+
+<!-- GALERI -->
+<section class="view" id="v-galeri">
+ <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
+ <div class="hero"><div class="stiker">KEBERSAMAAN</div><h1 style="font-size:clamp(32px,8vw,56px)">Galeri</h1>
+ <p>Foto kebersamaan Kelas F — Fantastic Class 2026.</p></div>
  <div class="kartu"><h2>Galeri</h2><div class="galeri" id="galeri"></div>
   <p class="meta">Foto kebersamaan ada di Instagram kelas: <a href="https://www.instagram.com/fantasticclass2026" target="_blank" rel="noopener"><b>@fantasticclass2026</b></a>. Placeholder ini diganti foto asli setelah IG terhubung.</p></div>
 </section>
@@ -875,7 +885,7 @@ const CONFIG={
   {judul:"Agama — materi",matkul:"Agama",jenis:"Materi",catatan:"Koordinator: Ajeng."},
   {judul:"Pancasila — materi",matkul:"Pancasila",jenis:"Materi",catatan:"Koordinator: Gibran."}
  ],
- anggota:["Anggun Riznada Via Al Fath","Theresya Nibenia Bate'e","Tri Dewi Utami","Junesya Milhatun Nikmah","Nissa Aulia Rahmah","Iin Fitriyani","Nahdya Unais","Ghiyatussuci Rulyani","Dewi Qurotul Aini","Lista Lestari","Gibran Radithya Irawan","Ezarudin Afdan","Erlangga Maulana Yusup","Raisya Fibrila Purwitasari","Siti Khodijah","Intan Nuraeni","Mellany Savitri","Dinda Rofifah Assila","Nur Amelia Fajar Solehah","Moh Azzahid Abid Al Arif","Muhammad Restu Saputra","Qurotul Uyuna","Aofa Dimas Muntohar","Siti Raisya Mulya","Nurul Aulia Urrohmah","Madinah","Nayla Hoqikah","Nurifa Az Zhykra Mahalani","Queena Azzahra Purnama","Dwi Putra Rahadi","Muhammad Al Fachri","Diana Okta Febriyani","Nabilah Carissa Azzahra","Aghata Belva Verina","Chika Zulhuda","Muhammad Indra Nurhadi","Adhika Tiara","Alma Alfiana","Naila Agustin","Citra Rosmawati Pangaribuan","Ajeng Avril Latifah"],
+ anggota:["Anggun Riznada Via Al Fath","Theresya Nibenia Bate'e","Tri Dewi Utami","Junesya Milhatun Nikmah","Nissa Aulia Rahmah","Iin Fitriyani","Nahdya Unais","Ghiyatussuci Rulyani","Dewi Qurotul Aini","Lista Lestari","Gibran Radithya Irawan","Ezarudin Afdan","Erlangga Maulana Yusup","Raisya Fibrila Purwitasari","Siti Khodijah","Intan Nuraeni","Mellany Savitri","Dinda Rofifah Assila","Nur Amelia Fajar Solehah","Moh Azzahid Abid Al Arif","Muhammad Restu Saputra","Qurotul Uyuna","Aofa Dimas Muntohar","Siti Raisya Mulya","Nurul Aulia Urrohmah","Madinah","Nayla Hoqikah","Queena Azzahra Purnama","Dwi Putra Rahadi","Muhammad Al Fachri","Diana Okta Febriyani","Nabilah Carissa Azzahra","Aghata Belva Verina","Chika Zulhuda","Muhammad Indra Nurhadi","Adhika Tiara","Alma Alfiana","Naila Agustin","Citra Rosmawati Pangaribuan","Ajeng Avril Latifah"],
  struktur:[
   {jabatan:"Ketua Kelas",nama:"Indra"},
   {jabatan:"Wakil Ketua",nama:"Yuna"}
@@ -914,10 +924,10 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add
 const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const WARNA=["w-kuning","w-pink","w-biru","w-mint","w-oranye","w-ungu"];
 $("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+". Jadwal kuliah, materi, dan kalender akademik dalam satu tempat.";
-$("#kelasSub").textContent="Anggota, struktur kelas, kalender akademik, dan galeri "+CONFIG.namaKelas+".";
+$("#kelasSub").textContent="Anggota, struktur kelas, dan kalender akademik "+CONFIG.namaKelas+".";
 $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
-const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▤","Materi"],["kelas","◉","Kelas"],["chat","✦","Chat AI"]];
+const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▤","Materi"],["kelas","◉","Kelas"],["galeri","▧","Galeri"],["chat","✦","Chat AI"]];
 $("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
 /* routing path: fluentf.cv/jadwal dst (GitHub Pages: /kelas/jadwal), bukan #hash */
 const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
@@ -989,7 +999,7 @@ $("#galeri").innerHTML=CONFIG.galeri.map((g,i)=>`<div class="foto ${WARNA[i%6]}"
 <button id="fab" type="button" aria-label="Aksi utama"></button>
 <div id="sheetBack"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Detail">
-<div class="grab" id="sheetGrab" title="Geser ke bawah untuk menutup"></div><div id="sheetBody"></div></div>
+<div class="grab" id="sheetGrab" aria-hidden="true"></div><button type="button" id="sheetX" data-sheet-close aria-label="Tutup">×</button><div id="sheetBody"></div></div>
 
 <script>
 /* ===== 8 EFEK MOBILE (konsep TikTok @madolabs.ai) ===== */
@@ -1014,14 +1024,18 @@ window.__closeSheet=function(){sheet.classList.remove('on');back.classList.remov
 back.addEventListener('click',window.__closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))window.__closeSheet()});
 sheet.addEventListener('click',e=>{if(e.target.closest('[data-sheet-close]'))window.__closeSheet()});
-(function(){let y0=null,dy=0;const grab=$f('#sheetGrab');
- const down=e=>{y0=e.clientY;dy=0;sheet.classList.add('drag');grab.setPointerCapture&&e.pointerId!==undefined&&grab.setPointerCapture(e.pointerId)};
+(function(){let y0=null,dy=0,t0=0;
+ const down=e=>{if(e.target.closest('button,a,input,select,textarea'))return;
+  const r=sheet.getBoundingClientRect();if(e.clientY-r.top>120&&sheet.scrollTop>0)return;
+  y0=e.clientY;dy=0;t0=performance.now();sheet.classList.add('drag');
+  try{sheet.setPointerCapture(e.pointerId)}catch(err){}};
  const move=e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);
   sheet.style.transform=(window.innerWidth>=900?'translate(-50%,':'translateY(')+dy+'px)'};
  const up=()=>{if(y0===null)return;sheet.classList.remove('drag');y0=null;
-  if(dy>90)window.__closeSheet();else sheet.style.transform=''};
- grab.addEventListener('pointerdown',down);grab.addEventListener('pointermove',move);
- grab.addEventListener('pointerup',up);grab.addEventListener('pointercancel',up)})();
+  const cepat=dy>24&&(performance.now()-t0)<260;
+  if(dy>48||cepat)window.__closeSheet();else sheet.style.transform=''};
+ sheet.addEventListener('pointerdown',down);sheet.addEventListener('pointermove',move);
+ sheet.addEventListener('pointerup',up);sheet.addEventListener('pointercancel',up)})();
 /* --- toast swipe to dismiss --- */
 (function(){const t=$f('.toast');if(!t)return;let x0=null,dx=0;
  t.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0});
@@ -1076,7 +1090,7 @@ document.addEventListener('click',e=>{
  const isFoto=el.classList.contains('foto');
  window.__openSheet('<h3>'+escFx(title)+'</h3><p class="sheet-meta">'+
   escFx([badges,meta].filter(Boolean).join('\n')||CONFIG.namaKelas+' — '+CONFIG.prodi)+
-  '\n\nGeser garis kuning di atas ke bawah untuk menutup.</p>'+
+  '</p>'+
   '<div class="sheet-btns">'+(isFoto?
    '<a href="https://www.instagram.com/fantasticclass2026" target="_blank" rel="noopener">Lihat di Instagram</a>':'')+
   '<button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
@@ -1268,7 +1282,7 @@ const $m=s=>document.querySelector(s);
 /* --- menu bottom sheet --- */
 function bukaMenu(){
  const aktif=(document.querySelector('.view.on')||{}).id||'';
- window.__openSheet('<h3>Menu</h3><p class="sheet-meta">Pilih tab. Geser garis kuning ke bawah untuk menutup.</p>'+
+ window.__openSheet('<h3>Menu</h3><p class="sheet-meta">Pilih tab.</p>'+
   '<div class="menu-grid">'+TAB.map(([id,ikon,nama])=>
    '<button type="button" data-menu-tab="'+id+'" class="'+(aktif==='v-'+id?'on':'')+'">'+
    '<span class="ikon">'+ikon+'</span>'+nama+
@@ -1454,7 +1468,7 @@ document.addEventListener('click',function(e){
 /* menu radial: pemicu header, item menyebar melingkar stagger */
 (function(){
 'use strict';
-var ITEMS=[['#navBawah [data-tab="beranda"]','⌂','Beranda'],['#navBawah [data-tab="jadwal"]','▦','Jadwal'],['#navBawah [data-tab="materi"]','▤','Materi'],['#navBawah [data-tab="kelas"]','◉','Kelas'],['#navBawah [data-tab="chat"]','✦','Chat AI']], HUB='F';
+var ITEMS=[['#navBawah [data-tab="beranda"]','⌂','Beranda'],['#navBawah [data-tab="jadwal"]','▦','Jadwal'],['#navBawah [data-tab="materi"]','▤','Materi'],['#navBawah [data-tab="kelas"]','◉','Kelas'],['#navBawah [data-tab="galeri"]','▧','Galeri'],['#navBawah [data-tab="chat"]','✦','Chat AI']], HUB='F';
 var trig=document.querySelector('#menuBtn');
 if(!trig)return;
 trig.setAttribute('aria-haspopup','dialog');
@@ -1572,7 +1586,7 @@ addEventListener('scroll',function(){
 /* service worker (hanya https, subfolder aman) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  addEventListener('load',function(){
-  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=4',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
+  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=6',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
  var swReloaded=false,hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){
   if(!hadController||swReloaded||sessionStorage.getItem('swv4'))return;
@@ -1644,7 +1658,7 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
 @media(min-width:900px){
  nav#navBawah{display:flex!important;flex-direction:column}
  nav#navBawah button{width:100%}
- nav#navBawah::after{content:"41 ANGGOTA · 10 MATA KULIAH\AS1 PENDIDIKAN BAHASA INGGRIS · UNTIRTA";white-space:pre-line;margin:auto 16px 22px;padding:14px;background:#fffdf7;border:3px solid #141414;box-shadow:4px 4px 0 #141414;font-weight:900;font-size:11px;line-height:1.7;letter-spacing:.6px}
+ nav#navBawah::after{content:"40 ANGGOTA · 10 MATA KULIAH\AS1 PENDIDIKAN BAHASA INGGRIS · UNTIRTA";white-space:pre-line;margin:auto 16px 22px;padding:14px;background:#fffdf7;border:3px solid #141414;box-shadow:4px 4px 0 #141414;font-weight:900;font-size:11px;line-height:1.7;letter-spacing:.6px}
 }
 </style>
 <script>
@@ -1665,7 +1679,7 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
 </script>
 <style id="splash-video">
 /* Splash video 10 detik, senyap total: tanpa audio track, tanpa controls/PiP/Media Session.
-   Video HD (portrait 720x1280 ~1,7MB / landscape 1280x720 ~2,2MB, VP9 30fps tanpa audio),
+   Video HD maksimal (portrait 1080x1920 ~2,9MB / landscape 1920x1080 ~3MB, VP9 30fps tanpa audio; sumber asli 1022x576),
    dimuat sebagai teks base64 lalu jadi blob supaya bisa dipush lewat GitHub connector. */
 #splash3d{position:fixed;inset:0;z-index:999;overflow:hidden;background:#020617;color:#fff}
 #splash3d video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
@@ -1694,6 +1708,22 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
 @keyframes lanjutDenyut{0%,100%{opacity:1}50%{opacity:.55}}
 #splash3d.keluar{transition:opacity .35s ease;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#splash3d{display:none!important}}
+/* animasi masuk setelah splash: teks dari berbagai arah, sekali saja */
+@keyframes masukKiri{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+@keyframes masukKanan{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes masukBawah{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes masukAtas{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+body.masuk #v-beranda.on .hero .eyebrow{animation:masukAtas .55s ease both!important}
+body.masuk #v-beranda.on .hero h1{animation:masukKiri .65s cubic-bezier(.2,.9,.3,1) .05s both!important}
+body.masuk #v-beranda.on .hero p:not(.eyebrow){animation:masukKanan .65s cubic-bezier(.2,.9,.3,1) .15s both!important}
+body.masuk #v-beranda.on .hero .baris,body.masuk #v-beranda.on .hero .hero-meta{animation:masukBawah .6s ease .28s both!important}
+body.masuk #v-beranda.on .marquee{animation:masukKanan .6s ease .32s both!important}
+body.masuk #v-beranda.on .grid>.kartu,body.masuk #v-beranda.on>.kartu{animation:masukBawah .6s ease both!important}
+body.masuk #v-beranda.on .grid>.kartu:nth-child(1),body.masuk #v-beranda.on>.kartu:nth-of-type(1){animation-delay:.38s!important}
+body.masuk #v-beranda.on .grid>.kartu:nth-child(2),body.masuk #v-beranda.on>.kartu:nth-of-type(2){animation-delay:.48s!important}
+body.masuk #v-beranda.on .grid>.kartu:nth-child(3),body.masuk #v-beranda.on>.kartu:nth-of-type(3){animation-delay:.58s!important}
+@media(prefers-reduced-motion:reduce){body.masuk #v-beranda.on *{animation:none!important}}
+
 </style>
 <div id="splash3d" role="status" aria-label="Memuat Kelas F">
  <video id="splashVideo" muted playsinline disablepictureinpicture disableremoteplayback preload="auto"
@@ -1724,6 +1754,7 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
   document.removeEventListener('keydown',tombol);
   try{v.pause();v.removeAttribute('src');v.load();}catch(e){}
   if(blobUrl)URL.revokeObjectURL(blobUrl);
+  document.body.classList.add('masuk');
   s.classList.add('keluar');
   setTimeout(function(){s.remove();},380);
  }
@@ -1731,7 +1762,7 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
  function tombol(e){if(siap&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();masuk();}}
  document.addEventListener('keydown',tombol);
  /* base path: fluentf.cv/ -> / ; fluentf.cv/jadwal -> / ; github.io/kelas/jadwal -> /kelas/ */
- var path=location.pathname.replace(/\/(beranda|jadwal|materi|kelas|chat)\/?$/,'/');
+ var path=location.pathname.replace(/\/(beranda|jadwal|materi|kelas|galeri|chat)\/?$/,'/');
  if(path.slice(-1)!=='/')path+='/';
  var berkas=(innerHeight>=innerWidth)?'splash-portrait.b64':'splash-landscape.b64';
  fetch(path+berkas).then(function(r){if(!r.ok)throw new Error(r.status);
