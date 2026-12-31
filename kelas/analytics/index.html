@@ -3475,7 +3475,7 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
   mode=b.dataset.mode;
   modeBox.querySelectorAll('[data-mode]').forEach(function(x){
    var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
-  fileIn.accept=INFO[mode].accept;fileIn.multiple=INFO[mode].multi;fileIn.value='';
+  fileIn.accept=INFO[mode].accept;fileIn.multiple=INFO[mode].multi;
   opsi.hidden=mode!=='gambar';status.textContent='';
  });
  function unduhBlob(blob,nama){
@@ -3528,9 +3528,19 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
    var namaLen=dv.getUint16(pos+28,true),extraLen=dv.getUint16(pos+30,true),komenLen=dv.getUint16(pos+32,true);
    var nama=dec.decode(buf.subarray(pos+46,pos+46+namaLen));
    var metode=dv.getUint16(pos+10,true),ukuran=dv.getUint32(pos+20,true),lokal=dv.getUint32(pos+42,true);
+   if(ukuran===0xFFFFFFFF||lokal===0xFFFFFFFF){ /* ZIP64: ukuran asli di extra field */
+    var ex=pos+46+namaLen,exAkhir=ex+extraLen;
+    while(ex+4<=exAkhir){var tag=dv.getUint16(ex,true),sz=dv.getUint16(ex+2,true);
+     if(tag===1){var p2=ex+4;
+      if(dv.getUint32(pos+24,true)===0xFFFFFFFF)p2+=8;
+      if(ukuran===0xFFFFFFFF){ukuran=Number(dv.getBigUint64(p2,true));p2+=8;}
+      if(lokal===0xFFFFFFFF)lokal=Number(dv.getBigUint64(p2,true));}
+     ex+=4+sz;}
+   }
    if(nama===namaCari){
     var ln=dv.getUint16(lokal+26,true),le=dv.getUint16(lokal+28,true);
     var data=buf.subarray(lokal+30+ln+le,lokal+30+ln+le+ukuran);
+    if(metode!==0&&metode!==8)throw new Error('Kompresi file Word itu tidak didukung. Simpan ulang sebagai .docx biasa.');
     return metode===8?inflate(data,'deflate-raw'):data;
    }
    pos+=46+namaLen+extraLen+komenLen;
@@ -3540,6 +3550,7 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
  /* --- DOCX tulis/baca --- */
  function escXml(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  function docxDariTeks(teks){
+  teks=String(teks).replace(/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD]/g,'');
   var enc=new TextEncoder();
   var paras=teks.split(/\n{2,}/).map(function(p){
    var baris=p.split('\n').map(function(b){
@@ -3565,13 +3576,24 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
  }
  async function teksDariDocx(file){
   var buf=new Uint8Array(await file.arrayBuffer());
+  if(buf[0]===0xD0&&buf[1]===0xCF)
+   throw new Error('Itu Word format lama (.doc). Buka di Word lalu Simpan Sebagai .docx dulu.');
+  if(!(buf[0]===0x50&&buf[1]===0x4B))
+   throw new Error('File itu bukan dokumen Word .docx.');
   var xml=new TextDecoder().decode(await zipBaca(buf,'word/document.xml'));
-  var teks=xml.replace(/<w:tab[^>]*\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n')
-   .replace(/<\/w:p>/g,'\n\n').replace(/<[^>]+>/g,'');
+  var teks=xml.replace(/<w:tab[^>]*\/>/g,'\t')
+   .replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:tc>/g,'\t')
+   .replace(/<\/w:tr>/g,'\n').replace(/<\/w:p>/g,'\n\n')
+   .replace(/<[^>]+>/g,'');
   var ta=document.createElement('textarea');ta.innerHTML=teks;
   return ta.value.replace(/\n{3,}/g,'\n\n').trim();
  }
- /* --- PDF baca teks --- */
+ /* --- PDF baca teks ---
+    PDF asli (Word/Chrome/LibreOffice) menyimpan teks sebagai kode glyph
+    font subset, bukan huruf asli. Kode itu diterjemahkan lewat ToUnicode
+    CMap tiap font. Spasi & baris baru ditentukan dari posisi teks
+    (Tm/Td/TJ), bukan dari tiap potongan, supaya hasil tidak vertikal
+    satu kata/huruf per baris. */
  function decodeLiteral(s){
   var out='';
   for(var i=0;i<s.length;i++){
@@ -3580,36 +3602,354 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
     var n=s[++i];
     if(n==='n')out+='\n';else if(n==='r')out+='\r';else if(n==='t')out+='\t';
     else if(n>='0'&&n<='7'){var o=n;while(o.length<3&&s[i+1]>='0'&&s[i+1]<='7')o+=s[++i];
-     out+=String.fromCharCode(parseInt(o,8));}
+     out+=String.fromCharCode(parseInt(o,8)&255);}
     else if(n!=='\n'&&n!=='\r')out+=n;
    }else out+=c;
   }
   return out;
  }
- function decodeHex(s){
-  s=s.replace(/\s/g,'');if(s.length%2)s+='0';
-  var byte=[];for(var i=0;i<s.length;i+=2)byte.push(parseInt(s.substr(i,2),16));
-  if(byte[0]===0xFE&&byte[1]===0xFF){
-   var out='';for(var j=2;j+1<byte.length;j+=2)out+=String.fromCharCode((byte[j]<<8)|byte[j+1]);
-   return out;
-  }
-  if(byte.length>3&&byte.filter(function(b){return b===0;}).length>byte.length/3){
-   var o2='';for(var k=0;k+1<byte.length;k+=2)o2+=String.fromCharCode((byte[k]<<8)|byte[k+1]);
-   return o2;
-  }
-  return String.fromCharCode.apply(null,byte);
+ function hexKeByte(s){
+  s=String(s||'').replace(/\s/g,'');if(s.length%2)s+='0';
+  var out='';for(var i=0;i<s.length;i+=2)out+=String.fromCharCode(parseInt(s.substr(i,2),16)||0);
+  return out;
  }
- function teksDariStream(s){
-  var out='',i=0;
-  var pola=/\((?:\\.|[^()\\])*\)|<([0-9A-Fa-f\s]+)>|\b(Tj|TJ|'|"|Td|TD|T\*|ET)\b/g,m,terakhir='';
-  while((m=pola.exec(s))){
-   var tok=m[0];
-   if(tok[0]==='(')terakhir=decodeLiteral(tok.slice(1,-1));
-   else if(tok[0]==='<')terakhir=decodeHex(m[1]||'');
-   else if(tok==='Tj'||tok==="'"||tok==='"'){out+=terakhir;if(tok!=='Tj')out+='\n';terakhir='';}
-   else if(tok==='TJ'){out+=terakhir;terakhir='';}
-   else if(tok==='Td'||tok==='TD'||tok==='T*'){if(out&&!out.endsWith('\n'))out+='\n';}
-   else if(tok==='ET'){if(out&&!out.endsWith('\n\n'))out+='\n';}
+ function utf16DariHex(s){
+  var b=hexKeByte(s),out='';
+  if(b.charCodeAt(0)===0xFE&&b.charCodeAt(1)===0xFF)b=b.slice(2);
+  for(var i=0;i+1<b.length;i+=2)out+=String.fromCharCode((b.charCodeAt(i)<<8)|b.charCodeAt(i+1));
+  if(b.length%2)out+=b[b.length-1];
+  return out;
+ }
+ var WINANSI={0x80:'\u20AC',0x82:'\u201A',0x83:'\u0192',0x84:'\u201E',0x85:'\u2026',
+  0x86:'\u2020',0x87:'\u2021',0x88:'\u02C6',0x89:'\u2030',0x8A:'\u0160',0x8B:'\u2039',
+  0x8C:'\u0152',0x8E:'\u017D',0x91:'\u2018',0x92:'\u2019',0x93:'\u201C',0x94:'\u201D',
+  0x95:'\u2022',0x96:'\u2013',0x97:'\u2014',0x98:'\u02DC',0x99:'\u2122',0x9A:'\u0161',
+  0x9B:'\u203A',0x9C:'\u0153',0x9E:'\u017E',0x9F:'\u0178'};
+ function parseCMap(s){
+  var peta={},panjang={},m;
+  var bf=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,diChar=false,diRange=false;
+  var potong=s.split(/(beginbfchar|endbfchar|beginbfrange|endbfrange)/);
+  for(var i=0;i<potong.length;i++){
+   var p=potong[i];
+   if(p==='beginbfchar'){diChar=true;continue;}
+   if(p==='endbfchar'){diChar=false;continue;}
+   if(p==='beginbfrange'){diRange=true;continue;}
+   if(p==='endbfrange'){diRange=false;continue;}
+   if(diChar){
+    bf.lastIndex=0;
+    while((m=bf.exec(p))){
+     var kode=parseInt(m[1],16);panjang[m[1].length/2]=1;
+     peta[kode]=utf16DariHex(m[2]);
+    }
+   }else if(diRange){
+    var rg=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(\[[^\]]*\]|<[0-9A-Fa-f]+>)/g;
+    while((m=rg.exec(p))){
+     var a=parseInt(m[1],16),b=parseInt(m[2],16);panjang[m[1].length/2]=1;
+     if(m[3][0]==='['){
+      var daftar=m[3].match(/<([0-9A-Fa-f]+)>/g)||[];
+      daftar.forEach(function(x,j){peta[a+j]=utf16DariHex(x.slice(1,-1));});
+     }else{
+      var awal=utf16DariHex(m[3].slice(1,-1));
+      for(var k=a;k<=b&&k-a<65536;k++){
+       var t=awal.split('');
+       if(t.length)t[t.length-1]=String.fromCharCode(awal.charCodeAt(awal.length-1)+(k-a));
+       peta[k]=t.join('');
+      }
+     }
+    }
+   }
+  }
+  return {peta:peta,panjang:Object.keys(panjang).map(Number).sort(function(x,y){return y-x;})};
+ }
+ async function streamKeTeks(dict,data){
+  if(/\/Filter\s*(\[[^\]]*\]|\/\w+)/.test(dict)){
+   if(/FlateDecode/.test(dict)){
+    try{return new TextDecoder('latin1').decode(await inflate(data,'deflate'));}catch(e){}
+    try{return new TextDecoder('latin1').decode(await inflate(data,'deflate-raw'));}catch(e){}
+    return null;
+   }
+   if(/ASCIIHexDecode/.test(dict)){
+    var hex=new TextDecoder('latin1').decode(data).replace(/>.*$/s,'');
+    return hexKeByte(hex);
+   }
+   return null; /* filter lain (gambar/font) tidak perlu */
+  }
+  return new TextDecoder('latin1').decode(data);
+ }
+ async function objekPdf(buf,latin){
+  var objek={},re=/(\d+)\s+(\d+)\s+obj\b/g,m;
+  var daftar=[];
+  while((m=re.exec(latin))){
+   var akhir=latin.indexOf('endobj',re.lastIndex);
+   if(akhir<0)break;
+   daftar.push({id:+m[1],awal:re.lastIndex,akhir:akhir});
+   re.lastIndex=akhir+6;
+  }
+  for(var i=0;i<daftar.length;i++){
+   var o=daftar[i],isi=latin.slice(o.awal,o.akhir),dict=isi,stream=null;
+   var si=isi.indexOf('stream');
+   if(si>=0&&!/endstream/.test(isi.slice(0,si))){
+    dict=isi.slice(0,si);
+    var awal=o.awal+si+6;
+    if(latin[awal]==='\r')awal++;if(latin[awal]==='\n')awal++;
+    var b=latin.indexOf('endstream',awal);
+    if(b>=0){
+     var data=buf.subarray(awal,b);
+     while(data.length&&(data[data.length-1]===10||data[data.length-1]===13))
+      data=data.subarray(0,data.length-1);
+     if(!/\/Subtype\s*\/Image/.test(dict)&&!/FontFile/.test(dict))
+      stream=await streamKeTeks(dict,data);
+    }
+   }
+   objek[o.id]={dict:dict,stream:stream};
+  }
+  /* Object stream: objek kecil (font/halaman) dikompres di dalamnya */
+  var ids=Object.keys(objek);
+  for(var j=0;j<ids.length;j++){
+   var ob=objek[ids[j]];
+   if(ob.stream&&/\/Type\s*\/ObjStm/.test(ob.dict)){
+    var n=+(ob.dict.match(/\/N\s+(\d+)/)||[])[1]||0;
+    var first=+(ob.dict.match(/\/First\s+(\d+)/)||[])[1]||0;
+    var kepala=ob.stream.slice(0,first).trim().split(/\s+/).map(Number);
+    for(var k=0;k<n;k++){
+     var id2=kepala[k*2],off=kepala[k*2+1];
+     var offBerikut=k+1<n?kepala[k*2+3]:ob.stream.length-first;
+     if(id2&&!objek[id2])
+      objek[id2]={dict:ob.stream.slice(first+off,first+offBerikut),stream:null};
+    }
+   }
+  }
+  return objek;
+ }
+ function refDari(dict,nama){
+  var m=dict.match(new RegExp('/'+nama+'\\s+(\\d+)\\s+\\d+\\s+R'));
+  return m?+m[1]:0;
+ }
+ function infoFont(objek){
+  var font={};
+  Object.keys(objek).forEach(function(id){
+   var d=objek[id].dict;
+   if(!/\/Type\s*\/Font/.test(d)&&!/\/Subtype\s*\/(Type0|Type1|TrueType|CIDFontType\d|MMType1)/.test(d))return;
+   var tu=refDari(d,'ToUnicode');
+   if(!tu){
+    var keturunan=d.match(/\/DescendantFonts\s*\[\s*(\d+)\s+\d+\s+R/);
+    if(keturunan&&objek[keturunan[1]])tu=refDari(objek[keturunan[1]].dict,'ToUnicode');
+   }
+   var cmap=null;
+   if(tu&&objek[tu]&&objek[tu].stream)cmap=parseCMap(objek[tu].stream);
+   var lebar=null,firstChar=0;
+   var wm=d.match(/\/Widths\s*\[([^\]]*)\]/);
+   if(wm){lebar=wm[1].trim().split(/\s+/).map(Number);
+    firstChar=+(d.match(/\/FirstChar\s+(\d+)/)||[])[1]||0;}
+   /* Encoding Differences: /Differences [32 /space /exclam ...] */
+   var beda=null;
+   var dm=d.match(/\/Differences\s*\[([^\]]*)\]/);
+   if(dm){
+    beda={};var kini=0;
+    dm[1].trim().split(/\s+/).forEach(function(tok){
+     if(/^\d+$/.test(tok))kini=+tok;
+     else if(tok[0]==='/'){
+      var nama=tok.slice(1),uni=null;
+      var um=nama.match(/^uni([0-9A-Fa-f]{4})$/);
+      if(um)uni=String.fromCharCode(parseInt(um[1],16));
+      else if(nama.length===1)uni=nama;
+      else uni={space:' ',hyphen:'-',endash:'\u2013',emdash:'\u2014',bullet:'\u2022',
+       quoteleft:'\u2018',quoteright:'\u2019',quotedblleft:'\u201C',quotedblright:'\u201D',
+       ellipsis:'\u2026',Euro:'\u20AC'}[nama]||null;
+      if(uni)beda[kini]=uni;
+      kini++;
+     }
+    });
+   }
+   font[id]={cmap:cmap,lebar:lebar,firstChar:firstChar,beda:beda,
+    cid:/\/Subtype\s*\/(Type0|CIDFontType\d)/.test(d)};
+  });
+  return font;
+ }
+ function decodeGlyph(byte,info){
+  /* byte: string latin1 berisi kode glyph. Balik {teks,lebarEm,jumlah} */
+  var teks='',lebar=0,jumlah=0,i=0;
+  var cmap=info&&info.cmap;
+  while(i<byte.length){
+   var kode=null,panjangKode=1;
+   if(cmap&&cmap.panjang.length){
+    for(var p=0;p<cmap.panjang.length;p++){
+     var L=cmap.panjang[p];
+     if(i+L>byte.length)continue;
+     var k=0;for(var q=0;q<L;q++)k=(k<<8)|byte.charCodeAt(i+q);
+     if(cmap.peta[k]!==undefined){kode=k;panjangKode=L;break;}
+    }
+    if(kode===null){ /* kode tak dikenal: lewati selebar kode terpanjang */
+     i+=Math.min(cmap.panjang[0],byte.length-i);jumlah++;lebar+=0.5;continue;
+    }
+    teks+=cmap.peta[kode];
+   }else if(info&&info.cid&&i+1<byte.length){
+    kode=(byte.charCodeAt(i)<<8)|byte.charCodeAt(i+1);panjangKode=2;
+    if(kode>=32&&kode<127)teks+=String.fromCharCode(kode);
+   }else{
+    kode=byte.charCodeAt(i);
+    if(info&&info.beda&&info.beda[kode])teks+=info.beda[kode];
+    else if(kode>=32)teks+=WINANSI[kode]||String.fromCharCode(kode);
+    else if(kode===9)teks+=' ';
+   }
+   var w=0.5;
+   if(info&&info.lebar&&info.lebar[kode-info.firstChar]>0)
+    w=info.lebar[kode-info.firstChar]/1000;
+   lebar+=w;jumlah++;i+=panjangKode;
+  }
+  return {teks:teks,lebarEm:lebar,jumlah:jumlah};
+ }
+ function teksDariStream(s,petaFont){
+  var out='';
+  var font=null,ukuranFont=12,leading=0,spasiHuruf=0,spasiKata=0,skalaH=100;
+  var pos={x:0,y:0},awalBaris={x:0,y:0};
+  var u={x:1,y:0},v={x:0,y:1}; /* arah baseline & arah y teks */
+  var ctm=[1,0,0,1,0,0],tumpuk=[];
+  var sebelum=null; /* {x,y,lebarPt,ux,uy,vx,vy,ukuran} fragmen terakhir */
+  function titik(p){
+   return {x:ctm[0]*p.x+ctm[2]*p.y+ctm[4],y:ctm[1]*p.x+ctm[3]*p.y+ctm[5]};
+  }
+  function tampil(byte,info){
+   var hasil=decodeGlyph(byte,info||font);
+   if(!hasil.teks)return;
+   var lebarPt=(hasil.lebarEm*ukuranFont+
+     spasiHuruf*hasil.jumlah+
+     spasiKata*(hasil.teks.split(' ').length-1))*skalaH/100;
+   var kini=titik(pos);
+   if(sebelum&&out&&!/\s$/.test(out)&&!/^\s/.test(hasil.teks)){
+    var dx=kini.x-sebelum.x,dy=kini.y-sebelum.y;
+    var sepanjang=dx*sebelum.ux+dy*sebelum.uy-sebelum.lebarPt;
+    var tegak=dx*sebelum.vx+dy*sebelum.vy;
+    var ambang=Math.max(2,0.45*Math.max(ukuranFont,sebelum.ukuran));
+    if(Math.abs(tegak)>ambang||sepanjang<-2*ukuranFont){
+     out+='\n';
+     if(Math.abs(tegak)>2.2*Math.max(ukuranFont,sebelum.ukuran))out+='\n';
+    }else if(sepanjang>0.2*ukuranFont&&!/^[.,;:!?%)\]]/.test(hasil.teks)){
+     out+=' ';
+    }
+   }
+   out+=hasil.teks;
+   sebelum={x:kini.x,y:kini.y,lebarPt:lebarPt,ux:u.x,uy:u.y,vx:v.x,vy:v.y,ukuran:ukuranFont};
+   pos={x:pos.x+u.x*lebarPt,y:pos.y+u.y*lebarPt};
+  }
+  /* Tokenizer content stream */
+  var i=0,operand=[];
+  function lewatiSpasi(){
+   while(i<s.length){
+    if(s[i]==='%'){while(i<s.length&&s[i]!=='\n')i++;}
+    else if(/\s/.test(s[i]))i++;
+    else break;
+   }
+  }
+  function bacaToken(){
+   lewatiSpasi();
+   if(i>=s.length)return null;
+   var c=s[i];
+   if(c==='('){
+    var mulai=i,depth=0;
+    while(i<s.length){
+     if(s[i]==='\\')i+=2;
+     else if(s[i]==='('){depth++;i++;}
+     else if(s[i]===')'){depth--;i++;if(!depth)break;}
+     else i++;
+    }
+    return {jenis:'str',nilai:decodeLiteral(s.slice(mulai+1,i-1))};
+   }
+   if(c==='<'){
+    if(s[i+1]==='<'){i+=2;return {jenis:'op',nilai:'<<'};}
+    var tutup=s.indexOf('>',i);if(tutup<0)tutup=s.length;
+    var hex=s.slice(i+1,tutup);i=tutup+1;
+    return {jenis:'str',nilai:hexKeByte(hex)};
+   }
+   if(c==='>'&&s[i+1]==='>'){i+=2;return {jenis:'op',nilai:'>>'};}
+   if(c==='['||c===']'){i++;return {jenis:'op',nilai:c};}
+   var mulai2=i;
+   while(i<s.length&&!/\s/.test(s[i])&&'()<>[]{}/%'.indexOf(s[i])<0)i++;
+   if(mulai2===i){ /* nama /F1 */
+    i++;
+    while(i<s.length&&!/\s/.test(s[i])&&'()<>[]{}/%'.indexOf(s[i])<0)i++;
+    return {jenis:'nama',nilai:s.slice(mulai2+1,i)};
+   }
+   var kata=s.slice(mulai2,i);
+   if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(kata))return {jenis:'angka',nilai:parseFloat(kata)};
+   return {jenis:'op',nilai:kata};
+  }
+  var tok;
+  while((tok=bacaToken())){
+   if(tok.jenis!=='op'){operand.push(tok);continue;}
+   var op=tok.nilai;
+   if(op==='['){operand.push(tok);continue;}
+   if(op===']'){
+    var isi=[],t2;
+    while(operand.length&&(t2=operand.pop()).nilai!=='[')isi.unshift(t2);
+    operand.push({jenis:'array',nilai:isi});
+    continue;
+   }
+   if(op==='<<'){operand.push(tok);continue;}
+   if(op==='>>'){
+    while(operand.length&&operand.pop().nilai!=='<<'){}
+    operand.push({jenis:'dict',nilai:null});
+    continue;
+   }
+   var angka=operand.filter(function(o){return o.jenis==='angka';})
+    .map(function(o){return o.nilai;});
+   var str=operand.filter(function(o){return o.jenis==='str';});
+   var arr=operand.filter(function(o){return o.jenis==='array';});
+   var nama=operand.filter(function(o){return o.jenis==='nama';});
+   if(op==='BT'){pos={x:0,y:0};awalBaris={x:0,y:0};u={x:1,y:0};v={x:0,y:1};}
+   else if(op==='Tf'&&nama.length){
+    font=(petaFont&&petaFont[nama[nama.length-1].nilai])||font;
+    if(angka.length)ukuranFont=Math.abs(angka[angka.length-1])||ukuranFont;
+   }
+   else if(op==='TL'&&angka.length)leading=angka[angka.length-1];
+   else if(op==='Tc'&&angka.length)spasiHuruf=angka[angka.length-1];
+   else if(op==='Tw'&&angka.length)spasiKata=angka[angka.length-1];
+   else if(op==='Tz'&&angka.length)skalaH=angka[angka.length-1]||100;
+   else if(op==='Tm'&&angka.length>=6){
+    var a=angka[0],b=angka[1],c2=angka[2],d=angka[3];
+    var lu=Math.hypot(a,b),lv=Math.hypot(c2,d);
+    if(lu>0.001)u={x:a/lu,y:b/lu};
+    if(lv>0.001)v={x:c2/lv,y:d/lv};
+    if(lu>2)ukuranFont=Math.max(ukuranFont,lu);
+    pos={x:angka[4],y:angka[5]};awalBaris={x:pos.x,y:pos.y};
+   }
+   else if((op==='Td'||op==='TD')&&angka.length>=2){
+    if(op==='TD')leading=-angka[1];
+    awalBaris={x:awalBaris.x+u.x*angka[0]+v.x*angka[1],
+               y:awalBaris.y+u.y*angka[0]+v.y*angka[1]};
+    pos={x:awalBaris.x,y:awalBaris.y};
+   }
+   else if(op==='T*'){
+    awalBaris={x:awalBaris.x-v.x*(leading||ukuranFont*1.2),
+               y:awalBaris.y-v.y*(leading||ukuranFont*1.2)};
+    pos={x:awalBaris.x,y:awalBaris.y};
+   }
+   else if(op==='Tj'&&str.length)tampil(str[str.length-1].nilai);
+   else if(op==="'"||op==='"'){
+    awalBaris={x:awalBaris.x-v.x*(leading||ukuranFont*1.2),
+               y:awalBaris.y-v.y*(leading||ukuranFont*1.2)};
+    pos={x:awalBaris.x,y:awalBaris.y};
+    if(str.length)tampil(str[str.length-1].nilai);
+   }
+   else if(op==='TJ'&&arr.length){
+    arr[arr.length-1].nilai.forEach(function(el){
+     if(el.jenis==='str')tampil(el.nilai);
+     else if(el.jenis==='angka'){
+      var geser=-el.nilai/1000*ukuranFont;
+      pos={x:pos.x+u.x*geser,y:pos.y+u.y*geser};
+      if(el.nilai<=-180&&out&&!/\s$/.test(out))out+=' ';
+     }
+    });
+   }
+   else if(op==='cm'&&angka.length>=6){
+    var m2=angka;
+    ctm=[ctm[0]*m2[0]+ctm[2]*m2[1],ctm[1]*m2[0]+ctm[3]*m2[1],
+         ctm[0]*m2[2]+ctm[2]*m2[3],ctm[1]*m2[2]+ctm[3]*m2[3],
+         ctm[0]*m2[4]+ctm[2]*m2[5]+ctm[4],ctm[1]*m2[4]+ctm[3]*m2[5]+ctm[5]];
+   }
+   else if(op==='q')tumpuk.push(ctm.slice());
+   else if(op==='Q'&&tumpuk.length)ctm=tumpuk.pop();
+   operand=[];
   }
   return out;
  }
@@ -3618,24 +3958,84 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
   var latin='';for(var i=0;i<buf.length;i+=32768)
    latin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
   if(!latin.startsWith('%PDF'))throw new Error('File itu bukan PDF.');
-  var halaman=[],pos=0;
-  while(true){
-   var a=latin.indexOf('stream',pos);if(a<0)break;
-   var awal=a+6;if(latin[awal]==='\r')awal++;if(latin[awal]==='\n')awal++;
-   var b=latin.indexOf('endstream',awal);if(b<0)break;
-   var data=buf.subarray(awal,b);
-   while(data.length&&(data[data.length-1]===10||data[data.length-1]===13))data=data.subarray(0,data.length-1);
-   var teksStream=null;
-   try{teksStream=new TextDecoder('latin1').decode(await inflate(data,'deflate'));}
-   catch(e){try{teksStream=new TextDecoder('latin1').decode(data);}catch(e2){}}
-   if(teksStream&&/\b(BT|Tj|TJ)\b/.test(teksStream)){
-    var t=teksDariStream(teksStream).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-    if(t)halaman.push(t);
+  if(/\/Encrypt\b/.test(latin.slice(-4096)))
+   throw new Error('PDF itu terkunci password, tidak bisa dikonversi.');
+  var objek=await objekPdf(buf,latin);
+  var font=infoFont(objek);
+  /* Urutan halaman dari /Kids pohon Pages */
+  var urutan=[];
+  Object.keys(objek).forEach(function(id){
+   var d=objek[id].dict;
+   if(/\/Type\s*\/Pages/.test(d)){
+    var kids=d.match(/\/Kids\s*\[([^\]]*)\]/);
+    if(kids){
+     var refs=kids[1].match(/(\d+)\s+\d+\s+R/g)||[];
+     refs.forEach(function(r){urutan.push(+r.split(/\s+/)[0]);});
+    }
    }
-   pos=b+9;
+  });
+  var halamanIds=Object.keys(objek).map(Number).filter(function(id){
+   return /\/Type\s*\/Page(?![s\w])/.test(objek[id].dict);
+  });
+  halamanIds.sort(function(a,b){
+   var ia=urutan.indexOf(a),ib=urutan.indexOf(b);
+   if(ia>=0&&ib>=0)return ia-ib;
+   if(ia>=0)return -1;if(ib>=0)return 1;return a-b;
+  });
+  function petaFontHalaman(dict){
+   var peta={},teksCari=[dict];
+   var resRef=refDari(dict,'Resources');
+   if(resRef&&objek[resRef]){
+    teksCari.push(objek[resRef].dict);
+    var fontRef=refDari(objek[resRef].dict,'Font');
+    if(fontRef&&objek[fontRef])teksCari.push(objek[fontRef].dict);
+   }
+   var fontRef2=refDari(dict,'Font');
+   if(fontRef2&&objek[fontRef2])teksCari.push(objek[fontRef2].dict);
+   teksCari.forEach(function(t){
+    var re=/\/([A-Za-z0-9_.-]+)\s+(\d+)\s+\d+\s+R/g,m;
+    while((m=re.exec(t)))if(font[m[2]])peta[m[1]]=font[m[2]];
+   });
+   return peta;
   }
-  if(!halaman.length)throw new Error('Teks PDF tidak ketemu. PDF hasil scan/foto memang tidak ada teksnya.');
-  return halaman.join('\n\n');
+  var halaman=[];
+  halamanIds.forEach(function(id){
+   var dict=objek[id].dict,peta=petaFontHalaman(dict);
+   var isiRefs=[];
+   var cm=dict.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/);
+   if(cm)(cm[1].match(/(\d+)\s+\d+\s+R/g)||[])
+    .forEach(function(r){isiRefs.push(+r.split(/\s+/)[0]);});
+   var teks='';
+   isiRefs.forEach(function(cid){
+    if(objek[cid]&&objek[cid].stream)
+     teks+=teksDariStream(objek[cid].stream,peta);
+   });
+   teks=teks.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+   if(teks)halaman.push(teks);
+  });
+  if(!halaman.length){
+   /* Cadangan: pindai semua stream berisi operator teks */
+   var petaGlobal={};
+   Object.keys(objek).forEach(function(id){
+    var re=/\/([A-Za-z0-9_.-]+)\s+(\d+)\s+\d+\s+R/g,m;
+    while((m=re.exec(objek[id].dict)))if(font[m[2]])petaGlobal[m[1]]=font[m[2]];
+   });
+   Object.keys(objek).forEach(function(id){
+    var st=objek[id].stream;
+    if(st&&/\b(BT|Tj|TJ)\b/.test(st)&&!/beginbfchar|beginbfrange/.test(st)){
+     var t=teksDariStream(st,petaGlobal)
+      .replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+     if(t)halaman.push(t);
+    }
+   });
+  }
+  /* Buang karakter kontrol sisa kode glyph yang tak terpetakan */
+  var hasil=halaman.join('\n\n')
+   .replace(/[^\x09\x0A\x20-\uD7FF\uE000-\uFFFD]/g,'')
+   .replace(/[ \t]{2,}/g,' ').trim();
+  if(!hasil.replace(/\s/g,''))
+   throw new Error('Teks PDF tidak ketemu. PDF hasil scan/foto memang tidak ada teksnya.');
+  return hasil;
  }
  /* --- PDF tulis (teks & gambar JPEG) --- */
  function pdfBlob(objek){
@@ -3653,9 +4053,14 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
  }
  function pdfDariTeks(teks){
   var enc=new TextEncoder(),baris=[];
-  teks.split('\n').forEach(function(p){
+  teks.replace(/\r\n?/g,'\n').split('\n').forEach(function(p){
+   p=p.replace(/\t/g,'    ');
    if(!p.trim()){baris.push('');return;}
-   var kata=p.split(/\s+/),kini='';
+   var kata=[];
+   p.split(/\s+/).forEach(function(k){
+    while(k.length>92){kata.push(k.slice(0,92));k=k.slice(92);}
+    if(k)kata.push(k);});
+   var kini='';
    kata.forEach(function(k){
     if((kini+' '+k).trim().length>92){baris.push(kini);kini=k;}
     else kini=(kini+' '+k).trim();
@@ -3670,7 +4075,21 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
   halaman.forEach(function(h,idx){
    var isi='BT /F1 11 Tf 48 794 Td 15 TL '+
     h.map(function(b){
-     var aman=b.replace(/[^\x20-\x7E]/g,'?').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+     var WIN={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,
+      0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,
+      0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,
+      0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+     var aman='';
+     for(var ci=0;ci<b.length;ci++){
+      var kode=b.charCodeAt(ci);
+      if(kode===92)aman+='\\\\';
+      else if(kode===40)aman+='\\(';
+      else if(kode===41)aman+='\\)';
+      else if(kode>=32&&kode<=126)aman+=b[ci];
+      else if(WIN[kode])aman+='\\'+WIN[kode].toString(8);
+      else if(kode>=160&&kode<=255)aman+='\\'+kode.toString(8);
+      else aman+='?';
+     }
      return '('+aman+') Tj T*';
     }).join(' ')+' ET';
    objek.push(enc.encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '+
@@ -3707,7 +4126,12 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
  }
  /* --- gambar --- */
  async function gambarKeCanvas(file,maksSisi){
-  var bmp=await createImageBitmap(file);
+  var bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}
+  catch(e){
+   try{bmp=await createImageBitmap(file);}
+   catch(e2){throw new Error('Gambar "'+file.name+'" tidak bisa dibaca browser. Kalau dari iPhone (HEIC), ubah dulu ke JPG.');}
+  }
   var skala=Math.min(1,maksSisi/Math.max(bmp.width,bmp.height));
   var c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(bmp.width*skala));c.height=Math.max(1,Math.round(bmp.height*skala));
@@ -3723,10 +4147,11 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
   for(var putaran=0;putaran<6;putaran++){
    var c=await gambarKeCanvas(file,sisi);
    var q=0.92,blob=await canvasBlob(c,type,q);
+   if(blob&&blob.type&&blob.type!==type)type=blob.type; /* browser tak dukung format itu */
    while(targetKB&&blob&&blob.size>targetKB*1024&&q>0.3){
     q-=0.12;blob=await canvasBlob(c,type,q);
    }
-   if(!targetKB||!blob||blob.size<=targetKB*1024||sisi<=480)return blob;
+   if(!targetKB||!blob||blob.size<=targetKB*1024||sisi<=320)return blob;
    sisi=Math.round(sisi*0.7);
   }
   return blob;
@@ -3769,14 +4194,16 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
     var targetKB=parseInt(target.value,10)||0;
     if(files.length===1){
      var b=await kompresGambar(files[0],type,targetKB);
-     unduhBlob(b,namaDasar(files[0])+'.'+ext);
+     var extB=b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg';
+     unduhBlob(b,namaDasar(files[0])+'.'+extB);
      status.textContent='Beres! Ukuran hasil '+Math.round(b.size/1024)+' KB.';
     }else{
      var isi=[];
      for(var j=0;j<files.length;j++){
       status.textContent='Memproses gambar '+(j+1)+' dari '+files.length+'…';
       var bj=await kompresGambar(files[j],type,targetKB);
-      isi.push({name:namaDasar(files[j])+'.'+ext,data:new Uint8Array(await bj.arrayBuffer())});
+      var extJ=bj.type==='image/png'?'png':bj.type==='image/webp'?'webp':'jpg';
+      isi.push({name:namaDasar(files[j])+'.'+extJ,data:new Uint8Array(await bj.arrayBuffer())});
      }
      unduhBlob(zipStore(isi),'gambar-class-f.zip');
      status.textContent='Beres! '+files.length+' gambar terunduh dalam ZIP.';
