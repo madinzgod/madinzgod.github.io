@@ -820,7 +820,7 @@ main{padding-top:16px!important}
   <button type="button" class="btn" id="btnTambahFoto" style="margin-bottom:14px">＋ Tambah Foto</button>
   <input type="file" id="inputFoto" accept="image/*" multiple hidden>
   <div class="galeri" id="galeri"></div>
-  <p class="meta" id="galeriInfo">Foto tersimpan di HP/browser ini.</p></div>
+</div>
 </section>
 
 <!-- CHAT AI -->
@@ -1687,21 +1687,41 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
 @keyframes lanjutDenyut{0%,100%{opacity:1}50%{opacity:.55}}
 #splash3d.keluar{transition:opacity .35s ease;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#splash3d{display:none!important}}
-/* animasi masuk setelah splash: teks dari berbagai arah, sekali saja */
-@keyframes masukKiri{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
-@keyframes masukKanan{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
-@keyframes masukBawah{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
-@keyframes masukAtas{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
-body.masuk #v-beranda.on .hero .eyebrow{animation:masukAtas .55s ease both!important}
-body.masuk #v-beranda.on .hero h1{animation:masukKiri .65s cubic-bezier(.2,.9,.3,1) .05s both!important}
-body.masuk #v-beranda.on .hero p:not(.eyebrow){animation:masukKanan .65s cubic-bezier(.2,.9,.3,1) .15s both!important}
-body.masuk #v-beranda.on .hero .baris,body.masuk #v-beranda.on .hero .hero-meta{animation:masukBawah .6s ease .28s both!important}
-body.masuk #v-beranda.on .marquee{animation:masukKanan .6s ease .32s both!important}
-body.masuk #v-beranda.on .grid>.kartu,body.masuk #v-beranda.on>.kartu{animation:masukBawah .6s ease both!important}
-body.masuk #v-beranda.on .grid>.kartu:nth-child(1),body.masuk #v-beranda.on>.kartu:nth-of-type(1){animation-delay:.38s!important}
-body.masuk #v-beranda.on .grid>.kartu:nth-child(2),body.masuk #v-beranda.on>.kartu:nth-of-type(2){animation-delay:.48s!important}
-body.masuk #v-beranda.on .grid>.kartu:nth-child(3),body.masuk #v-beranda.on>.kartu:nth-of-type(3){animation-delay:.58s!important}
-@media(prefers-reduced-motion:reduce){body.masuk #v-beranda.on *{animation:none!important}}
+/* animasi masuk teks/kartu dari berbagai arah: semua menu, tiap pindah tab.
+   Ringan: transform/opacity saja, durasi pendek, delay bertahap dibatasi.
+   body.masuk ditambah setelah splash selesai, jadi animasi pertama mulai
+   saat web terlihat; pindah tab mengulang karena .view display none->block. */
+@keyframes masukKiri{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+@keyframes masukKanan{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes masukBawah{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes masukAtas{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes masukAtasMiring{from{opacity:0;transform:translateY(-24px) rotate(10deg)}to{opacity:1;transform:rotate(4deg)}}
+@keyframes masukKecilKiri{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes masukKecilKanan{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+body.masuk .view.on .btn-back{animation:masukKiri .45s cubic-bezier(.2,.9,.3,1) both!important}
+body.masuk .view.on .hero .eyebrow{animation:masukAtas .5s ease both!important}
+body.masuk .view.on .hero .stiker{animation:masukAtasMiring .55s cubic-bezier(.2,.9,.3,1) .05s both!important}
+body.masuk .view.on .hero h1{animation:masukKiri .6s cubic-bezier(.2,.9,.3,1) .05s both!important}
+body.masuk .view.on .hero p:not(.eyebrow){animation:masukKanan .6s cubic-bezier(.2,.9,.3,1) .14s both!important}
+body.masuk .view.on .hero .baris,body.masuk .view.on .hero .hero-meta{animation:masukBawah .55s ease .24s both!important}
+body.masuk .view.on .marquee{animation:masukKanan .55s ease .28s both!important}
+body.masuk .view.on .chips{animation:masukKanan .5s ease .2s both!important}
+body.masuk .view.on>input[type=search]{animation:masukKanan .5s ease .22s both!important}
+body.masuk .view.on>.meta{animation:masukAtas .45s ease .28s both!important}
+body.masuk .view.on>.kartu,body.masuk .view.on .grid>.kartu,body.masuk .view.on .bungkus-tabel{animation:masukBawah .55s ease .3s both!important}
+body.masuk .view.on>.kartu:nth-of-type(2),body.masuk .view.on .grid>.kartu:nth-child(2){animation:masukKiri .55s ease .38s both!important}
+body.masuk .view.on>.kartu:nth-of-type(3),body.masuk .view.on .grid>.kartu:nth-child(3){animation:masukKanan .55s ease .46s both!important}
+body.masuk .view.on>.kartu:nth-of-type(4),body.masuk .view.on .grid>.kartu:nth-child(4){animation:masukBawah .55s ease .54s both!important}
+body.masuk .view.on .item,body.masuk .view.on .orang,body.masuk .view.on .galeri .foto{animation:masukKecilKiri .45s ease .34s both!important}
+body.masuk .view.on .item:nth-child(even),body.masuk .view.on .orang:nth-child(even),body.masuk .view.on .galeri .foto:nth-child(even){animation-name:masukKecilKanan!important}
+body.masuk .view.on .item:nth-child(2),body.masuk .view.on .orang:nth-child(2),body.masuk .view.on .galeri .foto:nth-child(2){animation-delay:.4s!important}
+body.masuk .view.on .item:nth-child(3),body.masuk .view.on .orang:nth-child(3),body.masuk .view.on .galeri .foto:nth-child(3){animation-delay:.46s!important}
+body.masuk .view.on .item:nth-child(4),body.masuk .view.on .orang:nth-child(4),body.masuk .view.on .galeri .foto:nth-child(4){animation-delay:.52s!important}
+body.masuk .view.on .item:nth-child(5),body.masuk .view.on .orang:nth-child(5),body.masuk .view.on .galeri .foto:nth-child(5){animation-delay:.58s!important}
+body.masuk .view.on .item:nth-child(6),body.masuk .view.on .orang:nth-child(6),body.masuk .view.on .galeri .foto:nth-child(6){animation-delay:.64s!important}
+body.masuk .view.on .chat-head{animation:masukAtas .5s ease .3s both!important}
+body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!important}
+@media(prefers-reduced-motion:reduce){body.masuk .view.on :is(.btn-back,.hero .eyebrow,.hero .stiker,.hero h1,.hero p,.hero .baris,.hero .hero-meta,.marquee,.chips,.kartu,.bungkus-tabel,.item,.orang,.galeri .foto,.chat-head,.chat-inputbar),body.masuk .view.on>input[type=search],body.masuk .view.on>.meta{animation:none!important}}
 
 </style>
 <div id="splash3d" role="status" aria-label="Memuat Class F">
@@ -1780,7 +1800,7 @@ body.masuk #v-beranda.on .grid>.kartu:nth-child(3),body.masuk #v-beranda.on>.kar
 (function(){
 'use strict';
 const grid=document.querySelector('#galeri'),btn=document.querySelector('#btnTambahFoto'),
- inp=document.querySelector('#inputFoto'),info=document.querySelector('#galeriInfo');
+ inp=document.querySelector('#inputFoto');
 if(!grid||!btn||!inp)return;
 let dbP=null;
 function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{
@@ -1803,7 +1823,6 @@ async function render(){
   '<div class="foto" data-foto-id="'+f.id+'" role="button" tabindex="0" aria-label="Lihat foto">'+
   '<img src="'+f.data+'" alt="Foto galeri Class F" loading="lazy">'+
   '<button type="button" class="hapusFoto" data-hapus-foto="'+f.id+'" aria-label="Hapus foto">×</button></div>').join('');
- if(info)info.textContent=list.length?list.length+' foto tersimpan di HP/browser ini.':'Foto tersimpan di HP/browser ini.';
  return list}
 function kompres(file){return new Promise((res,rej)=>{
  const url=URL.createObjectURL(file),img=new Image();
