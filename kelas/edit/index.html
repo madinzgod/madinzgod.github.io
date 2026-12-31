@@ -442,9 +442,9 @@ background:linear-gradient(140deg,#f0d79a,#c9a24b);box-shadow:0 16px 30px -12px 
 border-radius:999px!important;box-shadow:none!important;font-weight:800;padding:9px 18px;min-height:42px}
 .chat-inputbar .lamp-hint{font-size:12px;opacity:.6;margin-top:5px}
 .chat-inputbar .lamp-item{border:1px solid rgba(20,18,28,.14)!important;border-radius:15px!important;box-shadow:none!important}
-html[data-theme=gelap] .msg-row.ai .chat-bubble{background:rgba(255,255,255,.07);border-color:rgba(232,200,119,.22);color:#f7f2e7}
-html[data-theme=gelap] .chat-inputbar{background:rgba(20,18,28,.9);color:#f7f2e7}
-html[data-theme=gelap] .prompt-chip{background:rgba(255,255,255,.07);color:#f7f2e7}
+html[data-tema=gelap] .msg-row.ai .chat-bubble{background:rgba(255,255,255,.07);border-color:rgba(232,200,119,.22);color:#f7f2e7}
+html[data-tema=gelap] .chat-inputbar{background:rgba(20,18,28,.9);color:#f7f2e7}
+html[data-tema=gelap] .prompt-chip{background:rgba(255,255,255,.07);color:#f7f2e7}
 @media(max-width:760px){.msg-main{max-width:84%}.chat-log{padding:18px 12px 6px}.chat-inputbar{bottom:10px;margin:6px 8px 12px}}
 </style>
 
@@ -848,7 +848,7 @@ html[data-tema=gelap] .lamp-item img,html[data-tema=gelap] .lamp-item .ic,html[d
 html[data-tema=gelap]{--kuning:#755700;--pink:#a4133c;--biru:#0b4f71;--mint:#065f46;--oranye:#8a3a12;--ungu:#5b21b6}
 html[data-tema=gelap] .hero{background:#755700!important;color:#ffffff!important}
 html[data-tema=gelap] #v-jadwal .hero,html[data-tema=gelap] #v-chat .hero,html[data-tema=gelap] #v-kalender .hero{background:#0b4f71!important}
-html[data-tema=gelap] html[data-tema=gelap] #v-kelas .hero{background:#8a3a12!important}
+html[data-tema=gelap] #v-kelas .hero{background:#8a3a12!important}
 html[data-tema=gelap] .hero.w-kuning,html[data-tema=gelap] .edit-preview .pv-hero.w-kuning{background:#755700!important}
 html[data-tema=gelap] .hero.w-pink,html[data-tema=gelap] .edit-preview .pv-hero.w-pink{background:#a4133c!important}
 html[data-tema=gelap] .hero.w-biru,html[data-tema=gelap] .edit-preview .pv-hero.w-biru{background:#0b4f71!important}
@@ -859,7 +859,7 @@ html[data-tema=gelap] .hero h1,html[data-tema=gelap] .hero h2,html[data-tema=gel
 html[data-tema=gelap] .hero h1 .hl,html[data-tema=gelap] .hero h1 em{background:#a4133c!important;color:#ffffff!important}
 html[data-tema=gelap] .stiker,html[data-tema=gelap] .sticker{background:#065f46!important;color:#ffffff!important}
 html[data-tema=gelap] #v-jadwal .hero .stiker{background:#755700!important}
-html[data-tema=gelap] html[data-tema=gelap] #v-kelas .hero .stiker{background:#065f46!important}
+html[data-tema=gelap] #v-kelas .hero .stiker{background:#065f46!important}
 html[data-tema=gelap] .stiker::before{background:#a4133c!important;color:#ffffff!important}
 html[data-tema=gelap] .kartu.w-kuning,html[data-tema=gelap] .item.w-kuning,html[data-tema=gelap] .badge.w-kuning,html[data-tema=gelap] .avatar.w-kuning{background:#755700!important;color:#ffffff!important}
 html[data-tema=gelap] .kartu.w-pink,html[data-tema=gelap] .item.w-pink,html[data-tema=gelap] .badge.w-pink,html[data-tema=gelap] .avatar.w-pink{background:#a4133c!important;color:#ffffff!important}
@@ -907,6 +907,104 @@ html[data-tema=gelap] .lamp-item .ic{background:#755700!important;color:#ffffff!
 html[data-tema=gelap] .chat-empty .emblem{background:#755700!important;color:#ffffff!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
 html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
 @media(min-width:900px){html[data-tema=gelap] nav#navBawah button.on{background:#a4133c!important;color:#ffffff!important}}
+</style>
+
+<style id="tombol-font-fix">
+/* ===== PERBAIKAN TOMBOL + FONT (audit semua menu) =====
+   Arial Black hanya untuk judul besar; tombol/teks kecil pakai font sistem
+   tebal supaya terbaca di HP (Android tidak punya Arial Black).
+   Semua target sentuh minimal 44px, label nav tidak lagi 7-9px. */
+:root{--font-display:"Arial Black","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+--font-teks:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+body{font-family:var(--font-teks);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.besar{font-family:var(--font-display);font-weight:900;line-height:1.08;letter-spacing:0;overflow-wrap:break-word}
+.hero h1{line-height:1.05}
+.hero p{line-height:1.6}
+.eyebrow{font-size:12px!important;letter-spacing:1.2px!important;line-height:1.45}
+button,input,select,textarea{font-family:var(--font-teks)}
+.btn,.cta,.btn-back,.chips button,.chip,.chat-new,.prompt-chip,.chat-copy,.lamp-btn,.menu-grid button{
+ font-family:var(--font-teks)!important;font-weight:900;line-height:1.25;text-align:center;
+ min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ white-space:normal;overflow-wrap:break-word;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn{font-size:15px;padding:12px 18px}
+.btn.kecil{font-size:14px;min-height:44px;padding:10px 14px}
+.btn-back{font-size:15px;padding:12px 18px}
+.chips{gap:10px;padding:6px 2px 14px;scroll-padding-inline:14px}
+#chipHari{flex-wrap:wrap!important;overflow:visible!important}
+.chips button{font-size:15px;padding:11px 18px;flex:none}
+.chat-new{font-size:14px;padding:11px 18px}
+.prompt-chip{font-size:14.5px;padding:12px 18px}
+.chat-copy{font-size:13px;min-height:44px;padding:10px 16px;opacity:1}
+.chat-inputbar .lamp-btn{min-height:48px!important;font-size:15px;padding:12px 18px}
+.lamp-item .x{width:36px!important;height:36px!important;top:-14px!important;right:-14px!important;font-size:18px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:900}
+button:disabled,.btn:disabled{opacity:.55;cursor:wait;transform:none!important;box-shadow:2px 2px 0 #141414!important}
+:focus-visible{outline:3px solid #141414;outline-offset:3px}
+html[data-tema=gelap] :focus-visible{outline-color:#fff}
+.chat-inputbar:focus-within{outline:3px solid #141414;outline-offset:2px}
+html[data-tema=gelap] .chat-inputbar:focus-within{outline-color:#fff}
+nav#navBawah button{font-size:11px;line-height:1.2;min-height:54px;padding:7px 1px 6px;letter-spacing:0}
+nav#navBawah button .ikon{font-size:19px;line-height:1.1}
+@media(max-width:360px){nav#navBawah button{font-size:10.5px;min-height:52px;padding:6px 0 5px;letter-spacing:-.2px}
+ nav#navBawah button .ikon{font-size:17px}}
+@media(min-width:900px){nav#navBawah button{font-size:16px;min-height:56px}}
+body{padding-bottom:118px!important}
+@media(min-width:900px){body{padding-bottom:24px!important}}
+#fab{bottom:calc(92px + env(safe-area-inset-bottom))!important;font-family:var(--font-teks);min-height:56px}
+@media(min-width:900px){#fab{bottom:26px!important}}
+.toast{bottom:calc(104px + env(safe-area-inset-bottom))!important;line-height:1.4}
+@media(min-width:900px){.toast{bottom:28px!important}}
+.meta{font-size:13.5px;line-height:1.5;opacity:.94}
+.badge{font-size:12.5px;line-height:1.3;padding:3px 9px}
+.item .judul{line-height:1.35;overflow-wrap:break-word}
+.orang b{line-height:1.35;overflow-wrap:break-word}
+label{display:block;font-size:14px;line-height:1.4;margin-bottom:4px}
+input,select,textarea{font-size:16px;line-height:1.45;min-height:48px}
+textarea{min-height:0}
+::placeholder{color:#5b5648;opacity:1}
+html[data-tema=gelap] ::placeholder{color:#b8b2a4}
+th{font-family:var(--font-teks)!important;font-size:12.5px;font-weight:900;letter-spacing:.4px;line-height:1.35}
+td{font-size:14px;line-height:1.45}
+@media(max-width:600px){th,td{padding:7px 6px}td{font-size:13.5px}}
+.bungkus-tabel{-webkit-overflow-scrolling:touch}
+.avatar,.msg-ava,.chat-empty .emblem{font-family:var(--font-display);font-weight:900}
+.chat-empty h3{font-family:var(--font-display);font-weight:900;text-transform:uppercase;font-size:23px;line-height:1.15}
+.stiker,.sticker{font-family:var(--font-teks)!important;font-weight:900;font-size:12.5px;letter-spacing:.6px;line-height:1.3}
+.marquee{white-space:nowrap;overflow:hidden;font-family:var(--font-teks);font-weight:900;font-size:13px;letter-spacing:.5px;line-height:1.5;padding:8px 0}
+.marquee span{display:inline-block;white-space:nowrap;padding:0;will-change:transform;animation:marqueeJalan 16s linear infinite!important}
+@keyframes marqueeJalan{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee span{animation:none!important}}
+#sheet h3{font-family:var(--font-display);line-height:1.12}
+#sheet .sheet-btns button,#sheet .sheet-btns a{font-family:var(--font-teks);min-height:54px;line-height:1.3}
+.chat-head .sub{font-size:13px;opacity:.85}
+.msg-meta{font-size:12px;opacity:.8}
+.agent-steps{font-size:12.5px}
+.chat-bubble a{color:#7a5200}
+html[data-tema=gelap] .chat-bubble a{color:#ffd23f}
+html[data-tema=gelap] .chat-bubble code{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+html[data-tema=gelap] .prompt-chip{background:#1e1e2c!important;color:#fff!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .item[class*=w-] .meta,html[data-tema=gelap] .kartu[class*=w-] .meta{color:#fff!important;opacity:1}
+html[data-tema=gelap] .kosong{background:#1e1e2c!important;color:#fff!important}
+html[data-tema=gelap] .galeri-kosong{background:#1e1e2c!important;color:#fff!important;border-color:#fff!important}
+.galeri .foto:focus-visible{outline:4px solid #141414;outline-offset:2px}
+html[data-tema=gelap] .galeri .foto:focus-visible{outline-color:#fff}
+@media(hover:hover){.item,.orang{cursor:pointer}}
+#viewerGaleri .v-nav{width:38px!important;height:56px!important;font-size:22px!important;background:rgba(0,0,0,.22)!important}
+#viewerGaleri .v-bar a,#viewerGaleri .v-bar button{font-family:var(--font-teks)!important;font-size:15px!important;line-height:1.25!important;min-height:56px!important;padding:10px 6px!important}
+#viewerGaleri .v-hint,#viewerGaleri .v-pos{font-size:12.5px!important;line-height:1.35!important}
+.an-kartu{border:3px solid #141414;background:#fff;color:#141414;padding:10px 4px}
+.an-grafik{border:3px solid #141414;background:#fff;color:#141414}
+.an-item{border:3px solid #141414;background:#fff;color:#141414;padding:10px;margin-bottom:8px}
+.an-track{height:10px;border:2px solid #141414;background:#fff}
+html[data-tema=gelap] .an-kartu,html[data-tema=gelap] .an-grafik,html[data-tema=gelap] .an-item{background:#1e1e2c;color:#fff;border-color:#fff}
+html[data-tema=gelap] .an-track{background:#12121c;border-color:#fff}
+#analyticsIsi h3{line-height:1.25}
+#btnTema{width:48px;height:48px;font-family:var(--font-teks)}
+@media(forced-colors:active){.btn,.btn-back,nav#navBawah button,.chips button{forced-color-adjust:none}}
+html[data-tema=gelap] #v-edit .hero,html[data-tema=gelap] #v-analytics .hero,html[data-tema=gelap] #v-galeri .hero{background:#755700!important}
+.hero h1{line-height:1.06!important}
+.chat-inputbar{bottom:calc(68px + var(--navlift,0px) + env(safe-area-inset-bottom))!important;z-index:30}
+@media(min-width:900px){.chat-inputbar{bottom:14px!important}}
 </style>
 </head>
 <body>
@@ -990,7 +1088,7 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
  <div class="hero"><div class="stiker">TANYA APA AJA</div>
  <p class="eyebrow">Asisten Class F</p>
  <h1>Chat <span class="hl">AI</span></h1>
- <p>Ditenagai <b>Savant 1.5</b>, model reasoning terbaru Subquadratic (rilis 21 Desember 2026) dengan konteks raksasa <b>4,2 juta token</b> — setara ±6.400 halaman, 4× lipat model 1 juta token — berkat teknologi Subquadratic Sparse Attention. Reasoning-nya selalu aktif sebelum menjawab, bisa membaca teks, gambar, dan file, memakai tool dan internet, dan meraih peringkat <b>#1 SWE-Atlas-QnA (73,7%)</b> serta Coding Agent Index 51,3. Tanya pelajaran, minta ringkasan dokumen panjang, brainstorming, sampai coding — lampirkan gambar, video, atau file juga bisa.</p></div>
+ <p>Hi, aku asistenmu. Aku adalah <b>Savant 1.5</b> — model reasoning <b>flagship</b> terbaru Subquadratic (rilis 21 Desember 2026), salah satu AI paling canggih di kelasnya. Konteks raksasaku <b>4,2 juta token</b> — setara ±6.400 halaman, <b>4× lipat</b> model 1 juta token — ditenagai teknologi eksklusif <b>Subquadratic Sparse Attention</b> yang membuatku tetap cepat dan tajam meski membaca dokumen super panjang. Aku selalu <b>berpikir mendalam</b> sebelum menjawab, bisa membaca teks, gambar, dan file, memakai tool dan internet secara real-time, dan meraih peringkat <b>#1 SWE-Atlas-QnA (73,7%)</b> serta Coding Agent Index 51,3. Tanya pelajaran, minta ringkasan dokumen panjang, brainstorming, sampai coding kelas profesional — lampirkan gambar, video, atau file juga bisa.</p></div>
  <div class="kartu chat-shell">
   <div class="chat-head"><span class="dot" aria-hidden="true"></span>
    <div><h2>Obrolan</h2><div class="sub">Online · jawab Bahasa Indonesia</div></div>
@@ -1210,8 +1308,9 @@ const SEKSI=[
 ];
 function fieldHTML(sek,i,f,val){
  const [k,label,tipe]=f;
- if(tipe==="area")return `<label>${label}</label><textarea data-sek="${sek}" data-i="${i}" data-k="${k}" rows="2">${esc(val||"")}</textarea>`;
- return `<label>${label}</label><input data-sek="${sek}" data-i="${i}" data-k="${k}" type="${tipe==="date"?"date":"text"}" value="${esc(val||"")}">`;
+ if(tipe==="area")return `<label>${label}<textarea data-sek="${sek}" data-i="${i}" data-k="${k}" rows="2">${esc(val||"")}</textarea></label>`;
+ const tp=k==="url"?"url":(tipe==="date"?"date":"text");
+ return `<label>${label}<input data-sek="${sek}" data-i="${i}" data-k="${k}" type="${tp}"${tp==="url"?' inputmode="url" autocapitalize="off"':""} value="${esc(val||"")}"></label>`;
 }
 const PILIH_WARNA=[["kuning","Kuning"],["pink","Pink"],["biru","Biru"],["mint","Mint"],["oranye","Oranye"],["ungu","Ungu"]];
 const WARNA_HEX=["#ffd23f","#ff8fab","#7cc7ff","#8ff0c8","#ffb35c","#c9a7ff"];
@@ -1224,8 +1323,8 @@ function segarkanPreview(row){
  else if(row.dataset.row==="menuBaru"){const semua=[...document.querySelectorAll('#ed-menuBaru .edit-row')];pv.innerHTML=previewMenuHTML({nama:ambil("nama"),isi:ambil("isi")},Math.max(0,semua.indexOf(row)))}
 }
 function segarkanSemuaPreview(){document.querySelectorAll('#ed-panelBaru .edit-row,#ed-menuBaru .edit-row').forEach(segarkanPreview)}
-function barisPanel(x){x=x||{};return `<div class="edit-row" data-row="panelBaru"><label>Judul panel</label><input data-k="judul" placeholder="mis. Info Praktikum" value="${esc(x.judul||"")}"><label>Isi panel</label><textarea data-k="isi" rows="3" placeholder="Tulis isinya di sini">${esc(x.isi||"")}</textarea><label>Warna</label><select data-k="warna">${PILIH_WARNA.map(([v,l])=>`<option value="${v}"${x.warna===v?" selected":""}>${l}</option>`).join("")}</select><div class="edit-preview"><div class="pv-label">Preview — begini tampilnya</div><div class="edit-preview-inner">${previewPanelHTML(x)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
-function barisMenu(x){x=x||{};return `<div class="edit-row" data-row="menuBaru"><label>Nama menu</label><input data-k="nama" placeholder="mis. Galeri Foto" value="${esc(x.nama||"")}"><label>Isi menu</label><textarea data-k="isi" rows="4" placeholder="Tulis isi menunya di sini">${esc(x.isi||"")}</textarea><div class="edit-preview"><div class="pv-label">Preview — begini tampilnya</div><div class="edit-preview-inner">${previewMenuHTML(x,0)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
+function barisPanel(x){x=x||{};return `<div class="edit-row" data-row="panelBaru"><label>Judul panel<input data-k="judul" placeholder="mis. Info Praktikum" value="${esc(x.judul||"")}"></label><label>Isi panel<textarea data-k="isi" rows="3" placeholder="Tulis isinya di sini">${esc(x.isi||"")}</textarea></label><label>Warna<select data-k="warna">${PILIH_WARNA.map(([v,l])=>`<option value="${v}"${x.warna===v?" selected":""}>${l}</option>`).join("")}</select></label><div class="edit-preview"><div class="pv-label">Preview — begini tampilnya</div><div class="edit-preview-inner">${previewPanelHTML(x)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
+function barisMenu(x){x=x||{};return `<div class="edit-row" data-row="menuBaru"><label>Nama menu<input data-k="nama" placeholder="mis. Galeri Foto" value="${esc(x.nama||"")}"></label><label>Isi menu<textarea data-k="isi" rows="4" placeholder="Tulis isi menunya di sini">${esc(x.isi||"")}</textarea></label><div class="edit-preview"><div class="pv-label">Preview — begini tampilnya</div><div class="edit-preview-inner">${previewMenuHTML(x,0)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
 function bangunPanel(){
  $("#edLibur").value=CONFIG.libur||"";
  let h=`<div class="kartu w-pink" style="margin-bottom:16px"><h2>Tambah Panel di Beranda</h2><p style="font-weight:700">Isi judul dan isi, pilih warna — preview langsung berubah saat mengetik. Atur semaunya, lalu tekan SIMPAN SEMUA. Panel langsung tampil di beranda untuk semua pengunjung.</p><div id="ed-panelBaru">${(CONFIG.panelBaru||[]).map(barisPanel).join("")}</div><button type="button" class="btn mint edit-besar" data-tambah-panel>＋ Panel Baru</button></div>`;
@@ -1236,7 +1335,7 @@ function bangunPanel(){
   (CONFIG.jadwal[hari]||[]).forEach((m,i)=>{
    h+=`<div class="edit-row" data-hari="${hari}"><div class="edit-grid">`
      +[["matkul","Mata kuliah"],["dosen","Dosen"],["sks","SKS"],["ruang","Ruang"],["mulai","Mulai (08:00)"],["selesai","Selesai (09:40)"]]
-       .map(([k,l])=>`<div><label>${l}</label><input data-jk="${k}" value="${esc(m[k]??"")}"></div>`).join("")
+       .map(([k,l])=>`<div><label>${l}<input data-jk="${k}"${k==='sks'?' inputmode="numeric"':''} value="${esc(m[k]??"")}"></label></div>`).join("")
      +`</div><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div>`;
   });
   h+=`</div><button type="button" class="btn mint edit-besar" data-tambah-jadwal="${hari}">+ Tambah ${hari}</button>`;
@@ -1284,12 +1383,12 @@ $("#editIsi").addEventListener("click",e=>{
  if(e.target.closest("[data-tambah-menu]")){$("#ed-menuBaru").insertAdjacentHTML("beforeend",barisMenu());$("#ed-menuBaru .edit-row:last-child input").focus();segarkanSemuaPreview();return}
  const tj=e.target.closest("[data-tambah-jadwal]");
  if(tj){const hari=tj.dataset.tambahJadwal;const div=document.createElement("div");div.className="edit-row";div.dataset.hari=hari;
-  div.innerHTML=`<div class="edit-grid">`+[["matkul","Mata kuliah"],["dosen","Dosen"],["sks","SKS"],["ruang","Ruang"],["mulai","Mulai (08:00)"],["selesai","Selesai (09:40)"]].map(([k,l])=>`<div><label>${l}</label><input data-jk="${k}" value=""></div>`).join("")+`</div><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button>`;
-  $("#ed-jadwal-"+hari).appendChild(div);return}
+  div.innerHTML=`<div class="edit-grid">`+[["matkul","Mata kuliah"],["dosen","Dosen"],["sks","SKS"],["ruang","Ruang"],["mulai","Mulai (08:00)"],["selesai","Selesai (09:40)"]].map(([k,l])=>`<div><label>${l}<input data-jk="${k}"${k==='sks'?' inputmode="numeric"':''} value=""></label></div>`).join("")+`</div><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button>`;
+  $("#ed-jadwal-"+hari).appendChild(div);div.scrollIntoView({behavior:"smooth",block:"center"});const inp0=div.querySelector("input");if(inp0)inp0.focus({preventScroll:true});return}
  const t=e.target.closest("[data-tambah]");
  if(t){const sek=t.dataset.tambah;const fields=SEKSI.find(x=>x[0]===sek)[2];const div=document.createElement("div");div.className="edit-row";div.dataset.row=sek;
   div.innerHTML=fields.map(f=>fieldHTML(sek,0,f,"")).join("")+`<button type="button" class="btn kecil pink" data-hapus-row>Hapus</button>`;
-  $("#ed-"+sek).appendChild(div)}
+  $("#ed-"+sek).appendChild(div);div.scrollIntoView({behavior:"smooth",block:"center"});const inp1=div.querySelector("input,textarea");if(inp1)inp1.focus({preventScroll:true})}
 });
 async function apiEdit(payload){
  const r=await fetch("/api/data",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -1446,16 +1545,16 @@ function barisHitung(judul,daftar,satuan){
  const maks=Math.max(...daftar.map(x=>x.jumlah),1);
  return `<h3 style="margin:16px 0 6px">${judul}</h3>`+daftar.slice(0,10).map(x=>
   `<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nama)}</span><b>${x.jumlah}${satuan||""}</b></div>
-  <div style="height:10px;border:2px solid #141414;background:#fff"><div style="height:100%;width:${Math.round(x.jumlah/maks*100)}%;background:#ffd400"></div></div></div>`).join("");
+  <div class="an-track"><div style="height:100%;width:${Math.round(x.jumlah/maks*100)}%;background:#ffd400"></div></div></div>`).join("");
 }
 function grafikBatang(judul,data,labelFn){
  if(!data||!data.length)return "";
  const maks=Math.max(...data.map(x=>x.jumlah),1);
- return `<h3 style="margin:16px 0 6px">${judul}</h3><div style="display:flex;align-items:flex-end;gap:3px;height:110px;border:3px solid #141414;background:#fff;padding:8px 6px 4px">`+
+ return `<h3 style="margin:16px 0 6px">${judul}</h3><div class="an-grafik" style="display:flex;align-items:flex-end;gap:3px;height:110px;padding:8px 6px 4px">`+
   data.map(x=>`<div title="${esc(labelFn(x))}: ${x.jumlah}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">
-   <div style="font-size:10px;font-weight:900">${x.jumlah||""}</div>
+   <div style="font-size:11px;font-weight:900">${x.jumlah||""}</div>
    <div style="width:100%;height:${Math.max(2,Math.round(x.jumlah/maks*78))}px;background:#ff7ab6;border:2px solid #141414"></div>
-   <div style="font-size:9px;font-weight:700;white-space:nowrap">${esc(labelFn(x))}</div></div>`).join("")+`</div>`;
+   <div style="font-size:10.5px;font-weight:700;white-space:nowrap">${esc(labelFn(x))}</div></div>`).join("")+`</div>`;
 }
 function fmtDurasi(d){d=Math.round(d||0);if(d<60)return d+" dtk";if(d<3600)return Math.floor(d/60)+" mnt "+(d%60)+" dtk";return Math.floor(d/3600)+" jam "+Math.floor(d%3600/60)+" mnt"}
 function tampilKunciAnalytics(pesan){
@@ -1483,8 +1582,8 @@ async function muatAnalytics(){
    ["Jam puncak",g.jamPuncak||"-"],["Retensi >1 hari",(g.retensi||0)+"%"],["Rata-rata hari aktif",g.rataHariAktif||0],
    ["Error JS",g.totalError||0],["Unduhan",g.totalUnduh||0],["Salin teks",g.totalSalin||0],
    ["Klik kanan",g.totalKlikKanan||0],["Splash dilewati",(g.splashSkip||0)+"%"]];
-  let h=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">`+
-   kartu.map(([l,n])=>`<div style="border:3px solid #141414;background:#fff;padding:10px 4px"><div style="font-size:22px;font-weight:900">${esc(String(n))}</div><div style="font-size:11px;font-weight:900;text-transform:uppercase">${l}</div></div>`).join("")+`</div>`;
+  let h=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;text-align:center">`+
+   kartu.map(([l,n])=>`<div class="an-kartu"><div style="font-size:22px;font-weight:900">${esc(String(n))}</div><div style="font-size:11px;font-weight:900;text-transform:uppercase">${l}</div></div>`).join("")+`</div>`;
   h+=grafikBatang("Kunjungan 14 Hari Terakhir",g.perHari,x=>x.tanggal.slice(8)+"/"+x.tanggal.slice(5,7));
   h+=grafikBatang("Kunjungan per Jam (WIB)",g.perJam,x=>String(x.jam).padStart(2,"0"));
   h+=barisHitung("Klik Menu",g.klikMenu)+barisHitung("Klik Terbanyak",g.klikLabel)+
@@ -1504,7 +1603,7 @@ async function muatAnalytics(){
      barisHitung("Izin Notifikasi",g.izinNotif)+barisHitung("Codec Video",g.codec)+
      barisHitung("HDR Layar",g.hdr)+barisHitung("Jenis Koneksi",g.koneksiJenis);
   h+=`<h3 style="margin:18px 0 6px">Kunjungan Terbaru (${analyticsTerbaru.length})</h3>
-  <input id="analyticsCari" type="search" placeholder="Cari IP, kota, ISP, perangkat…" style="width:100%;margin-bottom:10px">
+  <input id="analyticsCari" type="search" aria-label="Cari kunjungan" placeholder="Cari IP, kota, ISP, perangkat…" style="width:100%;margin-bottom:10px">
   <div id="analyticsDaftar"></div>`;
   el.innerHTML=h;
   const gambarDaftar=q=>{
@@ -1513,7 +1612,7 @@ async function muatAnalytics(){
     const waktu=new Date(v.ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
     const lokasi=[v.kota,v.wilayah,v.negara].filter(Boolean).join(", ");
     const baris=(k,val)=>val?`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(0,0,0,.15);padding:3px 0"><span class="meta">${k}</span><b style="text-align:right;word-break:break-word">${esc(String(val))}</b></div>`:"";
-    return `<div style="border:3px solid #141414;background:#fff;padding:10px;margin-bottom:8px">
+    return `<div class="an-item">
      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(v.ip||"-")}</b><span>${esc(waktu)} WIB</span></div>
      ${lokasi?`<div>${esc(lokasi)}${v.kodePos?" "+esc(v.kodePos):""}</div>`:""}
      <div class="meta">${esc(v.jenis||"")} • ${esc(v.os||"")} • ${esc(v.browser||"")} • halaman ${esc(v.path||"/")}${v.kunjunganKe?" • kunjungan ke-"+v.kunjunganKe:""}</div>
@@ -2270,8 +2369,10 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
  function geser(){
   var b=strip.querySelector('button.on');if(!b)return;
   strip.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-  var target=b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2;
-  strip.scrollTo({left:Math.max(0,target),behavior:'smooth'});
+  var kiri=b.offsetLeft,kanan=kiri+b.offsetWidth;
+  if(kiri<strip.scrollLeft+8)strip.scrollTo({left:Math.max(0,kiri-8),behavior:'smooth'});
+  else if(kanan>strip.scrollLeft+strip.clientWidth-8)
+   strip.scrollTo({left:kanan-strip.clientWidth+8,behavior:'smooth'});
  }
  strip.addEventListener('click',function(){setTimeout(geser,60)});
  var nav=document.getElementById('navBawah');
@@ -2742,10 +2843,10 @@ function bukaViewer(el){
  v.querySelector('.v-pos').style.display=daftar.length>1?'':'none';
  v.querySelector('.v-prev').style.display=i>0?'':'none';
  v.querySelector('.v-next').style.display=i<daftar.length-1?'':'none';
- v.classList.add('on');document.body.style.overflow='hidden';
+ v.classList.add('on');document.body.style.overflow='hidden';v._asal=document.activeElement;const bt=v.querySelector('.v-tutup');if(bt)bt.focus({preventScroll:true});
  if(v._terapkan)v._terapkan()}
 function tutupViewer(){if(!viewer||!viewer.classList.contains('on'))return;
- viewer.classList.remove('on');document.body.style.overflow='';
+ viewer.classList.remove('on');document.body.style.overflow='';if(viewer._asal&&viewer._asal.focus)viewer._asal.focus({preventScroll:true});
  const vid=viewer.querySelector('video');if(vid){vid.pause();vid.removeAttribute('src');vid.load()}
  viewer.querySelector('.v-media').innerHTML='';vEl=null;vScale=1;vX=0;vY=0}
 document.addEventListener('keydown',e=>{
