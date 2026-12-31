@@ -1042,8 +1042,7 @@ const CONFIG={
  libur:"Libur tengah semester",
  pengumuman:[
   {judul:"LIBUR — Libur tengah semester",isi:"Libur tengah semester 25 Desember 2026 – 14 Februari 2027. Perkuliahan semester genap dimulai 15 Februari 2027. Jadwal di web ini jadwal reguler Senin–Jumat, Rabu libur.",tag:"Libur"},
-  {judul:"Selamat datang di Class F",isi:"Jadwal kuliah, anggota, galeri, dan link penting Class F ada di sini. Rabu libur.",tag:"Info"},
-  {judul:"Info kelas lewat WhatsApp",isi:"Pengumuman dan info terbaru Class F dibagikan lewat Assignment Channel WhatsApp di Link Penting.",tag:"Info"}
+  {judul:"Selamat datang di Class F",isi:"Jadwal kuliah, anggota, galeri, dan link penting Class F ada di sini. Rabu libur.",tag:"Info"}
  ],
  jadwal:{
   "Senin":[{matkul:"Intensive Reading",dosen:"Yusti Fargianti, M.Pd",sks:2,ruang:"CC 306",mulai:"10:50",selesai:"12:30"},{matkul:"Intensive Listening",dosen:"Dea Venda Marpaung, M.Pd",sks:2,ruang:"Language Lab",mulai:"16:35",selesai:"18:15"}],
@@ -1075,7 +1074,8 @@ const CONFIG={
   {acara:"Perkuliahan semester genap dimulai",tanggal:"2027-02-15",jenis:"Akademik"}
  ],
  linkPenting:[
-  {nama:"Assignment Channel WhatsApp",url:"https://whatsapp.com/channel/0029VbDPwHnJENyB2pvh913P",catatan:"info tugas Class F"},
+  {nama:"SIAKANG Untirta",url:"https://siakang.untirta.ac.id/",catatan:"Sistem Informasi Akademik Untirta"},
+  {nama:"SPADA Untirta",url:"https://spada.untirta.ac.id/",catatan:"Sistem Pembelajaran Daring Untirta"},
   {nama:"Instagram Fantastic",url:"https://www.instagram.com/fantasticclass2026",catatan:"@fantasticclass2026"},
   {nama:"Kalender Akademik Untirta 2026/2027",url:"https://siska.untirta.ac.id/Website/ProdukHukum/lihat/97fd7921-1b9f-4005-8736-039bae27b514",catatan:"SK Rektor di SISKA Untirta (sumber resmi)"}
  ],
@@ -1177,7 +1177,7 @@ renderSemua();
 /* ===== data dari panel edit (backend) ===== */
 const DATA_KEYS=["libur","pengumuman","jadwal","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
 function gantiPJ(v){if(typeof v==="string")return v.replace(/\bKoordinator\b/g,"PJ").replace(/\bkoordinator\b/g,"PJ");if(Array.isArray(v))return v.map(gantiPJ);if(v&&typeof v==="object"){for(const k in v)v[k]=gantiPJ(v[k]);return v}return v}
-function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&String(m.nama||"").trim().toLowerCase()==="materi"));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
+function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.linkPenting))d.linkPenting=d.linkPenting.filter(l=>!(l&&/whatsapp\.com\/channel/i.test(String(l.url||""))));if(Array.isArray(d.linkPenting)){const wajib=[{nama:"SIAKANG Untirta",url:"https://siakang.untirta.ac.id/",catatan:"Sistem Informasi Akademik Untirta"},{nama:"SPADA Untirta",url:"https://spada.untirta.ac.id/",catatan:"Sistem Pembelajaran Daring Untirta"}];for(const w of wajib.reverse())if(!d.linkPenting.some(l=>l&&String(l.url||"").includes(new URL(w.url).hostname)))d.linkPenting.unshift(w)}if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&String(m.nama||"").trim().toLowerCase()==="materi"));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
 if(!location.hostname.endsWith(".github.io")){
  fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data)}).catch(()=>{});
 }
