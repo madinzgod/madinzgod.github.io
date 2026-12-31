@@ -569,8 +569,17 @@ async function proksi(request, target, namaFile) {
     'Referer': /tiktok/i.test(url.hostname) ? 'https://www.tiktok.com/' : url.origin + '/' };
   const range = request.headers.get('Range');
   if (range) headers['Range'] = range;
-  const r = await fetch(url.href, { headers, redirect: 'follow' });
-  if (!r.ok && r.status !== 206) return json(502, { ok: false, error: 'File gagal diambil (' + r.status + '). Link videonya mungkin sudah kedaluwarsa, ambil ulang.' });
+  let r;
+  try { r = await fetch(url.href, { headers, redirect: 'follow' }); }
+  catch (e) {
+    // CDN memblokir IP server: browser pengunjung ambil file aslinya langsung
+    if (namaFile) return Response.redirect(url.href, 302);
+    return json(502, { ok: false, error: 'File gagal diambil. Coba lagi.' });
+  }
+  if (!r.ok && r.status !== 206) {
+    if (namaFile && (r.status === 403 || r.status === 401)) return Response.redirect(url.href, 302);
+    return json(502, { ok: false, error: 'File gagal diambil (' + r.status + '). Link videonya mungkin sudah kedaluwarsa, ambil ulang.' });
+  }
   const ct = (r.headers.get('Content-Type') || '').toLowerCase();
   // Sebagian CDN memblokir IP server dan membalas halaman HTML:
   // alihkan browser pengunjung langsung ke file-nya (IP pengunjung lolos).
