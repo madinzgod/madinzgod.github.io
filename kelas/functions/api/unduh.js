@@ -327,6 +327,88 @@ async function dariEmbed(html, platform, base) {
   return null;
 }
 
+// --- Instagram: banyak jalur, karena IG sering memberi login wall acak ---
+// Bentuk URL (reel/reels/p/tv) x UA pratinjau (bot WA/Telegram/Discord/FB
+// biasanya diberi og:video), halaman embed, lalu API media publik.
+async function dariInstagram(url) {
+  const m = url.pathname.match(/\/(?:p|reel|reels|tv)\/([\w-]+)/);
+  if (!m) return null;
+  const kode = m[1];
+  const UA_PRATINJAU = [
+    'WhatsApp/2.23.20.0',
+    'TelegramBot (like TwitterBot)',
+    'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)',
+    UA_BOT,
+    'Twitterbot/1.0'
+  ];
+  let judul = '', thumbnail = '';
+  const cobaHtml = async (u, ua) => {
+    const hal = await ambilHalaman(u, ua).catch(() => null);
+    if (!hal) return null;
+    const media = ekstrakUmum(hal.html, 'Instagram', hal.urlAkhir);
+    const jt = judulThumb(hal.html, 'Instagram', hal.urlAkhir);
+    if (jt.judul && !judul) judul = jt.judul;
+    if (jt.thumbnail && !thumbnail) thumbnail = jt.thumbnail;
+    return media.length ? { judul: jt.judul || judul, thumbnail: jt.thumbnail || thumbnail, media } : null;
+  };
+  // 1) URL asli + bentuk lain, UA pratinjau dulu (paling sering diberi og:video)
+  const bentuk = [url.href,
+    'https://www.instagram.com/reel/' + kode + '/',
+    'https://www.instagram.com/p/' + kode + '/',
+    'https://www.instagram.com/reels/' + kode + '/'];
+  for (const ua of UA_PRATINJAU) {
+    const h = await cobaHtml(bentuk[0], ua);
+    if (h) return h;
+  }
+  for (const u of bentuk.slice(1)) {
+    const h = await cobaHtml(u, UA_PRATINJAU[0]) || await cobaHtml(u, UA_BOT);
+    if (h) return h;
+  }
+  // 2) Halaman embed
+  for (const u of ['https://www.instagram.com/p/' + kode + '/embed/captioned/',
+                   'https://www.instagram.com/p/' + kode + '/embed/',
+                   'https://www.instagram.com/reel/' + kode + '/embed/']) {
+    const h = await cobaHtml(u, UA) || await cobaHtml(u, UA_MOBILE);
+    if (h) return h;
+  }
+  // 3) API media publik (shortcode -> media id)
+  try {
+    const abjad = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    let id = 0n;
+    for (const c of kode) id = id * 64n + BigInt(abjad.indexOf(c));
+    const r = await fetch('https://www.instagram.com/api/v1/media/' + id.toString() + '/info/', {
+      headers: { 'User-Agent': UA_MOBILE, 'X-IG-App-ID': '936619743392459' }
+    }).catch(() => null);
+    if (r && r.ok) {
+      const d = await r.json().catch(() => ({}));
+      const item = (d.items || [])[0] || {};
+      const versi = (item.video_versions || []).filter(v => v.url)
+        .sort((a, b) => (b.width || 0) - (a.width || 0));
+      if (versi.length) {
+        const kandidat = ((item.image_versions2 || {}).candidates || []);
+        return {
+          judul: ((item.caption || {}).text || judul || 'Video Instagram').slice(0, 140),
+          thumbnail: thumbnail || (kandidat[0] || {}).url || '',
+          media: versi.slice(0, 4).map(v => ({
+            label: 'Video MP4' + (v.width ? ' · ' + v.width + 'x' + v.height : ''),
+            url: v.url, jenis: 'video'
+          }))
+        };
+      }
+      // carousel: cari video di dalamnya
+      for (const anak of (item.carousel_media || [])) {
+        const v = (anak.video_versions || [])[0];
+        if (v && v.url) return { judul: judul || 'Video Instagram', thumbnail,
+          media: [{ label: 'Video MP4', url: v.url, jenis: 'video' }] };
+      }
+    }
+  } catch (e) {}
+  // 4) ?__a=1 (format lama, kadang masih hidup)
+  const h = await cobaHtml('https://www.instagram.com/p/' + kode + '/?__a=1&__d=dis', UA);
+  if (h) return h;
+  return judul || thumbnail ? { judul, thumbnail, media: [] } : null;
+}
+
 async function selesaikan(link) {
   const url = urlPublik(link);
   if (!url) return json(400, { ok: false, error: 'Linknya tidak valid. Tempel link video yang benar.' });
@@ -343,6 +425,7 @@ async function selesaikan(link) {
     if (platform === 'X') hasil = await dariX(url).catch(() => null);
     else if (platform === 'YouTube') hasil = await dariYouTube(url).catch(() => null);
     else if (platform === 'Reddit') hasil = await dariReddit(url).catch(() => null);
+    else if (platform === 'Instagram') hasil = await dariInstagram(url).catch(() => null);
     if (!hasil || !hasil.media.length) {
       // Coba beberapa identitas browser: sebagian sosmed hanya memberi
       // og:video ke bot pratinjau, sebagian hanya ke browser biasa/HP.
