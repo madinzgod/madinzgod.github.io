@@ -1021,6 +1021,12 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
    <label for="edLibur">Teks libur (kosongkan kalau sudah masuk kuliah)</label>
    <input id="edLibur" placeholder="mis. Libur tengah semester">
    <button type="button" class="btn putih kecil" id="editKeluar">Keluar</button></div>
+  <div class="kartu w-mint" style="margin-bottom:16px"><h2>Analytics Pengunjung</h2>
+   <p style="font-weight:700">IP, lokasi kota/wilayah, dan jenis perangkat pengunjung. Hanya terlihat di panel ini.</p>
+   <div id="analyticsIsi"><p class="meta">Memuat analytics…</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button type="button" class="btn kecil putih" id="analyticsSegarkan">Segarkan</button>
+    <button type="button" class="btn kecil pink" id="analyticsHapus">Kosongkan Data</button></div></div>
   <button type="button" class="btn pink edit-save">SIMPAN SEMUA</button>
   <div id="editIsi"></div>
   <button type="button" class="btn pink edit-save" id="editSimpan">SIMPAN SEMUA</button>
@@ -1106,7 +1112,7 @@ renderNav();
 const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
 function urlTab(id){return BASE+(id==="beranda"?"/":"/"+id)}
 function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(last==="materi")return"beranda";if(last==="edit")return"edit";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1);return semuaTab().some(t=>t[0]===h)?h:"beranda"}
-function keTab(id,push){const dikenal=id==="edit"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic":id==="edit"?"Edit — Class F":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
+function keTab(id,push){const dikenal=id==="edit"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic":id==="edit"?"Edit — Class F":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"});catatKunjungan(id)}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
 addEventListener("popstate",()=>keTab(tabDariURL(),false));
@@ -1282,15 +1288,72 @@ async function apiEdit(payload){
 $("#editMasuk").addEventListener("click",async()=>{
  $("#editLoginMsg").textContent="Memeriksa…";
  try{await apiEdit({action:"login",password:$("#editPw").value});
-  $("#editLogin").hidden=true;$("#editPanel").hidden=false;bangunPanel();$("#editLoginMsg").textContent="";
+  $("#editLogin").hidden=true;$("#editPanel").hidden=false;bangunPanel();muatAnalytics();$("#editLoginMsg").textContent="";
  }catch(err){$("#editLoginMsg").textContent=err.message}
 });
 $("#editPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#editMasuk").click()});
+
+/* ===== analytics pengunjung (IP, lokasi kota/wilayah, perangkat) ===== */
+let kunjunganTerakhir={path:"",ts:0};
+function catatKunjungan(id){
+ try{
+  if(location.hostname.endsWith(".github.io")||id==="edit")return;
+  const path=id==="beranda"?"/":"/"+id;
+  const kini=Date.now();
+  if(kunjunganTerakhir.path===path&&kini-kunjunganTerakhir.ts<5000)return;
+  kunjunganTerakhir={path,ts:kini};
+  const payload=JSON.stringify({path,ref:document.referrer||"",layar:screen.width+"x"+screen.height});
+  if(navigator.sendBeacon)navigator.sendBeacon("/api/analytics",new Blob([payload],{type:"application/json"}));
+  else fetch("/api/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true}).catch(()=>{});
+ }catch(e){}
+}
+function barisHitung(judul,daftar){
+ if(!daftar||!daftar.length)return "";
+ return `<h3 style="margin:14px 0 6px">${judul}</h3>`+daftar.slice(0,8).map(x=>
+  `<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid rgba(0,0,0,.15);padding:4px 0"><span>${esc(x.nama)}</span><b>${x.jumlah}</b></div>`).join("");
+}
+async function muatAnalytics(){
+ const el=$("#analyticsIsi");if(!el)return;
+ el.innerHTML='<p class="meta">Memuat analytics…</p>';
+ try{
+  const r=await fetch("/api/analytics",{credentials:"same-origin",cache:"no-store"});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
+  const g=j.ringkasan||{};
+  let h=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">`+
+   [["Kunjungan",g.total||0],["Pengunjung unik",g.pengunjungUnik||0],["Hari ini",g.hariIni||0]]
+   .map(([l,n])=>`<div style="border:3px solid #141414;background:#fff;padding:10px 4px"><div style="font-size:26px;font-weight:900">${n}</div><div style="font-size:12px;font-weight:900;text-transform:uppercase">${l}</div></div>`).join("")+`</div>`;
+  h+=barisHitung("Jenis Perangkat",g.perangkat)+barisHitung("Kota / Wilayah",g.kota)+
+     barisHitung("Halaman",g.halaman)+barisHitung("Sistem Operasi",g.os)+barisHitung("Browser",g.browser);
+  h+=`<h3 style="margin:16px 0 6px">Kunjungan Terbaru</h3>`;
+  if(!(j.terbaru||[]).length)h+='<p class="meta">Belum ada kunjungan tercatat.</p>';
+  else h+=j.terbaru.map(v=>{
+   const waktu=new Date(v.ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+   const lokasi=[v.kota,v.wilayah,v.negara].filter(Boolean).join(", ")||"Lokasi tidak diketahui";
+   return `<div style="border:3px solid #141414;background:#fff;padding:10px;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(v.ip||"-")}</b><span>${esc(waktu)} WIB</span></div>
+    <div>${esc(lokasi)}</div>
+    <div class="meta">${esc(v.jenis||"")} • ${esc(v.os||"")} • ${esc(v.browser||"")}${v.layar?" • layar "+esc(v.layar):""} • halaman ${esc(v.path||"/")}${v.isp?" • "+esc(v.isp):""}</div></div>`;
+  }).join("");
+  el.innerHTML=h;
+ }catch(err){el.innerHTML='<p class="meta">'+esc(err.message)+'</p>'}
+}
+$("#analyticsSegarkan").addEventListener("click",muatAnalytics);
+$("#analyticsHapus").addEventListener("click",async()=>{
+ if(!confirm("Yakin ingin mengosongkan data analytics?"))return;
+ try{
+  const r=await fetch("/api/analytics",{method:"DELETE",credentials:"same-origin"});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
+  toast("Data analytics dikosongkan.");muatAnalytics();
+ }catch(err){toast(err.message)}
+});
+catatKunjungan(tabDariURL());
 /* sesi login awet 30 hari: refresh /edit langsung masuk tanpa password lagi */
 if(/(^|\/)edit\/?$/.test(location.pathname)){
  $("#editLoginMsg").textContent="Memeriksa sesi…";
  apiEdit({action:"me"}).then(()=>{
-  $("#editLogin").hidden=true;$("#editPanel").hidden=false;bangunPanel();$("#editLoginMsg").textContent="";
+  $("#editLogin").hidden=true;$("#editPanel").hidden=false;bangunPanel();muatAnalytics();$("#editLoginMsg").textContent="";
  }).catch(()=>{$("#editLoginMsg").textContent=""});
 }
 $("#editKeluar").addEventListener("click",async()=>{try{await apiEdit({action:"logout"})}catch(e){}
