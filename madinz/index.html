@@ -4,74 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>madinzgod — Portofolio</title>
-<meta name="description" content="Portofolio madinzgod.">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Portofolio madinzgod. Pemburu airdrop sejak tahun 2023.">
+<meta name="theme-color" content="#020617">
 <style>
 *{box-sizing:border-box;margin:0}
-:root{--red:#e60012;--black:#0a0a0a;--white:#fff}
-body{background:var(--black);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100svh;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.3px);background-size:14px 14px;pointer-events:none}
-.anime{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%;clip-path:polygon(52% 0,100% 0,100% 100%,32% 100%);pointer-events:none}
-.slash{position:fixed;inset:0;background:linear-gradient(105deg,transparent 46%,rgba(230,0,18,.30) 72%,rgba(230,0,18,.48));clip-path:polygon(58% 0,100% 0,100% 100%,38% 100%);pointer-events:none}
-.shade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.88) 0,rgba(0,0,0,.55) 46%,transparent 78%);pointer-events:none}
-main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px 22px;max-width:1100px;margin:auto}
-.tag{display:inline-block;background:var(--white);color:var(--black);font-weight:900;letter-spacing:.22em;font-size:.72rem;padding:6px 14px 6px 10px;transform:rotate(-2deg);clip-path:polygon(0 0,100% 0,96% 100%,0 100%);animation:slashin .5s both}
-h1{margin:22px 0 6px;font-size:clamp(3rem,13vw,7.5rem);line-height:.95;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
-h1 span{display:inline-block;background:var(--white);color:var(--black);padding:0 .08em;margin-right:.04em;animation:slashin .55s both}
-h1 span:nth-child(odd){transform:rotate(-2deg)}
-h1 span:nth-child(even){transform:rotate(1.6deg) translateY(.04em);background:var(--black);color:var(--white);outline:3px solid var(--white)}
-h1 span:nth-child(3){background:var(--red);color:var(--white);outline:none}
-.sub{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:.85rem;animation:slashin .6s .15s both}
-.sub b{background:var(--red);padding:2px 10px}
-nav{margin-top:44px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-nav a{color:var(--white);text-decoration:none;font-size:clamp(1.5rem,6vw,2.4rem);font-weight:900;text-transform:uppercase;letter-spacing:.02em;padding:4px 34px 4px 14px;background:rgba(0,0,0,.55);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);transform:rotate(-1.2deg);transition:transform .18s,background .18s,color .18s;animation:slashin .5s both}
-nav a:nth-child(2){transform:rotate(.8deg);margin-left:26px;animation-delay:.1s}
-nav a:nth-child(3){transform:rotate(-.6deg);margin-left:10px;animation-delay:.2s}
-nav a:hover,nav a:focus-visible{background:var(--white);color:var(--black);transform:rotate(0) translateX(10px)}
-nav a i{font-style:normal;color:var(--red);margin-right:10px}
-nav a:hover i{color:var(--red)}
-.bio{margin-top:18px;font-size:1.05rem;font-weight:700;letter-spacing:.04em;background:rgba(0,0,0,.55);display:inline-block;padding:6px 18px 6px 12px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);animation:slashin .6s .2s both}
-.socials{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px;animation:slashin .6s .25s both}
-.socials a,.socials button{color:var(--white);text-decoration:none;font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;padding:9px 22px 9px 14px;background:rgba(0,0,0,.65);border:2px solid var(--white);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);transform:rotate(-1deg);transition:transform .18s,background .18s,color .18s;cursor:pointer}
-.socials a:nth-child(2){transform:rotate(.8deg)}
-.socials a:nth-child(3){transform:rotate(-.6deg)}
-.socials button{transform:rotate(.7deg)}
-.socials a b,.socials button b{color:var(--red);margin-right:8px}
-.socials a:hover,.socials a:focus-visible,.socials button:hover,.socials button:focus-visible{background:var(--red);color:var(--white);transform:rotate(0) translateX(6px)}
-.socials a:hover b,.socials button:hover b{color:var(--white)}
-footer{margin-top:36px;font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;opacity:.75;animation:slashin .6s .3s both}
-@keyframes slashin{from{opacity:0;transform:translateX(-46px) skewX(-12deg)}to{opacity:1}}
-h1 span{animation-name:pop}
-@keyframes pop{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:640px){.anime{clip-path:polygon(34% 0,100% 0,100% 100%,8% 100%);object-position:62% 50%;opacity:.92}.slash{clip-path:polygon(72% 0,100% 0,100% 100%,52% 100%)}.shade{background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.38) 62%,rgba(0,0,0,.12))}h1{text-shadow:4px 4px 0 rgba(0,0,0,.65)}}
+:root{--blue:#2563eb;--blue2:#38bdf8;--bg:#020617;--card:#0b1226;--line:#1e3a5f;--mut:#a8b6cc}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;
+background-image:radial-gradient(rgba(255,255,255,.75) 1px,transparent 1.4px),radial-gradient(rgba(56,189,248,.6) 1px,transparent 1.4px),radial-gradient(900px 500px at 85% -10%,rgba(37,99,235,.28),transparent 60%),radial-gradient(700px 420px at -10% 40%,rgba(37,99,235,.16),transparent 60%);
+background-size:170px 170px,260px 260px,auto,auto;background-position:0 0,80px 120px,0 0,0 0}
+a{color:inherit}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:4px;background:rgba(11,18,38,.92);border:1px solid var(--line);border-radius:999px;padding:6px}
+nav a{text-decoration:none;font-weight:700;font-size:.92rem;padding:8px 18px;border-radius:999px;color:var(--mut)}
+nav a.on,nav a:hover{background:var(--blue);color:#fff}
+.wrap{max-width:1120px;margin:auto;padding:0 22px}
+section{padding:110px 0 70px}
+.hero{min-height:100svh;display:grid;grid-template-columns:1.25fr .85fr;gap:44px;align-items:center;padding-top:120px}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.05;font-weight:900;letter-spacing:-.01em}
+h1 .b{color:var(--blue)}
+.role{margin-top:20px;font-size:1.15rem;font-weight:700;min-height:1.5em}
+.role::after{content:"|";color:var(--blue2);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{margin-top:14px;color:var(--mut);line-height:1.75;max-width:34rem}
+.btns{margin-top:28px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{text-decoration:none;font-weight:800;padding:13px 26px;border-radius:12px;background:var(--blue);color:#fff;border:1px solid var(--blue)}
+.btn.ghost{background:transparent;color:#fff;border-color:var(--line)}
+.find{margin-top:34px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.find span{letter-spacing:.25em;font-size:.72rem;color:var(--mut);font-weight:800;margin-right:4px}
+.find a,.find button{text-decoration:none;font:inherit;font-weight:700;font-size:.85rem;color:#dbeafe;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.find a:hover,.find button:hover{border-color:var(--blue);color:#fff}
+.card{background:linear-gradient(160deg,#0d1730,#070d1f);border:1px solid var(--line);border-radius:20px;padding:26px}
+.card h3{font-size:1.45rem}
+.card p{color:var(--mut);line-height:1.7;margin-top:10px;font-size:.95rem}
+.track{margin-top:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center}
+.cover{width:58px;height:58px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#7c3aed);display:grid;place-items:center;font-weight:900;font-size:1.3rem;flex:none}
+.track b{display:block}
+.track small{color:var(--mut)}
+.play{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:1rem;flex:none}
+.rows{margin-top:14px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(30,58,95,.6);font-size:.92rem}
+.rows small{color:var(--mut)}
+h2{font-size:clamp(2rem,5vw,3rem);font-weight:900}
+h2 .b{color:var(--blue)}
+.about{display:grid;grid-template-columns:1fr .8fr 1fr;gap:36px;align-items:center}
+.about .lead{margin-top:0}
+.anime{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:62% 50%;border-radius:22px;border:1px solid var(--line);background:#0b1226}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.work{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.work .ic{font-size:1.8rem}
+.work h3{margin:14px 0 8px}
+.work p{color:var(--mut);line-height:1.7;font-size:.94rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.stat b{font-size:2rem;color:var(--blue2)}
+.stat p{color:var(--mut);margin-top:4px;font-size:.9rem}
+.contact{text-align:center}
+.contact .lead{margin:14px auto 0}
+footer{padding:34px 22px 44px;text-align:center;color:var(--mut);font-size:.85rem;border-top:1px solid rgba(30,58,95,.6)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:34px}.about{grid-template-columns:1fr}.grid,.stats{grid-template-columns:1fr}nav a{padding:8px 13px;font-size:.85rem}section{padding:84px 0 50px}}
 </style>
 </head>
 <body>
-<video class="anime" id="anime" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
-<div class="slash" aria-hidden="true"></div>
-<div class="shade" aria-hidden="true"></div>
-<main>
-  <div><span class="tag">PORTOFOLIO</span></div>
-  <h1 aria-label="madinzgod"><span>M</span><span>A</span><span>D</span><span>I</span><span>N</span><span>Z</span><span>G</span><span>O</span><span>D</span></h1>
-  <p class="sub"><b>Selamat Datang</b></p>
-  <p class="bio">Pemburu airdrop sejak tahun 2023.</p>
-  <nav aria-label="Menu">
-    <a href="#tentang"><i>▶</i>Tentang Saya</a>
-    <a href="#karya"><i>▶</i>Karya</a>
-    <a href="#kontak"><i>▶</i>Kontak</a>
-  </nav>
-  <div class="socials" aria-label="Akun Resmi">
-    <a href="https://github.com/madinzgod" target="_blank" rel="noopener noreferrer"><b>▶</b>GitHub · madinzgod</a>
-    <a href="https://www.instagram.com/madinah.al_3" target="_blank" rel="noopener noreferrer"><b>▶</b>Instagram · @madinah.al_3</a>
-    <a href="https://x.com/madin4131" target="_blank" rel="noopener noreferrer"><b>▶</b>X · @madin4131</a>
-    <a href="https://t.me/Madindin12" target="_blank" rel="noopener noreferrer"><b>▶</b>Telegram · @Madindin12</a>
-    <button type="button" id="discord" aria-label="Salin nama pengguna Discord ussmadin"><b>▶</b><span>Discord · ussmadin</span></button>
+<nav aria-label="Menu">
+  <a href="#home" class="on">Home</a><a href="#tentang">Tentang</a><a href="#karya">Karya</a><a href="#kontak">Kontak</a>
+</nav>
+<div class="wrap">
+<section class="hero" id="home">
+  <div>
+    <h1><span class="b">Turning Ideas</span><br>Into Reality</h1>
+    <p class="role" id="role">Pemburu Airdrop</p>
+    <p class="lead">Selamat datang di portofolio saya. Saya adalah pemburu airdrop sejak tahun 2023, yang berfokus pada eksplorasi ekosistem kripto, testnet, dan peluang digital yang berkembang.</p>
+    <div class="btns"><a class="btn" href="#karya">Karya ↗</a><a class="btn ghost" href="#kontak">Hubungi Saya →</a></div>
+    <div class="find"><span>FIND ME</span>
+      <a href="https://github.com/madinzgod" target="_blank" rel="noopener noreferrer">GitHub · madinzgod</a>
+      <a href="https://www.instagram.com/madinah.al_3" target="_blank" rel="noopener noreferrer">Instagram · @madinah.al_3</a>
+      <a href="https://x.com/madin4131" target="_blank" rel="noopener noreferrer">X · @madin4131</a>
+      <a href="https://t.me/Madindin12" target="_blank" rel="noopener noreferrer">Telegram · @Madindin12</a>
+      <button type="button" id="discord" aria-label="Salin nama pengguna Discord ussmadin"><span>Discord · ussmadin</span></button>
+    </div>
   </div>
-  <footer>madinzgod.cv</footer>
-</main>
+  <aside class="card rv">
+    <h3>Daily Rotation</h3>
+    <p>Aktivitas dan fokus harian yang menjaga saya tetap konsisten di ekosistem digital.</p>
+    <div class="track"><div class="cover">M</div><div><b>Airdrop Hunting</b><small>Sejak tahun 2023</small></div><div class="play">▶</div></div>
+    <div class="rows">
+      <div><span>1&nbsp; Testnet &amp; Quest</span><small>Aktif</small></div>
+      <div><span>2&nbsp; Riset Proyek Kripto</span><small>Aktif</small></div>
+      <div><span>3&nbsp; Website &amp; Konten</span><small>Aktif</small></div>
+    </div>
+  </aside>
+</section>
+
+<section id="tentang">
+  <div class="about">
+    <div class="rv"><h2><span class="b">Halo, Saya</span><br>madinzgod</h2>
+      <div class="btns"><a class="btn" href="#karya">Lihat Karya</a></div></div>
+    <video class="anime rv" id="anime" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+    <div class="rv"><p class="lead">Saya aktif mengikuti perkembangan proyek kripto dan airdrop sejak tahun 2023. Saya berfokus pada riset, pengujian testnet, serta membangun kehadiran digital yang rapi dan dapat dipercaya.</p>
+      <div class="btns"><a class="btn ghost" href="#kontak">&lt;/&gt; Hubungi Saya</a></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat rv"><b>2023</b><p>Mulai Berburu Airdrop</p></div>
+    <div class="stat rv"><b>5</b><p>Akun Resmi</p></div>
+    <div class="stat rv"><b>24/7</b><p>Memantau Peluang</p></div>
+  </div>
+</section>
+
+<section id="karya">
+  <h2 class="rv">Karya <span class="b">Saya</span></h2>
+  <div class="grid">
+    <article class="work rv"><div class="ic">🌐</div><h3>Website</h3><p>Membangun dan mengelola website pribadi serta website komunitas dengan tampilan modern dan ringan.</p></article>
+    <article class="work rv"><div class="ic">🪂</div><h3>Airdrop &amp; Testnet</h3><p>Mengikuti quest, testnet, dan program komunitas proyek kripto secara konsisten sejak tahun 2023.</p></article>
+    <article class="work rv"><div class="ic">🎬</div><h3>Konten Digital</h3><p>Membuat konten animasi dan media digital untuk berbagai platform sosial.</p></article>
+  </div>
+</section>
+
+<section id="kontak" class="contact">
+  <h2 class="rv">Mari <span class="b">Terhubung</span></h2>
+  <p class="lead rv">Silakan menghubungi saya melalui akun resmi berikut untuk keperluan kolaborasi dan diskusi.</p>
+  <div class="find rv" style="justify-content:center"><span>FIND ME</span>
+    <a href="https://github.com/madinzgod" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="https://www.instagram.com/madinah.al_3" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <a href="https://x.com/madin4131" target="_blank" rel="noopener noreferrer">X</a>
+    <a href="https://t.me/Madindin12" target="_blank" rel="noopener noreferrer">Telegram</a>
+  </div>
+</section>
+</div>
+<footer>madinzgod.cv — Portofolio</footer>
 <script>
 (function(){var d=document.getElementById('discord');if(!d)return;var s=d.querySelector('span'),t;d.addEventListener('click',function(){function ok(){s.textContent='Discord · ussmadin — Tersalin';clearTimeout(t);t=setTimeout(function(){s.textContent='Discord · ussmadin'},2200)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('ussmadin').then(ok).catch(function(){})}else{var i=document.createElement('textarea');i.value='ussmadin';document.body.appendChild(i);i.select();try{document.execCommand('copy');ok()}catch(e){}i.remove()}})})();
+(function(){var el=document.getElementById('role'),words=['Pemburu Airdrop','Testnet Hunter','Riset Kripto'],w=0,i=words[0].length,del=false;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ function tick(){var word=words[w];el.textContent=word.slice(0,i);
+  if(!del){i++;if(i>word.length){del=true;return setTimeout(tick,1600)}}
+  else{i--;if(i===0){del=false;w=(w+1)%words.length}}
+  setTimeout(tick,del?38:78)}
+ setTimeout(tick,1600)})();
+(function(){var els=document.querySelectorAll('.rv');
+ if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+ els.forEach(function(e){io.observe(e)})})();
+(function(){var links=document.querySelectorAll('nav a'),secs=['home','tentang','karya','kontak'].map(function(id){return document.getElementById(id)});
+ if(!('IntersectionObserver' in window))return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-40% 0px -55% 0px'});
+ secs.forEach(function(s){if(s)io.observe(s)})})();
 if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
 (function(){
   var v=document.getElementById('anime');
