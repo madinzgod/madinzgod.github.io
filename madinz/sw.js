@@ -1,16 +1,2 @@
-/* Service worker PWA: network-first, cache hanya cadangan offline */
-const CACHE='madinzgod-v1';
-self.addEventListener('install',e=>{self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(
- caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
- .then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
- if(e.request.method!=='GET')return;
- e.respondWith(fetch(e.request).then(res=>{
-   if(res.ok&&new URL(e.request.url).origin===location.origin){
-     const copy=res.clone();
-     caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});
-   }
-   return res;
- }).catch(()=>caches.match(e.request).then(r=>r||caches.match('./'))));
-});
+self.addEventListener('install',function(e){self.skipWaiting()});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(function(){return self.registration.unregister()}))});
