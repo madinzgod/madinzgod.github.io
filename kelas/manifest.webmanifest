@@ -1,14 +1,14 @@
 {
  "name": "Kelas F — Fantastic Class 2026",
  "short_name": "Kelas F",
- "description": "Jadwal kuliah, tugas, materi, Chat AI Kelas F Untirta.",
+ "description": "Jadwal kuliah, materi, anggota, dan Chat AI Kelas F Untirta.",
  "lang": "id",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#0c0b11",
- "theme_color": "#0c0b11",
+ "background_color": "#fff6e5",
+ "theme_color": "#ffd23f",
  "icons": [
   {
    "src": "icon.svg",

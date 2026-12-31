@@ -712,9 +712,22 @@ main{padding-top:16px!important}
  #fab{bottom:26px!important}
 }
 </style>
+<style id="iterasi-kelas">
+/* Iterasi kelas: rapi 320px, FAB tidak menutupi, ringan */
+#fab.fab-away{opacity:0!important;pointer-events:none!important;visibility:hidden}
+.item,.orang{min-width:0}.item .judul,.orang b{overflow-wrap:break-word}
+@media(max-width:899px){
+ #struktur{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ #koordinator{display:grid!important;grid-template-columns:1fr;overflow:visible}
+ #struktur>.item,#koordinator>.item{flex:none}
+ .anggota{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .galeri .foto{flex-basis:82%}
+ table{font-size:13px}
+}
+@media(max-width:360px){.hero{padding:18px 14px}.hero h1{font-size:34px!important}.btn{padding-left:10px;padding-right:10px}}
+</style>
 </head>
 <body>
-<button id="menuBtn" type="button" aria-label="Buka menu" aria-haspopup="dialog">◎ Menu</button>
 <main>
 <!-- BERANDA -->
 <section class="view on" id="v-beranda">
@@ -736,7 +749,7 @@ main{padding-top:16px!important}
  </div>
  <div class="marquee" aria-hidden="true"><span>KELAS F ★ JADWAL ★ MATERI ★ UTS ★ UAS ★ KELAS F ★ JADWAL ★ MATERI ★ UTS ★ UAS ★&nbsp;</span></div>
  <div class="grid">
-  <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div></div>
+  <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div><div id="kuliahBerikutnya"></div></div>
   <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
   <div class="kartu w-mint"><h2>Link penting</h2><div id="linkPenting"></div></div>
  </div>
@@ -759,6 +772,7 @@ main{padding-top:16px!important}
  <div class="hero"><div class="stiker">SLIDE + CATATAN</div><h1 style="font-size:clamp(32px,8vw,56px)">Materi</h1>
  <p>Slide, modul, dan catatan per mata kuliah. Cari cepat di bawah.</p></div>
  <input id="cariMateri" type="search" placeholder="Cari materi / mata kuliah…" aria-label="Cari materi">
+ <p class="meta" id="materiCount" aria-live="polite"></p>
  <div id="daftarMateri"></div>
 </section>
 
@@ -770,6 +784,7 @@ main{padding-top:16px!important}
  <div class="kartu w-oranye" style="margin-bottom:16px"><h2>Koordinator mata kuliah</h2><div class="grid" id="koordinator"></div></div>
  <div class="kartu" style="margin-bottom:16px"><h2>Anggota kelas</h2>
   <input id="cariAnggota" type="search" placeholder="Cari nama anggota…" aria-label="Cari anggota">
+  <p class="meta" id="anggotaCount" aria-live="polite"></p>
   <div class="anggota" id="daftarAnggota"></div></div>
  <div class="kartu w-biru" style="margin-bottom:16px"><h2>Kalender akademik</h2><div id="kalender"></div></div>
  <div class="kartu"><h2>Galeri</h2><div class="galeri" id="galeri"></div>
@@ -810,8 +825,8 @@ const CONFIG={
  universitas:"Universitas Sultan Ageng Tirtayasa (Untirta)",
  semester:"",
  pengumuman:[
-  {judul:"Selamat datang di Kelas F",isi:"Website kelas ini masih memakai data contoh. Ganti jadwal, anggota, dan link di objek CONFIG.",tag:"Info"},
-  {judul:"UTS dan UAS",isi:"Tanggal contoh ada di Kalender Akademik, tab Kelas. Sesuaikan dengan kalender kampus.",tag:"Akademik"}
+  {judul:"Selamat datang di Kelas F",isi:"Jadwal kuliah, materi, anggota, dan link penting Kelas F ada di sini. Rabu libur.",tag:"Info"},
+  {judul:"Info kelas lewat WhatsApp",isi:"Pengumuman dan info terbaru Kelas F dibagikan lewat Assignment Channel WhatsApp di Link Penting.",tag:"Info"}
  ],
  jadwal:{
   "Senin":[{matkul:"Intensive Reading",dosen:"Yusti Fargianti, M.Pd",sks:2,ruang:"CC 306",mulai:"10:50",selesai:"12:30"},{matkul:"Intensive Listening",dosen:"Dea Venda Marpaung, M.Pd",sks:2,ruang:"Language Lab",mulai:"16:35",selesai:"18:15"}],
@@ -827,7 +842,11 @@ const CONFIG={
   {judul:"Basic English Grammar — materi",matkul:"Basic English Grammar",jenis:"Materi",catatan:"Koordinator: Tri Dewi."},
   {judul:"Survival Speaking — materi",matkul:"Survival Speaking",jenis:"Materi",catatan:"Koordinator: Lily."},
   {judul:"Digital Information and Technology — materi",matkul:"Digital Information and Technology",jenis:"Materi",catatan:"Koordinator: Khadijah."},
-  {judul:"Landasan Pendidikan — materi",matkul:"Landasan Pendidikan",jenis:"Materi",catatan:"Koordinator: Nala."}
+  {judul:"Landasan Pendidikan — materi",matkul:"Landasan Pendidikan",jenis:"Materi",catatan:"Koordinator: Nala."},
+  {judul:"Bahasa Indonesia — materi",matkul:"Bahasa Indonesia",jenis:"Materi",catatan:"Koordinator: Eza."},
+  {judul:"Studi Kebantenan — materi",matkul:"Studi Kebantenan",jenis:"Materi",catatan:"Koordinator: Dinda."},
+  {judul:"Agama — materi",matkul:"Agama",jenis:"Materi",catatan:"Koordinator: Ajeng."},
+  {judul:"Pancasila — materi",matkul:"Pancasila",jenis:"Materi",catatan:"Koordinator: Gibran."}
  ],
  anggota:["Anggun Riznada Via Al Fath","Theresya Nibenia Bate'e","Tri Dewi Utami","Junesya Milhatun Nikmah","Nissa Aulia Rahmah","Iin Fitriyani","Nahdya Unais","Ghiyatussuci Rulyani","Dewi Qurotul Aini","Lista Lestari","Gibran Radithya Irawan","Ezarudin Afdan","Erlangga Maulana Yusup","Raisya Fibrila Purwitasari","Siti Khodijah","Intan Nuraeni","Mellany Savitri","Dinda Rofifah Assila","Nur Amelia Fajar Solehah","Moh Azzahid Abid Al Arif","Muhammad Restu Saputra","Qurotul Uyuna","Aofa Dimas Muntohar","Siti Raisya Mulya","Nurul Aulia Urrohmah","Madinah","Nayla Hoqikah","Nurifa Az Zhykra Mahalani","Queena Azzahra Purnama","Dwi Putra Rahadi","Muhammad Al Fachri","Diana Okta Febriyani","Nabilah Carissa Azzahra","Aghata Belva Verina","Chika Zulhuda","Muhammad Indra Nurhadi","Adhika Tiara","Alma Alfiana","Naila Agustin","Citra Rosmawati Pangaribuan","Ajeng Avril Latifah"],
  struktur:[
@@ -873,15 +892,27 @@ $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
 const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▤","Materi"],["kelas","◉","Kelas"],["chat","✦","Chat AI"]];
 $("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
-function keTab(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo({top:0,behavior:"smooth"})}
+function keTab(id){if(!TAB.some(t=>t[0]===id))id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{history.replaceState(null,"","#"+id)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
+if(location.hash&&TAB.some(t=>t[0]===location.hash.slice(1))&&location.hash!=="#beranda")keTab(location.hash.slice(1));else{const b=$("#navBawah button");if(b)b.setAttribute("aria-current","page")}
 /* beranda */
 const hariIni=HARI[new Date().getDay()];
 $("#hariIniJudul").textContent="Kuliah "+hariIni;
 function kartuMatkul(m){return `<div class="item"><div class="atas"><span class="judul">${esc(m.matkul)}</span><span class="badge">${m.sks} SKS</span></div><div class="meta">${esc(m.mulai)}–${esc(m.selesai)} • ${esc(m.ruang)}<br>Dosen: ${esc(m.dosen)}</div></div>`}
 const kuliahHariIni=CONFIG.jadwal[hariIni]||[];
 $("#hariIni").innerHTML=kuliahHariIni.length?kuliahHariIni.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada kuliah ${esc(hariIni)}. Istirahat yang cukup.</div>`;
+/* kuliah berikutnya / sedang berlangsung */
+(function(){const now=new Date(),menit=now.getHours()*60+now.getMinutes();
+ const keMenit=t=>{const[a,b]=String(t).split(":").map(Number);return a*60+(b||0)};
+ let sedang=null,berikut=null;
+ for(let d=0;d<7&&!berikut;d++){const hari=HARI[(now.getDay()+d)%7];
+  for(const m of (CONFIG.jadwal[hari]||[])){
+   if(d===0&&keMenit(m.mulai)<=menit&&menit<keMenit(String(m.selesai).split(" ")[0]))sedang={...m,hari};
+   if(d>0||keMenit(m.mulai)>menit){berikut={...m,hari,d};break}}}
+ const el=$("#kuliahBerikutnya");
+ if(sedang)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Sedang berlangsung</span><span class="badge hijau">sekarang</span></div><div class="meta">${esc(sedang.matkul)} • ${esc(sedang.mulai)}–${esc(sedang.selesai)} • ${esc(sedang.ruang)}</div></div>`;
+ else if(berikut)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Kuliah berikutnya</span><span class="badge">${berikut.d===0?"hari ini":berikut.d===1?"besok":esc(berikut.hari)}</span></div><div class="meta">${esc(berikut.matkul)} • ${esc(berikut.hari)} ${esc(berikut.mulai)} • ${esc(berikut.ruang)}</div></div>`})();
 $("#pengumuman").innerHTML=CONFIG.pengumuman.map(p=>`<div class="item"><div class="atas"><span class="judul">${esc(p.judul)}</span><span class="badge">${esc(p.tag)}</span></div><div class="meta">${esc(p.isi)}</div></div>`).join("");
 $("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&l.url!=="#"?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
 /* jadwal */
@@ -896,7 +927,8 @@ $("#tabelMatkul").innerHTML=semuaMatkul.map(m=>`<tr><td><b>${esc(m.matkul)}</b><
 $("#totalSks").textContent="Total beban: "+semuaMatkul.reduce((a,m)=>a+(+m.sks||0),0)+" SKS per minggu.";
 /* materi */
 function renderMateri(){const q=$("#cariMateri").value.trim().toLowerCase();
- const list=CONFIG.materi.filter(m=>!q||(m.judul+" "+m.matkul+" "+m.jenis).toLowerCase().includes(q));
+ const list=CONFIG.materi.filter(m=>!q||(m.judul+" "+m.matkul+" "+m.jenis+" "+m.catatan).toLowerCase().includes(q));
+ $("#materiCount").textContent=list.length+" dari "+CONFIG.materi.length+" materi";
  $("#daftarMateri").innerHTML=list.length?list.map((m,i)=>`<div class="item"><div class="atas"><span class="judul">${esc(m.judul)}</span><span class="badge ${WARNA[i%6]}">${esc(m.jenis)}</span></div><div class="meta">${esc(m.matkul)} — ${esc(m.catatan)}</div></div>`).join("")
  :`<div class="kosong">Materi tidak ketemu. Coba kata lain.</div>`}
 $("#cariMateri").addEventListener("input",renderMateri);renderMateri();
@@ -905,6 +937,7 @@ $("#struktur").innerHTML=CONFIG.struktur.map((s,i)=>`<div class="item ${WARNA[i%
 $("#koordinator").innerHTML=CONFIG.koordinator.map((k,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(k.matkul)}</div><div class="judul">${esc(k.nama)}</div></div>`).join("");
 function renderAnggota(){const q=$("#cariAnggota").value.trim().toLowerCase();
  const list=CONFIG.anggota.filter(n=>!q||n.toLowerCase().includes(q));
+ $("#anggotaCount").textContent=list.length+" dari "+CONFIG.anggota.length+" anggota";
  $("#daftarAnggota").innerHTML=list.length?list.map((n,i)=>{const inisial=n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
   return `<div class="orang"><div class="avatar ${WARNA[i%6]}">${esc(inisial)}</div><b>${esc(n)}</b><div class="meta">${esc(CONFIG.namaKelas)}</div></div>`}).join("")
  :`<div class="kosong">Nama tidak ketemu.</div>`}
@@ -972,25 +1005,26 @@ sheet.addEventListener('click',e=>{if(e.target.closest('[data-sheet-close]'))win
   if(hd)hd.classList.toggle('scrolled',y>24);
   bar.style.transform='scaleX('+(max>0?Math.min(1,y/max):0)+')'})};
  addEventListener('scroll',on,{passive:true});on()})();
-/* --- pull to refresh --- */
-window.__ptrRefresh=window.__ptrRefresh||function(){window.__skel(160)};
-(function(){return;let y0=null,x0=null,dy=0,active=false;
+/* --- pull to refresh NYATA: reload halaman (di dalam frame fluentf.cv, PTR bawaan Chrome tidak jalan) --- */
+window.__ptrRefresh=function(){location.reload()};
+(function(){let y0=null,x0=null,dy=0,active=false;
  addEventListener('touchstart',e=>{const t=e.touches[0];
   if(window.scrollY>0||sheet.classList.contains('on')||
-     e.target.closest('input,textarea,select,canvas.game')){y0=null;return}
+     e.target.closest('input,textarea,select,canvas.game,#navBawah')){y0=null;return}
   y0=t.clientY;x0=t.clientX;dy=0;active=false},{passive:true});
  addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0];
   dy=t.clientY-y0;const dx=Math.abs(t.clientX-x0);
-  if(window.scrollY>0||dx>40){y0=null;active=false;ptr.style.transform='';return}
-  if(dy>56&&dy>dx*1.8&&window.scrollY<=0){active=true;e.preventDefault();
-   const pull=Math.min((dy-56)*.45,84);
+  if(window.scrollY>0||dx>48){y0=null;active=false;ptr.style.transform='';return}
+  if(dy>64&&dy>dx*1.8&&window.scrollY<=0){active=true;e.preventDefault();
+   const pull=Math.min((dy-64)*.45,84);
    ptr.style.transform='translate(-50%,'+(pull-78)+'px)';
-   ptr.textContent=dy>180?'↻ Lepas untuk muat ulang':'↓ Tarik lebih jauh untuk muat ulang'}
+   ptr.textContent=dy>150?'↻ Lepas untuk refresh':'↓ Tarik lebih jauh untuk refresh'}
   else if(dy<-8){y0=null;ptr.style.transform=''}},{passive:false});
- addEventListener('touchend',()=>{if(y0===null)return;const go=active&&dy>180;y0=null;active=false;
-  ptr.style.transform='';ptr.textContent='↓ Tarik untuk muat ulang';
-  if(go){ptr.classList.add('spin');setTimeout(()=>ptr.classList.remove('spin'),520);
-   window.__ptrRefresh()}})})();
+ const end=()=>{if(y0===null)return;const go=active&&dy>150;y0=null;active=false;
+  ptr.style.transform='';ptr.textContent='↓ Tarik untuk refresh';
+  if(go){ptr.textContent='↻ Memuat ulang…';ptr.style.transform='translate(-50%,6px)';
+   setTimeout(()=>location.reload(),60)}};
+ addEventListener('touchend',end);addEventListener('touchcancel',end)})();
 })();
 </script>
 
@@ -1034,10 +1068,10 @@ function syncFab(){const on=document.querySelector('.view.on');
 document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go],[data-menu-tab]'))setTimeout(syncFab,30)});
 syncFab();
-/* pull to refresh: render ulang semua data tampilan */
-window.__ptrRefresh=function(){window.__skel(160);
- try{jam();renderJadwal();renderMateri();renderAnggota()}catch(e){}
- toast('Data dimuat ulang')};
+/* FAB jangan menutupi konten di posisi atas: muncul setelah scroll */
+(function(){const upd=()=>fab.classList.toggle('fab-away',window.scrollY<240);
+ addEventListener('scroll',upd,{passive:true});upd()})();
+/* pull to refresh nyata ditangani di atas: location.reload() */
 })();
 </script>
 
@@ -1506,7 +1540,13 @@ addEventListener('scroll',function(){
 /* service worker (hanya https, subfolder aman) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  addEventListener('load',function(){
-  navigator.serviceWorker.register('sw.js').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=3',{updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
+ var swReloaded=false,hadController=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(!hadController||swReloaded||sessionStorage.getItem('swv3'))return;
+  swReloaded=true;try{sessionStorage.setItem('swv3','1')}catch(e){}
+  location.reload();
+ });
  });
 }
 /* tombol Pasang aplikasi bila browser menawarkan install */
