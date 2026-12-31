@@ -1721,17 +1721,23 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
  function masuk(){
   if(done)return;done=true;
   clearTimeout(tSiap);clearTimeout(tAuto);
+  document.removeEventListener('keydown',tombol);
   try{v.pause();v.removeAttribute('src');v.load();}catch(e){}
   if(blobUrl)URL.revokeObjectURL(blobUrl);
   s.classList.add('keluar');
   setTimeout(function(){s.remove();},380);
  }
  s.addEventListener('pointerdown',function(){if(siap)masuk();});
+ function tombol(e){if(siap&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();masuk();}}
+ document.addEventListener('keydown',tombol);
  /* base path: fluentf.cv/ -> / ; fluentf.cv/jadwal -> / ; github.io/kelas/jadwal -> /kelas/ */
  var path=location.pathname.replace(/\/(beranda|jadwal|materi|kelas|chat)\/?$/,'/');
  if(path.slice(-1)!=='/')path+='/';
  var berkas=(innerHeight>=innerWidth)?'splash-portrait.b64':'splash-landscape.b64';
- fetch(path+berkas).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+ fetch(path+berkas).then(function(r){if(!r.ok)throw new Error(r.status);
+  /* simpan ke cache SW (nama cache harus sama dengan sw.js) supaya kunjungan berikutnya tidak unduh ulang */
+  try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v5').then(function(c){return c.put(path+berkas,salinan);}).catch(function(){});}catch(e){}
+  return r.text();})
  .then(function(b64){
   if(done)return;
   var bin=atob(b64.trim()),bytes=new Uint8Array(bin.length);
