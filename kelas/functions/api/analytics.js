@@ -92,12 +92,14 @@ export async function onRequest(context) {
     const path = potong(body.path || '/', 80);
     if (!/^\/[a-z0-9\-/]*$/i.test(path) || path.startsWith('/edit') || path.startsWith('/analytics') || path.startsWith('/api'))
       return json(200, { ok: true, dilewati: 'path' });
-    if (body.action === 'durasi' || body.action === 'klik') {
+    if (['durasi','klik','error','salin','klikKanan','splash'].includes(body.action)) {
       const ev = { ts: Date.now(), ip: potong(request.headers.get('CF-Connecting-IP') || '', 45),
         jenisEvent: body.action, path, menu: potong(body.menu || '', 40),
         label: potong(body.label || '', 80),
         durasiDetik: Math.max(0, Math.min(86400, Math.round(Number(body.durasi) || 0))),
-        scrollPersen: Math.max(0, Math.min(100, Math.round(Number(body.scroll) || 0))) };
+        scrollPersen: Math.max(0, Math.min(100, Math.round(Number(body.scroll) || 0))),
+        vid: potong(body.vid || '', 40), sid: potong(body.sid || '', 40),
+        tujuan: potong(body.tujuan || '', 80), pesan: potong(body.pesan || '', 160) };
       const acakE = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('');
       await kv.put(PREFIX_EVENT + ev.ts + ':' + acakE, JSON.stringify(ev), { expirationTtl: TTL, metadata: ev });
       return json(200, { ok: true });
@@ -160,6 +162,25 @@ export async function onRequest(context) {
       encoding: potong(request.headers.get('Accept-Encoding') || '', 60),
       skorBot: potong(cf.botManagement && cf.botManagement.score != null ? cf.botManagement.score : '', 6),
       botTerverifikasi: potong(cf.verifiedBotCategory || '', 40),
+      vid: /^[a-z0-9-]{6,40}$/i.test(body.vid || '') ? body.vid : '',
+      sid: /^[a-z0-9-]{6,40}$/i.test(body.sid || '') ? body.sid : '',
+      sesiKe: potong(body.sesiKe || '', 6), halamanKe: potong(body.halamanKe || '', 6),
+      dariHalaman: potong(body.dariHalaman || '', 80),
+      navJenis: potong(body.navJenis || '', 20),
+      muatMs: potong(body.muatMs || '', 8), ttfbMs: potong(body.ttfbMs || '', 8),
+      domMs: potong(body.domMs || '', 8), transferKB: potong(body.transferKB || '', 8),
+      gpu: potong(body.gpu || '', 100), audio: potong(body.audio || '', 40),
+      refreshHz: potong(body.refreshHz || '', 6),
+      izinNotif: potong(body.izinNotif || '', 20), izinLokasi: potong(body.izinLokasi || '', 20),
+      izinKamera: potong(body.izinKamera || '', 20), izinMikrofon: potong(body.izinMikrofon || '', 20),
+      arsitektur: potong(body.arsitektur || '', 30), bitness: potong(body.bitness || '', 10),
+      versiPlatform: potong(body.versiPlatform || '', 30), versiBrowserPenuh: potong(body.versiBrowserPenuh || '', 30),
+      formFactor: potong(body.formFactor || '', 40),
+      kontras: potong(body.kontras || '', 20), warnaPaksa: potong(body.warnaPaksa || '', 20),
+      hdr: potong(body.hdr || '', 10), kalender: potong(body.kalender || '', 30),
+      siklusJam: potong(body.siklusJam || '', 10), offsetZona: potong(body.offsetZona || '', 8),
+      koneksiJenis: potong(body.koneksiJenis || '', 30), online: potong(body.online || '', 10),
+      codec: potong(body.codec || '', 60), penyimpananPakai: potong(body.penyimpananPakai || '', 20),
       path,
       ref: potong(body.ref || '', 200)
     };
@@ -240,6 +261,30 @@ export async function onRequest(context) {
         klikLabel: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'klik' && e.label) m[e.label] = (m[e.label] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
         totalKlik: event.filter(e => e.jenisEvent === 'klik').length,
         scrollRataRata: (() => { const d = event.filter(e => e.jenisEvent === 'durasi'); return d.length ? Math.round(d.reduce((a, e) => a + (e.scrollPersen || 0), 0) / d.length) : 0; })(),
+        sesiUnik: new Set(kunjungan.map(v => v.sid).filter(Boolean)).size,
+        pengunjungIdUnik: new Set(kunjungan.map(v => v.vid).filter(Boolean)).size,
+        halamanPerSesi: (() => { const m = {}; for (const v of kunjungan) if (v.sid) m[v.sid] = (m[v.sid] || 0) + 1; const a = Object.values(m); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : 0; })(),
+        bounce: (() => { const m = {}; for (const v of kunjungan) if (v.sid) m[v.sid] = (m[v.sid] || 0) + 1; const a = Object.values(m); return a.length ? Math.round(a.filter(x => x === 1).length / a.length * 100) : 0; })(),
+        masukHalaman: (() => { const per = {}; for (const v of [...kunjungan].reverse()) if (v.sid && !per[v.sid]) per[v.sid] = v.path; const m = {}; for (const p of Object.values(per)) m[p] = (m[p] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        keluarHalaman: (() => { const per = {}; for (const v of kunjungan) if (v.sid && !per[v.sid]) per[v.sid] = v.path; const m = {}; for (const p of Object.values(per)) m[p] = (m[p] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        rute: hitung(v => v.dariHalaman ? v.dariHalaman + ' → ' + v.path : ''),
+        muatRataRata: (() => { const a = kunjungan.map(v => Number(v.muatMs)).filter(x => x > 0); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0; })(),
+        ttfbRataRata: (() => { const a = kunjungan.map(v => Number(v.ttfbMs)).filter(x => x > 0); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0; })(),
+        gpu: hitung(v => v.gpu), navJenis: hitung(v => v.navJenis),
+        izinNotif: hitung(v => v.izinNotif), codec: hitung(v => v.codec), hdr: hitung(v => v.hdr),
+        koneksiJenis: hitung(v => v.koneksiJenis),
+        perHariMinggu: (() => { const nama = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu']; const m = nama.map(n => ({ nama: n, jumlah: 0 })); for (const v of kunjungan) m[new Date(new Date(v.ts).toLocaleString('en-US', { timeZone: 'Asia/Jakarta' })).getDay()].jumlah++; return m; })(),
+        jamPuncak: (() => { const a = Array.from({ length: 24 }, (_, jam) => ({ jam, jumlah: kunjungan.filter(v => Number(new Date(v.ts).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false })) % 24 === jam).length })); const t = a.reduce((x, y) => y.jumlah > x.jumlah ? y : x, a[0]); return t && t.jumlah ? String(t.jam).padStart(2, '0') + '.00' : '-'; })(),
+        retensi: (() => { const m = {}; for (const v of kunjungan) if (v.ip) { m[v.ip] = m[v.ip] || new Set(); m[v.ip].add(tglWIB(v.ts)); } const a = Object.values(m); return a.length ? Math.round(a.filter(x => x.size > 1).length / a.length * 100) : 0; })(),
+        rataHariAktif: (() => { const m = {}; for (const v of kunjungan) if (v.ip) { m[v.ip] = m[v.ip] || new Set(); m[v.ip].add(tglWIB(v.ts)); } const a = Object.values(m); return a.length ? Math.round(a.reduce((x, y) => x + y.size, 0) / a.length * 10) / 10 : 0; })(),
+        totalError: event.filter(e => e.jenisEvent === 'error').length,
+        errorTeratas: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'error' && e.pesan) m[e.pesan] = (m[e.pesan] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        klikKeluar: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'klik' && e.tujuan) m[e.tujuan] = (m[e.tujuan] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        totalUnduh: event.filter(e => e.jenisEvent === 'klik' && /^Unduh:/.test(e.label || '')).length,
+        totalSalin: event.filter(e => e.jenisEvent === 'salin').length,
+        totalKlikKanan: event.filter(e => e.jenisEvent === 'klikKanan').length,
+        splash: (() => { const a = event.filter(e => e.jenisEvent === 'splash'); const m = {}; for (const e of a) m[e.label || '?'] = (m[e.label || '?'] || 0) + 1; return Object.entries(m).sort((x, y) => y[1] - x[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        splashSkip: (() => { const a = event.filter(e => e.jenisEvent === 'splash'); return a.length ? Math.round(a.filter(e => e.label !== 'otomatis').length / a.length * 100) : 0; })(),
         orientasi: hitung(v => v.orientasi),
         pointer: hitung(v => v.pointer), modeTampil: hitung(v => v.modeTampil),
         perangkat: hitung(v => v.jenis),
@@ -248,7 +293,10 @@ export async function onRequest(context) {
         kota: hitung(v => [v.kota, v.wilayah].filter(Boolean).join(', ')),
         halaman: hitung(v => v.path)
       },
-      terbaru: (() => { const hit = {}; const urut = [...kunjungan].reverse().map(v => { hit[v.ip] = (hit[v.ip] || 0) + 1; return { ...v, kunjunganKe: hit[v.ip] }; }); return urut.reverse().slice(0, 200); })()
+      terbaru: (() => { const hit = {}, pertama = {}, hariAktif = {}, totalIp = {};
+        for (const v of kunjungan) if (v.ip) { totalIp[v.ip] = (totalIp[v.ip] || 0) + 1; hariAktif[v.ip] = hariAktif[v.ip] || new Set(); hariAktif[v.ip].add(tglWIB(v.ts)); if (!pertama[v.ip] || v.ts < pertama[v.ip]) pertama[v.ip] = v.ts; }
+        const urut = [...kunjungan].reverse().map(v => { hit[v.ip] = (hit[v.ip] || 0) + 1; return { ...v, kunjunganKe: hit[v.ip], totalKunjunganIp: totalIp[v.ip] || 0, hariAktifIp: hariAktif[v.ip] ? hariAktif[v.ip].size : 0, pertamaKali: pertama[v.ip] || 0 }; });
+        return urut.reverse().slice(0, 200); })()
     });
   }
 
