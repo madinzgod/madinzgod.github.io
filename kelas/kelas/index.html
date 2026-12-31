@@ -1019,6 +1019,42 @@ body.masuk #v-chat .chat-shell,body.masuk #v-chat .chat-inputbar{animation-fill-
  @media(max-width:340px){.chat-inputbar .lamp-btn{padding:10px 12px!important;font-size:14px}.chat-inputbar .lamp-hint{display:none}nav#navBawah{grid-auto-columns:minmax(0,1fr)!important;overflow-x:hidden!important}nav#navBawah button{font-size:10px;padding:6px 0 5px}}
  #v-chat{padding-bottom:200px}
 }
+/* audit lanjutan: grafik/lampiran/toast/viewer/tabel/zoom */
+.an-grafik{overflow:hidden;box-sizing:border-box}
+.an-grafik>div{min-width:0!important}
+.an-grafik>div>div:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chat-inputbar .lamp-list{max-width:100%}
+.chat-inputbar .lamp-item{max-width:calc(100% - 16px)!important;box-sizing:border-box;min-width:0}
+.chat-inputbar .lamp-item .nm{max-width:150px}
+.chat-inputbar .lamp-item .x{width:44px!important;height:44px!important;top:-18px!important;right:-12px!important;font-size:20px!important}
+.toast{z-index:350!important}
+@media(max-width:899px){body:has(#v-chat.on) .toast{bottom:calc(216px + var(--navlift,0px) + env(safe-area-inset-bottom))!important}}
+#viewerGaleri .v-nav{width:44px!important;background:rgba(0,0,0,.45)!important}
+#viewerGaleri .v-bar a,#viewerGaleri .v-bar button{font-size:14px!important;padding:8px 4px!important}
+.bungkus-tabel{box-shadow:inset -18px 0 14px -12px rgba(20,20,20,.45)!important;scrollbar-width:thin}
+html:has(body.sheet-open){overflow:hidden}
+#sheet{overscroll-behavior:contain}
+body.sheet-open #btnTema{visibility:hidden}
+.item,.orang{cursor:pointer}
+#struktur .item,#koordinator .item{min-width:0;overflow:hidden}
+#struktur .judul,#koordinator .judul{overflow-wrap:anywhere}
+#editLoginMsg,#analyticsMsg{color:#b00020!important;font-weight:800}
+html[data-tema=gelap] #editLoginMsg,html[data-tema=gelap] #analyticsMsg{color:#ff9db1!important}
+.edit-save{position:sticky!important;bottom:calc(72px + var(--navlift,0px));z-index:40}
+@media(min-width:900px){
+ .chat-inputbar{position:fixed!important;left:248px;right:28px;bottom:16px!important;margin:0!important;z-index:290!important}
+ #v-chat{padding-bottom:210px}
+ nav#navBawah button{padding-left:22px!important}
+ .edit-save{bottom:16px}
+}
+@media(max-width:899px){
+ #v-chat .hero{padding:18px!important}
+ #v-chat .hero h1{font-size:36px!important}
+ #v-chat .hero p{font-size:14.5px;line-height:1.5}
+ .chat-empty{padding:16px 8px 8px!important}
+ .chat-empty .emblem{width:52px!important;height:52px!important;margin-bottom:8px!important}
+}
+#splash3d .brand{white-space:nowrap;letter-spacing:4px!important;font-size:11px!important}
 @media(min-width:600px) and (max-width:899px){nav#navBawah button{font-size:13.5px;min-height:60px}nav#navBawah button .ikon{font-size:21px}}
 @media(min-width:900px){.chat-inputbar{bottom:14px!important}}
 </style>
@@ -1042,6 +1078,7 @@ body.masuk #v-chat .chat-shell,body.masuk #v-chat .chat-inputbar{animation-fill-
    <p id="heroSub">Jadwal kuliah, kalender akademik, dan galeri dalam satu tempat. Buka, cek, beres.</p>
    <div class="baris" style="max-width:520px">
     <button class="btn" data-go="jadwal">Jadwal Kuliah</button>
+    <button class="btn putih" data-go="konverter" title="Gabung foto jadi PDF atau kompres gambar">Foto → PDF</button>
    </div>
    <p class="hero-meta">40 anggota · 10 mata kuliah · Sedang libur tengah semester</p>
   </div>
@@ -1050,7 +1087,7 @@ body.masuk #v-chat .chat-shell,body.masuk #v-chat .chat-inputbar{animation-fill-
    <div class="book-shadow"></div>
   </div></div>
  </div>
- <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ CHAT AI ★ CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ CHAT AI ★&nbsp;</span></div>
+ <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ KONVERTER ★ CHAT AI ★ CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ KONVERTER ★ CHAT AI ★&nbsp;</span></div>
  <div class="grid">
   <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div><div id="kuliahBerikutnya"></div></div>
   <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
@@ -1103,6 +1140,73 @@ body.masuk #v-chat .chat-shell,body.masuk #v-chat .chat-inputbar{animation-fill-
   <input type="file" id="inputFoto" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v,video/3gpp,.mov,.m4v" multiple hidden>
   <div class="galeri" id="galeri"></div>
 </div>
+</section>
+
+<!-- KONVERTER -->
+<section class="view" id="v-konverter">
+ <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
+ <div class="hero"><div class="stiker">ALAT CEPAT</div>
+ <p class="eyebrow">Buat tugas &amp; SPADA</p>
+ <h1>Kon<span class="hl">verter</span></h1>
+ <p>Gabung banyak foto jadi satu <b>PDF</b>, atau <b>kompres gambar</b> biar ukurannya kecil sebelum unggah tugas ke SPADA.</p>
+ <p><span class="badge hijau">100% diproses di browser kamu</span> <span class="badge">Foto tidak diunggah ke server</span></p></div>
+ <div class="kartu" style="margin-bottom:16px">
+  <div class="kv-mode" role="group" aria-label="Pilih mode konverter">
+   <button type="button" id="kvModePdf" aria-pressed="true">Foto → PDF</button>
+   <button type="button" id="kvModeKompres" aria-pressed="false">Kompres Gambar</button>
+  </div>
+  <button type="button" id="kvPilih">
+   <span class="kv-pilih-besar">＋ Pilih foto</span>
+   <span class="kv-pilih-kecil">Bisa banyak sekaligus. Di komputer bisa seret &amp; letakkan, atau tempel gambar (Ctrl+V).</span>
+  </button>
+  <input type="file" id="kvInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple hidden>
+  <p class="meta" id="kvInfo" aria-live="polite">Belum ada foto dipilih.</p>
+  <div id="kvDaftar"></div>
+  <div id="kvOpsiPdf" class="kv-opsi">
+   <div><label for="kvUkuran">Ukuran halaman</label>
+    <select id="kvUkuran">
+     <option value="a4" selected>A4</option>
+     <option value="f4">F4 / Folio</option>
+     <option value="letter">Letter</option>
+     <option value="foto">Sesuai ukuran foto</option>
+    </select></div>
+   <div><label for="kvMargin">Margin</label>
+    <select id="kvMargin">
+     <option value="0">Tanpa margin</option>
+     <option value="28" selected>Sedikit</option>
+     <option value="56">Banyak</option>
+    </select></div>
+   <div><label for="kvKualitasPdf">Kualitas foto di PDF</label>
+    <select id="kvKualitasPdf">
+     <option value="kecil">Kecil — file ringan</option>
+     <option value="seimbang" selected>Seimbang</option>
+     <option value="jelas">Jelas — file besar</option>
+    </select></div>
+   <div><label for="kvNamaPdf">Nama file PDF</label>
+    <input id="kvNamaPdf" type="text" value="tugas-class-f" maxlength="60" autocomplete="off"></div>
+  </div>
+  <div id="kvOpsiKompres" class="kv-opsi" hidden>
+   <div><label for="kvPreset">Ukuran &amp; kualitas</label>
+    <select id="kvPreset">
+     <option value="kecil">Kecil — maks 1280px</option>
+     <option value="seimbang" selected>Seimbang — maks 1600px</option>
+     <option value="jelas">Jelas — maks 2048px</option>
+    </select></div>
+   <div><label for="kvFormat">Format hasil</label>
+    <select id="kvFormat">
+     <option value="image/jpeg" selected>JPG — paling kecil</option>
+     <option value="image/webp">WebP — lebih kecil lagi</option>
+     <option value="image/png">PNG — tanpa penurunan kualitas</option>
+    </select></div>
+   <div><label for="kvTarget">Target maks per gambar (KB)</label>
+    <input id="kvTarget" type="number" min="20" max="20000" inputmode="numeric" placeholder="mis. 500 — kosongkan kalau bebas"></div>
+  </div>
+  <button type="button" class="btn pink" id="kvAksi" style="width:100%;min-height:58px;font-size:17px" disabled>Buat PDF</button>
+  <p class="meta" id="kvStatus" aria-live="polite" style="font-weight:800"></p>
+  <div id="kvHasil"></div>
+ </div>
+ <div class="kartu w-kuning"><h2>Tips</h2>
+  <p style="font-weight:600;margin:0">Urutan foto = urutan halaman PDF. Atur pakai tombol ↑ ↓. Foto miring dari kamera HP otomatis diluruskan. Kalau SPADA menolak karena file kegedean, pilih kualitas <b>Kecil</b> atau kompres gambarnya dulu dengan target KB.</p></div>
 </section>
 
 <!-- CHAT AI -->
@@ -1232,7 +1336,7 @@ $("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.univ
 $("#kelasSub").textContent="Anggota dan struktur kelas "+CONFIG.namaKelas+".";
 $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
-const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["chat","✦","Chat AI"]];
+const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["konverter","⇄","Konverter"],["chat","✦","Chat AI"]];
 const RESERVED=new Set([...TAB.map(t=>t[0]),"edit","analytics","api","materi"]);
 function slugMenu(nama){let x=String(nama||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!x||RESERVED.has(x))x="menu-"+(x||"baru");return x}
 function menuTabs(){const seen=new Set();const out=[];for(const m of (CONFIG.menuBaru||[])){if(!m||!m.nama||String(m.nama).trim().toLowerCase()==="materi")continue;let id=slugMenu(m.nama);let n=2;while(seen.has(id))id=slugMenu(m.nama)+"-"+(n++);seen.add(id);out.push([id,"✚",String(m.nama)])}return out}
@@ -1268,7 +1372,7 @@ $("#hariIni").innerHTML=CONFIG.libur?`<div class="kosong" style="font-size:20px;
  if(sedang)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Sedang berlangsung</span><span class="badge hijau">sekarang</span></div><div class="meta">${esc(sedang.matkul)} • ${esc(sedang.mulai)}–${esc(sedang.selesai)} • ${esc(sedang.ruang)}</div></div>`;
  else if(berikut)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Kuliah berikutnya</span><span class="badge">${berikut.d===0?"hari ini":berikut.d===1?"besok":esc(berikut.hari)}</span></div><div class="meta">${esc(berikut.matkul)} • ${esc(berikut.hari)} ${esc(berikut.mulai)} • ${esc(berikut.ruang)}</div></div>`})();
 $("#pengumuman").innerHTML=CONFIG.pengumuman.map(p=>`<div class="item"><div class="atas"><span class="judul">${esc(p.judul)}</span><span class="badge">${esc(p.tag)}</span></div><div class="meta">${esc(p.isi)}</div></div>`).join("");
-$("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&/^https?:\/\//i.test(l.url)?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
+$("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&/^https?:\/\//i.test(l.url)?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;margin-top:8px" aria-label="Buka ${esc(l.nama)}">Buka</a>`:""}</div>`).join("");
 /* panel tambahan di beranda (dari panel edit) */
 const WARNA_PANEL={kuning:"w-kuning",pink:"w-pink",biru:"w-biru",mint:"w-mint",oranye:"w-oranye",ungu:"w-ungu"};
 $("#panelBaru").innerHTML=(CONFIG.panelBaru||[]).filter(x=>x&&x.judul).map((x,i)=>`<div class="kartu ${WARNA_PANEL[x.warna]||WARNA[i%6]}"><h2>${esc(x.judul)}</h2><div class="panel-isi">${esc(x.isi||"")}</div></div>`).join("");
@@ -1567,7 +1671,7 @@ function barisHitung(judul,daftar,satuan){
  if(!daftar.length)return "";
  const maks=Math.max(...daftar.map(x=>x.jumlah),1);
  return `<h3 style="margin:16px 0 6px">${judul}</h3>`+daftar.slice(0,10).map(x=>
-  `<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nama)}</span><b>${x.jumlah}${satuan||""}</b></div>
+  `<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:10px"><span title="${esc(x.nama)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(x.nama)}</span><b>${x.jumlah}${satuan||""}</b></div>
   <div class="an-track"><div style="height:100%;width:${Math.round(x.jumlah/maks*100)}%;background:#ffd400"></div></div></div>`).join("");
 }
 function grafikBatang(judul,data,labelFn){
@@ -1575,9 +1679,9 @@ function grafikBatang(judul,data,labelFn){
  const maks=Math.max(...data.map(x=>x.jumlah),1);
  return `<h3 style="margin:16px 0 6px">${judul}</h3><div class="an-grafik" style="display:flex;align-items:flex-end;gap:3px;height:110px;padding:8px 6px 4px">`+
   data.map(x=>`<div title="${esc(labelFn(x))}: ${x.jumlah}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">
-   <div style="font-size:11px;font-weight:900">${x.jumlah||""}</div>
+   <div style="font-size:12px;font-weight:900">${x.jumlah||""}</div>
    <div style="width:100%;height:${Math.max(2,Math.round(x.jumlah/maks*78))}px;background:#ff7ab6;border:2px solid #141414"></div>
-   <div style="font-size:10.5px;font-weight:700;white-space:nowrap">${esc(labelFn(x))}</div></div>`).join("")+`</div>`;
+   <div style="font-size:11px;font-weight:700;white-space:nowrap">${esc(labelFn(x))}</div></div>`).join("")+`</div>`;
 }
 function fmtDurasi(d){d=Math.round(d||0);if(d<60)return d+" dtk";if(d<3600)return Math.floor(d/60)+" mnt "+(d%60)+" dtk";return Math.floor(d/3600)+" jam "+Math.floor(d%3600/60)+" mnt"}
 function tampilKunciAnalytics(pesan){
@@ -1606,7 +1710,7 @@ async function muatAnalytics(){
    ["Error JS",g.totalError||0],["Unduhan",g.totalUnduh||0],["Salin teks",g.totalSalin||0],
    ["Klik kanan",g.totalKlikKanan||0],["Splash dilewati",(g.splashSkip||0)+"%"]];
   let h=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;text-align:center">`+
-   kartu.map(([l,n])=>`<div class="an-kartu"><div style="font-size:22px;font-weight:900">${esc(String(n))}</div><div style="font-size:11px;font-weight:900;text-transform:uppercase">${l}</div></div>`).join("")+`</div>`;
+   kartu.map(([l,n])=>`<div class="an-kartu"><div style="font-size:22px;font-weight:900">${esc(String(n))}</div><div style="font-size:12px;font-weight:900;text-transform:uppercase">${l}</div></div>`).join("")+`</div>`;
   h+=grafikBatang("Kunjungan 14 Hari Terakhir",g.perHari,x=>x.tanggal.slice(8)+"/"+x.tanggal.slice(5,7));
   h+=grafikBatang("Kunjungan per Jam (WIB)",g.perJam,x=>String(x.jam).padStart(2,"0"));
   h+=barisHitung("Klik Menu",g.klikMenu)+barisHitung("Klik Terbanyak",g.klikLabel)+
@@ -1830,8 +1934,15 @@ document.body.classList.add('kelas');
 const escFx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* bottom sheet detail: ketuk kartu jadwal/anggota/galeri/pengumuman */
 document.addEventListener('keydown',e=>{
- if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('orang')){
+ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&
+    (e.target.classList.contains('orang')||e.target.classList.contains('item'))&&
+    !e.target.closest('a,button,input,select,textarea')){
   e.preventDefault();e.target.click()}});
+function buatItemKeyboard(){document.querySelectorAll('.item,.orang').forEach(el=>{
+ if(el.closest('#linkPenting')||el.querySelector('a,button,input'))return;
+ el.setAttribute('role','button');el.setAttribute('tabindex','0')})}
+new MutationObserver(()=>buatItemKeyboard()).observe(document.querySelector('main'),{childList:true,subtree:true});
+buatItemKeyboard();
 document.addEventListener('click',e=>{
  const el=e.target.closest('.item,.orang');
  if(!el||e.target.closest('a,button,input,select,textarea,label'))return;
@@ -1856,7 +1967,7 @@ const AKSI={beranda:['● Jadwal Hari Ini',()=>keTab('jadwal')],
  chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
 function syncFab(){const on=document.querySelector('.view.on');
  const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
- fab.classList.toggle('hide',id==='chat'||id==='galeri'||id==='edit'||id==='analytics');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
+ fab.classList.toggle('hide',id==='chat'||id==='galeri'||id==='edit'||id==='analytics'||id==='kalender');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
  fab.onclick=()=>a[1]()}
 document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go],[data-menu-tab]'))setTimeout(syncFab,30)});
@@ -2088,7 +2199,7 @@ function gambarChat(){const log=$m('#chatLog');
  log.innerHTML=hist.map(m=>window.__chatRowHTML(m.role,teksPesan(m),m.ts,m.steps,
   m.role!=='user'&&String(m.content).startsWith('Gagal:'))).join('')+
   (chatTyping?window.__typingHTML():'');
- log.lastElementChild&&log.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ requestAnimationFrame(()=>{if(document.querySelector('#v-chat').classList.contains('on'))window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})})}
 function chatBaru(){chatGen++;hist=[];lamp.clear();chatTyping=false;chatGagalBody=null;
  localStorage.removeItem('fluentf_chat_hist');gambarChat();toast('Obrolan baru dimulai')}
 $m('#chatBaru').onclick=chatBaru;
@@ -2127,7 +2238,9 @@ async function kirim(ulangBody){if(chatKirimAktif)return;const msg=$m('#chatMsg'
  if(gen!==chatGen)return;
  try{localStorage.setItem('fluentf_chat_hist',JSON.stringify(window.__sanitizeHist(hist)))}catch(e){}
  chatTyping=false;gambarChat();btn.disabled=false;btn.classList.remove('is-loading');btn.textContent='↑'}
-$m('#chatKirim').onclick=()=>kirim();
+$m('#chatKirim').onclick=()=>{if(!$m('#chatMsg').value.trim()&&!lamp.count()){toast('Tulis pertanyaan dulu ya');$m('#chatMsg').focus();return}kirim()};
+$m('#chatMsg').addEventListener('input',e=>{e.target.style.height='auto';
+ e.target.style.height=Math.min(140,Math.max(48,e.target.scrollHeight))+'px'});
 $m('#chatLog').addEventListener('click',e=>{if(e.target.closest('.chat-retry')&&chatGagalBody)kirim(chatGagalBody)});
 $m('#chatMsg').addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();kirim()}});
@@ -3045,7 +3158,7 @@ function indeks(){
     sub:'Anggota Class F · nomor absen '+(i+1),
     cari:norm(n+' absen '+(i+1)+' anggota'),aksi:{tab:'kelas',anggota:String(n)}});
   });
-  [['beranda','Beranda'],['jadwal','Jadwal Kuliah'],['kelas','Kelas'],['kalender','Kalender'],['galeri','Galeri'],['chat','Chat AI']].forEach(function(m){
+  [['beranda','Beranda'],['jadwal','Jadwal Kuliah'],['kelas','Kelas'],['kalender','Kalender'],['galeri','Galeri'],['konverter','Konverter — Foto ke PDF & Kompres Gambar'],['chat','Chat AI']].forEach(function(m){
    out.push({kat:'Menu',ic:'➜',warna:'#ffd23f',judul:m[1],sub:'Buka menu '+m[1],
     cari:norm('menu '+m[1]),aksi:{tab:m[0]}});
   });
@@ -3244,6 +3357,375 @@ html[data-tema=gelap] #sheet .grab{background:var(--aksen-kuat)!important}
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){tutup();tombol.focus()}});
  if(window.MutationObserver)new MutationObserver(meta).observe(document.documentElement,{attributes:true,attributeFilter:['data-tema']});
  sinkron();
+})();
+</script>
+<style>
+/* ===== Konverter foto->PDF & kompres gambar ===== */
+#v-konverter .hero{background:var(--mint)}
+#v-konverter .hero .stiker{background:var(--kuning);transform:rotate(-4deg)}
+.kv-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kv-mode button{min-height:54px;border:var(--bd);background:var(--putih);box-shadow:var(--sh2);font-weight:900;font-size:15px;cursor:pointer;padding:10px 6px}
+.kv-mode button[aria-pressed="true"]{background:var(--tinta);color:var(--kuning)}
+html[data-tema=gelap] .kv-mode button[aria-pressed="true"]{background:#fff;color:#065f46}
+#kvPilih{width:100%;min-height:104px;border:3px dashed var(--tinta);background:var(--krem);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center}
+#kvPilih.seret{background:var(--mint)}
+.kv-pilih-besar{font-weight:900;font-size:20px}
+.kv-pilih-kecil{font-weight:600;font-size:13px;opacity:.85;max-width:440px}
+.kv-item{display:flex;gap:10px;align-items:center;border:var(--bd);background:var(--putih);box-shadow:var(--sh2);padding:8px;margin-bottom:10px}
+.kv-no{flex:none;width:30px;height:30px;border:2px solid var(--tinta);background:var(--kuning);color:#141414;font-weight:900;display:grid;place-items:center}
+.kv-thumb{flex:none;width:56px;height:56px;object-fit:cover;border:2px solid var(--tinta);background:#fff}
+.kv-meta{flex:1;min-width:0}
+.kv-nama{font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv-sub{font-size:12.5px;font-weight:600;opacity:.85}
+.kv-tombol{display:flex;gap:6px;flex:none}
+.kv-tombol button{width:44px;height:44px;border:2px solid var(--tinta);background:var(--putih);box-shadow:2px 2px 0 var(--tinta);font-weight:900;cursor:pointer;font-size:16px;padding:0}
+.kv-tombol button:disabled{opacity:.35;box-shadow:none;cursor:default}
+.kv-opsi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:0 14px;margin-top:6px}
+.kv-opsi[hidden]{display:none}
+.kv-hasil-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:var(--bd);background:var(--mint);box-shadow:var(--sh2);padding:10px;margin-top:10px;color:#141414}
+html[data-tema=gelap] .kv-hasil-item{color:#fff}
+.kv-hasil-item .kv-meta{min-width:150px}
+.kv-hasil-item a.btn{text-decoration:none;color:#141414;display:inline-flex;align-items:center;min-height:48px}
+html[data-tema=gelap] .kv-hasil-item a.btn{color:#fff}
+#kvAksi:disabled{opacity:.45;cursor:default}
+@media(max-width:430px){nav#navBawah button{font-size:10.5px;letter-spacing:-.3px}}
+@media(max-width:340px){nav#navBawah button{font-size:9.5px}}
+</style>
+<script>
+/* ===== Konverter: gabung foto jadi PDF + kompres gambar (100% lokal) ===== */
+(function(){
+var $=function(id){return document.getElementById(id)};
+var input=$('kvInput'),pilih=$('kvPilih'),daftar=$('kvDaftar'),info=$('kvInfo'),
+    aksi=$('kvAksi'),status=$('kvStatus'),hasil=$('kvHasil');
+if(!input||!pilih||!aksi)return;
+var berkas=[],mode='pdf',hasilBlobs=[],nomor=0;
+var MAKS=50;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(b<10240?1:0).replace('.',',')+' KB';return (b/1048576).toFixed(2).replace('.',',')+' MB'}
+function namaAman(t,fallback){var x=String(t||'').replace(/\.[a-z0-9]+$/i,'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);return x||fallback}
+function kabar(t){status.textContent=t||''}
+function muatBitmap(file){
+ if(window.createImageBitmap){
+  return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return createImageBitmap(file)}).catch(function(){return muatImg(file)});
+ }
+ return muatImg(file);
+}
+function muatImg(file){
+ return new Promise(function(res,rej){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){URL.revokeObjectURL(url);res(img)};
+  img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('gagal'))};
+  img.src=url;
+ });
+}
+function dimensi(b){return{w:b.width||b.naturalWidth||0,h:b.height||b.naturalHeight||0}}
+function gambarKeCanvas(b,maxDim){
+ var d=dimensi(b),skala=Math.min(1,maxDim/Math.max(d.w,d.h,1));
+ var w=Math.max(1,Math.round(d.w*skala)),h=Math.max(1,Math.round(d.h*skala));
+ var c=document.createElement('canvas');c.width=w;c.height=h;
+ var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.drawImage(b,0,0,w,h);
+ return c;
+}
+function canvasBlob(c,mime,q){
+ return new Promise(function(res){c.toBlob(function(b){res(b)},mime,q)});
+}
+function unduh(blob,nama){
+ var url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+function render(){
+ info.textContent=berkas.length
+  ? berkas.length+' foto dipilih · total '+fmt(berkas.reduce(function(a,b){return a+b.file.size},0))+(mode==='pdf'?' · urutan ini jadi urutan halaman PDF':'')
+  : 'Belum ada foto dipilih.';
+ aksi.disabled=!berkas.length;
+ aksi.textContent=mode==='pdf'
+  ? 'Buat PDF'+(berkas.length?' ('+berkas.length+' halaman)':'')
+  : 'Kompres '+(berkas.length?berkas.length+' ':'')+'Gambar';
+ daftar.innerHTML=berkas.map(function(b,i){
+  return '<div class="kv-item"><span class="kv-no">'+(i+1)+'</span>'
+   +'<img class="kv-thumb" src="'+b.url+'" alt="">'
+   +'<div class="kv-meta"><div class="kv-nama" title="'+esc(b.file.name)+'">'+esc(b.file.name)+'</div>'
+   +'<div class="kv-sub">'+fmt(b.file.size)+(b.w?' · '+b.w+'×'+b.h+' px':'')+'</div></div>'
+   +'<div class="kv-tombol">'
+   +'<button type="button" data-kv="naik" data-i="'+i+'" '+(i===0?'disabled':'')+' aria-label="Pindah ke atas">↑</button>'
+   +'<button type="button" data-kv="turun" data-i="'+i+'" '+(i===berkas.length-1?'disabled':'')+' aria-label="Pindah ke bawah">↓</button>'
+   +'<button type="button" data-kv="hapus" data-i="'+i+'" aria-label="Hapus foto">×</button>'
+   +'</div></div>';
+ }).join('');
+}
+daftar.addEventListener('click',function(e){
+ var b=e.target.closest('[data-kv]');if(!b)return;
+ var i=Number(b.dataset.i),a=b.dataset.kv;
+ if(a==='hapus'){URL.revokeObjectURL(berkas[i].url);berkas.splice(i,1)}
+ else if(a==='naik'&&i>0){var t=berkas[i-1];berkas[i-1]=berkas[i];berkas[i]=t}
+ else if(a==='turun'&&i<berkas.length-1){var u=berkas[i+1];berkas[i+1]=berkas[i];berkas[i]=u}
+ render();
+});
+function tambah(files){
+ var list=[].slice.call(files||[]).filter(function(f){
+  return /^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name);
+ });
+ if(!list.length){kabar('Tidak ada file gambar yang dipilih.');return}
+ var ruang=MAKS-berkas.length;
+ if(list.length>ruang){list=list.slice(0,Math.max(0,ruang));kabar('Maksimal '+MAKS+' foto sekali proses.')}
+ var gagal=[];
+ var rantai=Promise.resolve();
+ list.forEach(function(f){
+  rantai=rantai.then(function(){
+   return muatBitmap(f).then(function(b){
+    var d=dimensi(b);
+    if(b.close)b.close();
+    if(!d.w||!d.h)throw new Error('kosong');
+    berkas.push({id:++nomor,file:f,url:URL.createObjectURL(f),w:d.w,h:d.h});
+   }).catch(function(){gagal.push(f.name)});
+  });
+ });
+ rantai.then(function(){
+  render();
+  if(gagal.length)kabar('Foto ini tidak bisa dibaca browser (mis. HEIC): '+gagal.join(', ')+'. Ubah dulu ke JPG.');
+  else if(list.length)kabar(berkas.length+' foto siap. '+(mode==='pdf'?'Tekan Buat PDF.':'Tekan Kompres Gambar.'));
+ });
+}
+pilih.addEventListener('click',function(){input.click()});
+input.addEventListener('change',function(){tambah(input.files);input.value=''});
+['dragenter','dragover'].forEach(function(ev){pilih.addEventListener(ev,function(e){e.preventDefault();pilih.classList.add('seret')})});
+['dragleave','drop'].forEach(function(ev){pilih.addEventListener(ev,function(e){e.preventDefault();pilih.classList.remove('seret')})});
+pilih.addEventListener('drop',function(e){if(e.dataTransfer)tambah(e.dataTransfer.files)});
+document.addEventListener('paste',function(e){
+ var v=$('v-konverter');
+ if(!v||!v.classList.contains('on')||!e.clipboardData)return;
+ var files=[].slice.call(e.clipboardData.files||[]);
+ if(files.length)tambah(files);
+});
+function setMode(m){
+ mode=m;
+ $('kvModePdf').setAttribute('aria-pressed',String(m==='pdf'));
+ $('kvModeKompres').setAttribute('aria-pressed',String(m==='kompres'));
+ $('kvOpsiPdf').hidden=m!=='pdf';
+ $('kvOpsiKompres').hidden=m!=='kompres';
+ hasil.innerHTML='';hasilBlobs=[];kabar('');
+ render();
+}
+$('kvModePdf').addEventListener('click',function(){setMode('pdf')});
+$('kvModeKompres').addEventListener('click',function(){setMode('kompres')});
+/* --- pembuat PDF (JPEG tertanam, tanpa library) --- */
+function buatPdf(halaman,judul){
+ var enc=new TextEncoder(),bagian=[],offset=[],pos=0;
+ function tulis(x){var b=typeof x==='string'?enc.encode(x):x;bagian.push(b);pos+=b.length}
+ function objek(n,isi){offset[n]=pos;tulis(n+' 0 obj\n');tulis(isi);tulis('\nendobj\n')}
+ var nHalaman=halaman.length;
+ var idPages=2,idPertama=3;
+ var idHalaman=function(i){return idPertama+i*3};
+ var idIsi=function(i){return idPertama+i*3+1};
+ var idGambar=function(i){return idPertama+i*3+2};
+ var total=idPertama+nHalaman*3;
+ tulis('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+ objek(1,'<< /Type /Catalog /Pages '+idPages+' 0 R >>');
+ objek(idPages,'<< /Type /Pages /Count '+nHalaman+' /Kids ['+halaman.map(function(_,i){return idHalaman(i)+' 0 R'}).join(' ')+'] >>');
+ halaman.forEach(function(h,i){
+  objek(idHalaman(i),'<< /Type /Page /Parent '+idPages+' 0 R /MediaBox [0 0 '+h.pw.toFixed(2)+' '+h.ph.toFixed(2)+'] /Resources << /XObject << /Im'+i+' '+idGambar(i)+' 0 R >> >> /Contents '+idIsi(i)+' 0 R >>');
+  var isi='q\n'+h.w.toFixed(2)+' 0 0 '+h.h.toFixed(2)+' '+h.x.toFixed(2)+' '+h.y.toFixed(2)+' cm\n/Im'+i+' Do\nQ\n';
+  offset[idIsi(i)]=pos;
+  tulis(idIsi(i)+' 0 obj\n<< /Length '+enc.encode(isi).length+' >>\nstream\n'+isi+'endstream\nendobj\n');
+  offset[idGambar(i)]=pos;
+  tulis(idGambar(i)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+h.iw+' /Height '+h.ih+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+h.jpeg.length+' >>\nstream\n');
+  tulis(h.jpeg);
+  tulis('\nendstream\nendobj\n');
+ });
+ var idInfo=total;
+ objek(idInfo,'<< /Title ('+judul.replace(/[()\\]/g,'')+') /Producer (Konverter Class F) >>');
+ var xref=pos;
+ tulis('xref\n0 '+(total+1)+'\n0000000000 65535 f \n');
+ for(var n=1;n<=total;n++)tulis(String(offset[n]||0).padStart(10,'0')+' 00000 n \n');
+ tulis('trailer\n<< /Size '+(total+1)+' /Root 1 0 R /Info '+idInfo+' 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ return new Blob(bagian,{type:'application/pdf'});
+}
+var UKURAN={a4:[595.28,841.89],f4:[612,936],letter:[612,792]};
+var KUALITAS={kecil:{max:1280,q:.72},seimbang:{max:1920,q:.82},jelas:{max:2560,q:.9}};
+function prosesPdf(){
+ var k=KUALITAS[$('kvKualitasPdf').value]||KUALITAS.seimbang;
+ var margin=Number($('kvMargin').value)||0;
+ var ukuran=$('kvUkuran').value;
+ var halaman=[],i=0;
+ function langkah(){
+  if(i>=berkas.length){
+   var nama=namaAman($('kvNamaPdf').value,'tugas-class-f')+'.pdf';
+   var blob=buatPdf(halaman,nama.replace(/\.pdf$/,''));
+   selesai([{blob:blob,nama:nama,sub:halaman.length+' halaman · '+fmt(blob.size)}],'PDF jadi: '+nama+' ('+fmt(blob.size)+').');
+   unduh(blob,nama);
+   return;
+  }
+  var b=berkas[i];
+  kabar('Memproses foto '+(i+1)+' dari '+berkas.length+'…');
+  muatBitmap(b.file).then(function(bmp){
+   var c=gambarKeCanvas(bmp,k.max);
+   if(bmp.close)bmp.close();
+   return canvasBlob(c,'image/jpeg',k.q).then(function(blob){
+    return blob.arrayBuffer().then(function(ab){
+     var pw,ph;
+     if(ukuran==='foto'){
+      pw=595.28;ph=pw*c.height/c.width;
+      if(ph>1683.78){ph=1683.78;pw=ph*c.width/c.height}
+     }else{
+      var u=UKURAN[ukuran]||UKURAN.a4;pw=u[0];ph=u[1];
+      if(c.width>c.height){var t=pw;pw=ph;ph=t}
+     }
+     var availW=pw-margin*2,availH=ph-margin*2;
+     var skala=Math.min(availW/c.width,availH/c.height);
+     var w=c.width*skala,h=c.height*skala;
+     halaman.push({pw:pw,ph:ph,w:w,h:h,x:(pw-w)/2,y:(ph-h)/2,iw:c.width,ih:c.height,jpeg:new Uint8Array(ab)});
+     i++;langkah();
+    });
+   });
+  }).catch(function(){gagalProses(b.file.name)});
+ }
+ langkah();
+}
+/* --- kompres gambar --- */
+var PRESET={kecil:{max:1280,q:.62},seimbang:{max:1600,q:.76},jelas:{max:2048,q:.86}};
+function kompresSatu(b,preset,mime,target){
+ return muatBitmap(b.file).then(function(bmp){
+  var maxDim=preset.max;
+  function coba(){
+   var c=gambarKeCanvas(bmp,maxDim);
+   if(mime==='image/png'||!target)return canvasBlob(c,mime,preset.q);
+   var lo=.3,hi=preset.q,terbaik=null,putaran=0;
+   function cari(){
+    var q=(lo+hi)/2;
+    return canvasBlob(c,mime,q).then(function(blob){
+     if(blob.size<=target){terbaik=blob;lo=q}else hi=q;
+     if(++putaran<7&&hi-lo>.03)return cari();
+     if(terbaik)return terbaik;
+     if(maxDim>640){maxDim=Math.round(maxDim*.75);return coba()}
+     return blob;
+    });
+   }
+   return canvasBlob(c,mime,preset.q).then(function(blob){
+    return blob.size<=target?blob:cari();
+   });
+  }
+  return coba().then(function(blob){
+   if(bmp.close)bmp.close();
+   return blob;
+  });
+ });
+}
+function prosesKompres(){
+ var preset=PRESET[$('kvPreset').value]||PRESET.seimbang;
+ var mime=$('kvFormat').value;
+ var targetKb=Number($('kvTarget').value)||0;
+ var target=targetKb>0?targetKb*1024:0;
+ var ext=mime==='image/webp'?'webp':mime==='image/png'?'png':'jpg';
+ var out=[],i=0;
+ function langkah(){
+  if(i>=berkas.length){
+   var sebelum=berkas.reduce(function(a,b){return a+b.file.size},0);
+   var sesudah=out.reduce(function(a,b){return a+b.blob.size},0);
+   selesai(out,'Kompres selesai: '+fmt(sebelum)+' → '+fmt(sesudah)+'.');
+   if(out.length===1)unduh(out[0].blob,out[0].nama);
+   return;
+  }
+  var b=berkas[i];
+  kabar('Mengompres foto '+(i+1)+' dari '+berkas.length+'…');
+  kompresSatu(b,preset,mime,target).then(function(blob){
+   var pakaiAsli=false;
+   if(!target&&blob.size>=b.file.size&&b.file.type===mime){blob=b.file;pakaiAsli=true}
+   out.push({blob:blob,nama:namaAman(b.file.name,'gambar')+'-kompres.'+ext,
+    sub:fmt(b.file.size)+' → '+fmt(blob.size)+(pakaiAsli?' (sudah kecil, dipakai asli)':'')});
+   i++;langkah();
+  }).catch(function(){gagalProses(b.file.name)});
+ }
+ langkah();
+}
+/* --- ZIP sederhana (store) untuk unduh semua --- */
+var CRC_TABEL=null;
+function crc32(bytes){
+ if(!CRC_TABEL){CRC_TABEL=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_TABEL[n]=c>>>0}}
+ var crc=0xFFFFFFFF;
+ for(var i=0;i<bytes.length;i++)crc=CRC_TABEL[(crc^bytes[i])&255]^(crc>>>8);
+ return (crc^0xFFFFFFFF)>>>0;
+}
+function buatZip(items){
+ var enc=new TextEncoder(),bagian=[],pusat=[],pos=0,terpakai={};
+ var janji=Promise.resolve();
+ items.forEach(function(it){
+  janji=janji.then(function(){return it.blob.arrayBuffer()}).then(function(ab){
+   var data=new Uint8Array(ab),nama=it.nama,n=2;
+   while(terpakai[nama])nama=it.nama.replace(/(\.[a-z0-9]+)$/i,'-'+(n++)+'$1');
+   terpakai[nama]=1;
+   var namaBytes=enc.encode(nama),crc=crc32(data);
+   var kepala=new DataView(new ArrayBuffer(30));
+   kepala.setUint32(0,0x04034b50,true);kepala.setUint16(4,20,true);
+   kepala.setUint16(6,0x0800,true);kepala.setUint16(8,0,true);
+   kepala.setUint32(14,crc,true);
+   kepala.setUint32(18,data.length,true);kepala.setUint32(22,data.length,true);
+   kepala.setUint16(26,namaBytes.length,true);
+   pusat.push({namaBytes:namaBytes,crc:crc,ukuran:data.length,offset:pos});
+   bagian.push(new Uint8Array(kepala.buffer),namaBytes,data);
+   pos+=30+namaBytes.length+data.length;
+  });
+ });
+ return janji.then(function(){
+  var awalPusat=pos;
+  pusat.forEach(function(p){
+   var k=new DataView(new ArrayBuffer(46));
+   k.setUint32(0,0x02014b50,true);k.setUint16(4,20,true);k.setUint16(6,20,true);
+   k.setUint16(8,0x0800,true);k.setUint16(10,0,true);
+   k.setUint32(16,p.crc,true);
+   k.setUint32(20,p.ukuran,true);k.setUint32(24,p.ukuran,true);
+   k.setUint16(28,p.namaBytes.length,true);
+   k.setUint32(42,p.offset,true);
+   bagian.push(new Uint8Array(k.buffer),p.namaBytes);
+   pos+=46+p.namaBytes.length;
+  });
+  var akhir=new DataView(new ArrayBuffer(22));
+  akhir.setUint32(0,0x06054b50,true);
+  akhir.setUint16(8,pusat.length,true);akhir.setUint16(10,pusat.length,true);
+  akhir.setUint32(12,pos-awalPusat,true);akhir.setUint32(16,awalPusat,true);
+  bagian.push(new Uint8Array(akhir.buffer));
+  return new Blob(bagian,{type:'application/zip'});
+ });
+}
+function selesai(out,pesan){
+ aksi.disabled=false;render();
+ hasilBlobs=out;
+ kabar(pesan);
+ hasil.innerHTML=out.map(function(o,i){
+  return '<div class="kv-hasil-item"><div class="kv-meta"><div class="kv-nama">'+esc(o.nama)+'</div>'
+   +'<div class="kv-sub">'+esc(o.sub)+'</div></div>'
+   +'<a class="btn mint" href="#" data-kv-unduh="'+i+'">⬇ Unduh</a></div>';
+ }).join('')+(out.length>1
+  ? '<button type="button" class="btn" id="kvUnduhSemua" style="width:100%;min-height:54px;margin-top:12px">⬇ Unduh Semua (ZIP)</button>'
+  : '');
+ hasil.querySelectorAll('[data-kv-unduh]').forEach(function(a){
+  a.addEventListener('click',function(e){
+   e.preventDefault();
+   var o=hasilBlobs[Number(a.dataset.kvUnduh)];
+   if(o)unduh(o.blob,o.nama);
+  });
+ });
+ var semua=$('kvUnduhSemua');
+ if(semua)semua.addEventListener('click',function(){
+  semua.disabled=true;semua.textContent='Menyiapkan ZIP…';
+  buatZip(hasilBlobs).then(function(zip){
+   unduh(zip,'gambar-kompres-class-f.zip');
+   semua.disabled=false;semua.textContent='⬇ Unduh Semua (ZIP)';
+  });
+ });
+}
+function gagalProses(nama){
+ aksi.disabled=false;render();
+ kabar('Gagal memproses "'+nama+'". Coba foto lain atau format JPG/PNG.');
+}
+aksi.addEventListener('click',function(){
+ if(!berkas.length)return;
+ aksi.disabled=true;hasil.innerHTML='';
+ if(mode==='pdf')prosesPdf();else prosesKompres();
+});
+render();
 })();
 </script>
 </body>

@@ -51,6 +51,94 @@ function rateLimited(request) {
   return false;
 }
 
+
+// Lampiran besar: file_ref (unggahan chunk ke KV, maks 32 MB).
+// Ada secret -> rakit base64 langsung ke SubQ. Tanpa secret -> ubah jadi
+// file_url/image_url fluentf.cv supaya proxy Vercel mengambilnya server-side
+// (batas body Vercel 4,5 MB tidak lagi jadi batas lampiran).
+const LAMP_PREFIX = "chatlamp:";
+const idLampValid = (id) => /^[a-f0-9]{32}$/.test(id || "");
+async function rakitBase64(env, id) {
+  const kv = env && env.CLASSF_KV;
+  if (!kv || !idLampValid(id)) throw new Error("Lampiran besar tidak ditemukan, unggah ulang ya.");
+  const metaRaw = await kv.get(LAMP_PREFIX + id + ":meta");
+  if (!metaRaw) throw new Error("Lampiran besar kedaluwarsa, unggah ulang ya.");
+  const meta = JSON.parse(metaRaw);
+  let bin = "";
+  for (let i = 0; i < meta.bagian; i++) {
+    const buf = await kv.get(LAMP_PREFIX + id + ":" + i, "arrayBuffer");
+    if (!buf) throw new Error("Lampiran besar tidak lengkap, unggah ulang ya.");
+    const bytes = new Uint8Array(buf);
+    for (let j = 0; j < bytes.length; j += 32768)
+      bin += String.fromCharCode.apply(null, bytes.subarray(j, j + 32768));
+  }
+  return { base64: btoa(bin), meta };
+}
+async function simpanKeKv(env, base64, nama, mime) {
+  const kv = env && env.CLASSF_KV;
+  if (!kv) return null;
+  const bin = atob(base64);
+  const CH = 4 * 1024 * 1024;
+  const bagian = Math.ceil(bin.length / CH);
+  if (bagian > 8) return null;
+  const b = new Uint8Array(16); crypto.getRandomValues(b);
+  const id = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  await kv.put(LAMP_PREFIX + id + ":meta",
+    JSON.stringify({ nama, mime, ukuran: bin.length, bagian, selesai: true }), { expirationTtl: 3600 });
+  for (let i = 0; i < bagian; i++) {
+    const potong = bin.slice(i * CH, (i + 1) * CH);
+    const bytes = new Uint8Array(potong.length);
+    for (let j = 0; j < potong.length; j++) bytes[j] = potong.charCodeAt(j);
+    await kv.put(LAMP_PREFIX + id + ":" + i, bytes.buffer, { expirationTtl: 3600 });
+  }
+  return id;
+}
+async function selesaikanLampiran(env, messages, origin) {
+  const pakaiSecret = Boolean(env && env.SUBQ_API_KEY);
+  const ids = [];
+  for (const m of messages) {
+    if (!Array.isArray(m.content)) continue;
+    const baru = [];
+    for (const part of m.content) {
+      if (part && part.type === "file_ref" && idLampValid(part.id)) {
+        ids.push(part.id);
+        if (pakaiSecret) {
+          const { base64 } = await rakitBase64(env, part.id);
+          baru.push({ type: "file", filename: String(part.filename || "lampiran").slice(0, 200), file_data: base64 });
+        } else {
+          baru.push({ type: "file_url", filename: String(part.filename || "lampiran").slice(0, 200),
+            url: origin + "/api/chat-upload?id=" + part.id });
+        }
+        continue;
+      }
+      // Inline besar (banyak gambar/file) tanpa secret: pindah ke KV + URL.
+      if (!pakaiSecret && part && part.type === "image_url" && part.image_url &&
+          typeof part.image_url.url === "string" && part.image_url.url.length > 2.5 * 1024 * 1024) {
+        const mdata = part.image_url.url.match(/^data:([^;]+);base64,(.*)$/s);
+        const id = mdata && await simpanKeKv(env, mdata[2], "gambar.jpg", mdata[1]);
+        if (id) { ids.push(id); baru.push({ type: "image_url", image_url: { url: origin + "/api/chat-upload?id=" + id } }); continue; }
+      }
+      if (!pakaiSecret && part && part.type === "file" && typeof part.file_data === "string" &&
+          part.file_data.length > 2.5 * 1024 * 1024) {
+        const id = await simpanKeKv(env, part.file_data, part.filename || "lampiran.pdf", "application/octet-stream");
+        if (id) { ids.push(id); baru.push({ type: "file_url", filename: part.filename || "lampiran", url: origin + "/api/chat-upload?id=" + id }); continue; }
+      }
+      baru.push(part);
+    }
+    m.content = baru;
+  }
+  return ids;
+}
+async function hapusLampiran(env, ids) {
+  const kv = env && env.CLASSF_KV;
+  if (!kv || !ids.length) return;
+  await Promise.allSettled(ids.flatMap((id) => {
+    const del = [kv.delete(LAMP_PREFIX + id + ":meta")];
+    for (let i = 0; i < 8; i++) del.push(kv.delete(LAMP_PREFIX + id + ":" + i));
+    return del;
+  }));
+}
+
 async function callLLM(env, messages) {
   if (env && env.SUBQ_API_KEY) {
     for (const model of MODELS) {
@@ -340,6 +428,12 @@ export async function onRequestPost({ request, env }) {
 
   const messages = [{ role: "system", content: AGENT_SYS }, ...riwayat];
   const steps = [];
+  let lampIds = [];
+  try {
+    lampIds = await selesaikanLampiran(env, messages, new URL(request.url).origin);
+  } catch (e) {
+    return json({ error: (e && e.message) || "Lampiran tidak bisa dibaca." }, 400);
+  }
   try {
     for (let i = 0; i <= MAX_STEPS; i++) {
       const reply = await callLLM(env, messages);
@@ -351,6 +445,7 @@ export async function onRequestPost({ request, env }) {
           bersih = String(await callLLM(env, messages) || "")
             .replace(/<tool>[\s\S]*?<\/tool>/g, "").trim();
         }
+        await hapusLampiran(env, lampIds);
         return json({ reply: bersih || "Maaf, saya belum bisa menjawab itu. Coba tanya dengan cara lain ya.", steps });
       }
       const hasil =

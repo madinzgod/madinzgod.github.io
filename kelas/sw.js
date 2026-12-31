@@ -1,4 +1,4 @@
-/* Service worker PWA v11 (splash tanpa lagu).
+/* Service worker PWA v12 (splash tanpa lagu).
    - Halaman: network-first (selalu versi terbaru), cadangan cache, terakhir
      halaman offline bawaan — tidak pernah mengembalikan respons kosong
      (penyebab ERR_FAILED saat refresh).
@@ -8,8 +8,14 @@
    - Splash .b64: cache-first.
    Kalau file splash diganti, naikkan nomor versi CACHE ini (dan nama cache
    di index.html) supaya cache lama dibuang. */
-const CACHE='kelas-f-v11';
-self.addEventListener('install',e=>{self.skipWaiting()});
+const CACHE='kelas-f-v12';
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll([
+    new URL('./',self.registration.scope).href,
+    new URL('manifest.webmanifest',self.registration.scope).href,
+    new URL('icon.svg',self.registration.scope).href,
+  ]).catch(()=>{})).then(()=>self.skipWaiting()));
+});
 self.addEventListener('activate',e=>{e.waitUntil(
  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
  .then(()=>self.clients.claim()))});
@@ -32,6 +38,17 @@ const HALAMAN_OFFLINE='<!doctype html><html lang="id"><head><meta charset="utf-8
  'Coba Lagi</button></div></body></html>';
 
 self.addEventListener('fetch',e=>{
+  if(e.request.method==='DELETE'){
+    const u=new URL(e.request.url);
+    if(u.pathname.endsWith('/api/galeri')&&u.searchParams.has('id')){
+      const id=u.searchParams.get('id');
+      e.waitUntil(caches.open(CACHE).then(async c=>{
+        const reqs=await c.keys();
+        await Promise.all(reqs.filter(r=>r.url.includes('id='+encodeURIComponent(id))).map(r=>c.delete(r)));
+      }).catch(()=>{}));
+    }
+    return;
+  }
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
   if(url.origin!==location.origin)return;

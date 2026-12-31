@@ -34,6 +34,12 @@ export async function onRequest(context){
   if(body.action==='me') return json(200,{ok:true,authed:true},{'Set-Cookie':cookieSesi});
   if(body.action==='logout') return json(200,{ok:true},{'Set-Cookie':'classf_edit=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT'});
   if(body.action!=='save' || !body.data || typeof body.data!=='object') return json(400,{error:'Data tidak valid.'});
+  if(Array.isArray(body.data)) return json(400,{error:'Data tidak valid.'});
+  if('anggota' in body.data && (!Array.isArray(body.data.anggota) || !body.data.anggota.length ||
+      body.data.anggota.some(n=>typeof n!=='string'||!n.trim())))
+    return json(400,{error:'Daftar anggota tidak boleh kosong.'});
+  for(const k of ['jadwal','pengumuman','kalender','linkPenting','koordinator','struktur','panelBaru','menuBaru'])
+    if(k in body.data && typeof body.data[k]!=='object') return json(400,{error:'Data '+k+' tidak valid.'});
   const str = JSON.stringify(body.data);
   if(str.length>200000) return json(413,{error:'Data terlalu besar.'});
   await kv.put(KEY, str);
