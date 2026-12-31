@@ -1939,7 +1939,7 @@ addEventListener('scroll',function(){
 /* service worker (hanya https, subfolder aman) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  addEventListener('load',function(){
-  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=8',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
+  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=10',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
  var swReloaded=false,hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){
   if(!hadController||swReloaded||sessionStorage.getItem('swv4'))return;
@@ -2156,7 +2156,7 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
  var path=location.pathname.replace(/\/(beranda|jadwal|materi|kelas|kalender|galeri|chat)\/?$/,'/');
  if(path.slice(-1)!=='/')path+='/';
  var dasar=(innerHeight>=innerWidth)?'splash-portrait':'splash-landscape';
- var bagian=[0,1,2,3].map(function(i){var url=path+dasar+'-'+i+'.b64';return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v9').then(function(c){return c.put(url,salinan)}).catch(function(){});}catch(e){}return r.text();});});
+ var bagian=[0,1,2,3].map(function(i){var url=path+dasar+'-'+i+'.b64';return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v10').then(function(c){return c.put(url,salinan)}).catch(function(){});}catch(e){}return r.text();});});
  Promise.all(bagian).then(function(teks){return teks.join('');})
  .then(function(b64){
   if(done)return;
@@ -2167,7 +2167,7 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
   var p=v.play();if(p&&p.catch)p.catch(function(){});
  }).catch(function(){/* poster tetap tampil, tulisan tetap muncul di 3 detik */});
  fetch(path+'splash-lagu.b64').then(function(r){if(!r.ok)throw new Error(r.status);
-  try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v9').then(function(c){return c.put(path+'splash-lagu.b64',salinan)}).catch(function(){});}catch(e){}
+  try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v10').then(function(c){return c.put(path+'splash-lagu.b64',salinan)}).catch(function(){});}catch(e){}
   return r.text();}).then(function(b64){
   if(done||!actx)return;
   var bin=atob(b64.trim()),bytes=new Uint8Array(bin.length);
@@ -2252,6 +2252,31 @@ async function unggah(data,nama){
  const blob=await (await fetch(data)).blob();
  return unggahBlob(blob,nama,'image/jpeg');
 }
+/* File besar diunggah per potongan 16 MB, jadi tidak ada batas ukuran. */
+const UKURAN_BAGIAN=16*1024*1024;
+async function cekGagal(r){let pesan='';try{pesan=(await r.json()).error||''}catch(e){}
+ throw new Error(pesan||('unggah '+r.status))}
+async function unggahBesar(blob,nama,mime,progres){
+ const bagian=Math.ceil(blob.size/UKURAN_BAGIAN);
+ const q=new URLSearchParams({aksi:'mulai',nama:nama||'',mime:mime,
+  ukuran:String(blob.size),bagian:String(bagian),ukuranBagian:String(UKURAN_BAGIAN)});
+ let r=await fetch(API+'?'+q,{method:'POST'});
+ if(!r.ok)await cekGagal(r);
+ const id=(await r.json()).id;
+ for(let n=0;n<bagian;n++){
+  r=await fetch(API+'?aksi=bagian&id='+encodeURIComponent(id)+'&n='+n,
+   {method:'POST',headers:{'Content-Type':'application/octet-stream'},
+    body:blob.slice(n*UKURAN_BAGIAN,(n+1)*UKURAN_BAGIAN)});
+  if(!r.ok)await cekGagal(r);
+  if(progres)progres(n+1,bagian);
+ }
+ r=await fetch(API+'?aksi=selesai&id='+encodeURIComponent(id),{method:'POST'});
+ if(!r.ok)await cekGagal(r);
+ return r.json();
+}
+function unggahFile(blob,nama,mime,progres){
+ return blob.size>20*1024*1024?unggahBesar(blob,nama,mime,progres):unggahBlob(blob,nama,mime);
+}
 async function muatServer(){
  const r=await fetch(API,{cache:'no-store'});
  if(!r.ok)throw new Error('muat '+r.status);
@@ -2267,59 +2292,76 @@ async function muat(){
    /* pindahkan foto lama perangkat ini ke server supaya tampil di HP lain */
    for(const f of [...lokalFoto]){
     try{
-     if(f.blob)await unggahBlob(f.blob,f.nama,f.mime||f.blob.type);
+     if(f.blob)await unggahFile(f.blob,f.nama,f.mime||f.blob.type);
      else await unggah(f.data,f.nama);
      await hapusLokal(f.id)}catch(e){break}
    }
    await muatLokal();await muatServer();
   }
- }catch(e){serverAktif=false}
+ }catch(e){serverAktif=false;
+  setTimeout(()=>{muatServer().then(()=>render()).catch(()=>{})},2500)}
  render();
 }
-function kompres(file){return new Promise((res,rej)=>{
- const url=URL.createObjectURL(file),img=new Image();
- img.onload=()=>{try{
-  if(img.naturalWidth*img.naturalHeight>60000000)throw new Error('gambar terlalu besar');const maks=1280,sk=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
-  const w=Math.max(1,Math.round(img.naturalWidth*sk)),h=Math.max(1,Math.round(img.naturalHeight*sk));
+async function kompres(file){
+ let bmp=null;
+ try{if(window.createImageBitmap)
+  bmp=await createImageBitmap(file,{resizeWidth:1920,resizeQuality:'high'})}catch(e){}
+ if(!bmp)bmp=await new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);res(img)};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('gambar tidak bisa dibaca'))};
+  img.src=url});
+ const W=bmp.naturalWidth||bmp.width,H=bmp.naturalHeight||bmp.height;
+ let maks=1920,q=.85,blob=null;
+ for(let coba=0;coba<7;coba++){
+  const sk=Math.min(1,maks/Math.max(W,H));
+  const w=Math.max(1,Math.round(W*sk)),h=Math.max(1,Math.round(H*sk));
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
-  res(cv.toDataURL('image/jpeg',.82))}catch(e){rej(e)}finally{URL.revokeObjectURL(url)}};
- img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('gambar tidak bisa dibaca'))};
- img.src=url})}
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);
+  x.drawImage(bmp,0,0,w,h);
+  blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+  if(blob&&blob.size<=2*1024*1024)break;
+  if(q>.55)q-=.12;else maks=Math.round(maks*.7);
+ }
+ if(bmp.close)bmp.close();
+ if(!blob)throw new Error('gambar tidak bisa dibaca');
+ return blob;
+}
 btn.addEventListener('click',()=>inp.click());
 function mimeVideo(f){
  if(f.type)return f.type;
  const ext=(f.name.split('.').pop()||'').toLowerCase();
  return {mp4:'video/mp4',m4v:'video/x-m4v',mov:'video/quicktime',webm:'video/webm','3gp':'video/3gpp'}[ext]||''}
 inp.addEventListener('change',async()=>{
- const dipilih=[...inp.files];inp.value='';
- const files=dipilih.filter(f=>{
-  if(f.type.startsWith('image/'))return f.size<=25*1024*1024;
-  return !!mimeVideo(f)&&f.size<=24*1024*1024;
- }).slice(0,50);
- if(!files.length){
-  if(dipilih.length&&typeof toast==='function')
-   toast('Tidak ada yang bisa ditambahkan. Video maks 24 MB, format MP4/WebM/MOV.');
-  return}
+ const files=[...inp.files];inp.value='';
+ if(!files.length)return;
  btn.disabled=true;
- let ok=0,keServer=0,gagal=0,pesanGagal='';
- for(const f of files){
+ let ok=0,keServer=0,gagal=0,selesai=0,pesanGagal='';
+ const status=()=>{btn.textContent='Mengunggah '+Math.min(selesai+1,files.length)+
+  ' dari '+files.length+' foto/video…'};
+ status();
+ async function satu(f,urutan){
   const video=!!mimeVideo(f)&&!f.type.startsWith('image/');
-  btn.textContent='Mengunggah '+(video?'video':'foto')+' '+(ok+gagal+1)+' dari '+files.length+'…';
   try{
    if(video){
-    try{await unggahBlob(f,f.name,mimeVideo(f));keServer++}
+    try{await unggahFile(f,f.name,mimeVideo(f),
+      (n,total)=>{btn.textContent='Mengunggah video besar, potongan '+n+' dari '+total+'…'});
+     keServer++}
     catch(e){
-     if(/terlalu besar|tidak didukung/.test(e.message))throw e;
-     await simpanLokal({blob:f,jenis:'video',mime:mimeVideo(f),nama:f.name,ts:Date.now()+ok})}
-   }else{
-    const data=await kompres(f);
-    try{await unggah(data,f.name);keServer++}
-    catch(e){await simpanLokal({data:data,jenis:'foto',nama:f.name,ts:Date.now()+ok})}
-   }
+     if(/tidak didukung/.test(e.message))throw e;
+     await simpanLokal({blob:f,jenis:'video',mime:mimeVideo(f),nama:f.name,ts:Date.now()+urutan})}
+   }else if(f.type.startsWith('image/')){
+    const blob=await kompres(f);
+    try{await unggahFile(blob,f.name,'image/jpeg');keServer++}
+    catch(e){await simpanLokal({blob:blob,jenis:'foto',mime:'image/jpeg',nama:f.name,ts:Date.now()+urutan})}
+   }else throw new Error('Format tidak didukung. Pakai foto, MP4, WebM, atau MOV.');
    ok++;
   }catch(e){gagal++;pesanGagal=e.message||''}
+  selesai++;status();
  }
+ let berikut=0;
+ async function pekerja(){while(berikut<files.length){const i=berikut++;await satu(files[i],i)}}
+ await Promise.all([pekerja(),pekerja(),pekerja()]);
  btn.disabled=false;btn.textContent='＋ Tambah Foto / Video';await muat();
  if(typeof toast==='function'){
   if(ok&&!gagal)toast(keServer===ok?ok+' foto/video ditambahkan, tampil di semua HP':ok+' foto/video ditambahkan di perangkat ini');
@@ -2354,7 +2396,7 @@ muat();
 </script>
 <!-- Vercel Web Analytics: cookieless, tanpa data pribadi. Hanya dimuat di domain Vercel (fluentf.cv), bukan GitHub Pages. -->
 <script>
-if(location.hostname==='fluentf.cv'||location.hostname==='www.fluentf.cv'||location.hostname.endsWith('.vercel.app')){
+if(location.hostname.endsWith('.vercel.app')){
  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
  var vaScript=document.createElement('script');vaScript.defer=true;vaScript.src='/_vercel/insights/script.js';document.head.appendChild(vaScript);
 }
