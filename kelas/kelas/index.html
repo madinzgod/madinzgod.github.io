@@ -715,6 +715,7 @@ main{padding-top:16px!important}
 /* Iterasi kelas: rapi 320px, FAB tidak menutupi, ringan */
 #fab.fab-away{opacity:0!important;pointer-events:none!important;visibility:hidden}
 .item,.orang{min-width:0}.item .judul,.orang b{overflow-wrap:break-word}
+.anggota .no-absen{display:inline-block;background:#ffd23f;color:#141414;border:2px solid #141414;box-shadow:2px 2px 0 #141414;border-radius:0;padding:3px 10px;margin:0 0 10px;font-size:12px;font-weight:900;letter-spacing:.4px;text-transform:uppercase}
 @media(max-width:899px){
  #struktur{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
  #koordinator{display:grid!important;grid-template-columns:1fr;overflow:visible}
@@ -805,7 +806,7 @@ main{padding-top:16px!important}
  <div class="kartu" style="margin-bottom:16px"><h2>Struktur kelas</h2><div class="grid" id="struktur"></div></div>
  <div class="kartu w-oranye" style="margin-bottom:16px"><h2>Koordinator mata kuliah</h2><div class="grid" id="koordinator"></div></div>
  <div class="kartu" style="margin-bottom:16px"><h2>Anggota kelas</h2>
-  <input id="cariAnggota" type="search" placeholder="Cari nama anggota…" aria-label="Cari anggota">
+  <input id="cariAnggota" type="search" placeholder="Cari nama atau nomor absen…" aria-label="Cari anggota berdasarkan nama atau nomor absen">
   <p class="meta" id="anggotaCount" aria-live="polite"></p>
   <div class="anggota" id="daftarAnggota"></div></div>
 </section>
@@ -980,11 +981,12 @@ $("#cariMateri").addEventListener("input",renderMateri);renderMateri();
 $("#struktur").innerHTML=CONFIG.struktur.map((s,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(s.jabatan)}</div><div class="judul">${esc(s.nama)}</div></div>`).join("");
 $("#koordinator").innerHTML=CONFIG.koordinator.map((k,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(k.matkul)}</div><div class="judul">${esc(k.nama)}</div></div>`).join("");
 function renderAnggota(){const q=$("#cariAnggota").value.trim().toLowerCase();
- const list=CONFIG.anggota.filter(n=>!q||n.toLowerCase().includes(q));
+ const qAngka=q.replace(/^(no\.?\s*)?(absen\s*)?/,"");
+ const list=CONFIG.anggota.map((n,i)=>({n,no:i+1})).filter(a=>!q||a.n.toLowerCase().includes(q)||(/^[0-9]+$/.test(qAngka)&&a.no===Number(qAngka)));
  $("#anggotaCount").textContent=list.length+" dari "+CONFIG.anggota.length+" anggota";
- $("#daftarAnggota").innerHTML=list.length?list.map((n,i)=>{const inisial=n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
-  return `<div class="orang"><div class="avatar ${WARNA[i%6]}">${esc(inisial)}</div><b>${esc(n)}</b><div class="meta">${esc(CONFIG.namaKelas)}</div></div>`}).join("")
- :`<div class="kosong">Nama tidak ketemu.</div>`}
+ $("#daftarAnggota").innerHTML=list.length?list.map(a=>{const inisial=a.n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
+  return `<div class="orang"><span class="badge no-absen">No. Absen ${a.no}</span><div class="avatar ${WARNA[(a.no-1)%6]}">${esc(inisial)}</div><b>${esc(a.n)}</b><div class="meta">${esc(CONFIG.namaKelas)}</div></div>`}).join("")
+ :`<div class="kosong">Nama atau nomor absen tidak ketemu.</div>`}
 $("#cariAnggota").addEventListener("input",renderAnggota);renderAnggota();
 $("#kalender").innerHTML=[...CONFIG.kalender].sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal)).map(k=>{
  const hariIniMs=new Date().setHours(0,0,0,0),t=new Date(k.tanggal+"T00:00:00"),sisa=Math.ceil((t-hariIniMs)/864e5);
