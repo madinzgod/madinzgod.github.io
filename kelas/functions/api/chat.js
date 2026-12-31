@@ -374,7 +374,7 @@ function waktu() {
     year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
   }).format(now);
   const hari = (d) => Math.ceil((new Date(d + "T00:00:00+07:00") - now) / 86400000);
-  return `Sekarang: ${wib} WIB.\nLibur tengah semester berakhir 14 Februari 2027 (${hari("2027-02-14")} hari lagi). Perkuliahan semester genap mulai 15 Februari 2027 (${hari("2027-02-15")} hari lagi). Penyesuaian UKT 4-8 Januari 2027.`;
+  return `Sekarang: ${wib} WIB.\nLibur tengah semester berakhir 14 Februari 2027 (${hari("2027-02-14")} hari lagi). Perkuliahan semester genap mulai 15 Februari 2027 (${hari("2027-02-15")} hari lagi).`;
 }
 
 const DATA_KELAS = {
@@ -386,7 +386,7 @@ Kamis: Bahasa Indonesia 07:30-09:10 (Ade Anggraini Kartika Devi, M.Pd, CC 302); 
 Jumat: Pancasila 09:10-10:50 (Tb. Umar Syarif H.W., M.Pd, CC 303); Landasan Pendidikan 10:50-11:40 + 13:00-13:50 (Prof. Dr. H. John Pahamizah, M.Hum, CC 301); Survival Speaking 13:50-15:30 (Dr. Siti Aisah, M.Hum, CC 302).`,
   pj: `PJ mata kuliah Class F: Basic English Grammar: Tri Dewi. Survival Speaking: Lily. Intensive Reading: There. Agama: Ajeng. Landasan Pendidikan: Nala. Intensive Listening: Dewi Aini. Digital Information and Technology: Khadijah. Bahasa Indonesia: Eza. Studi Kebantenan: Dinda. Pancasila: Gibran.`,
   struktur: `Struktur Class F: Ketua Kelas: Indra. Wakil Ketua: Yuna. Instagram kelas: @fantasticclass2026.`,
-  kalender: `Kalender akademik: Libur tengah semester 25 Desember 2026 - 14 Februari 2027. Pendaftaran penyesuaian UKT semester genap 4-8 Januari 2027. Perkuliahan semester genap dimulai Senin 15 Februari 2027.`,
+  kalender: `Kalender akademik: Libur tengah semester 25 Desember 2026 - 14 Februari 2027. Perkuliahan semester genap dimulai Senin 15 Februari 2027.`,
   pengumuman: `Pengumuman: Sedang libur tengah semester 25 Des 2026 - 14 Feb 2027. Info kelas lewat Assignment Channel WhatsApp. Jadwal reguler Senin-Jumat, Rabu libur.`,
   anggota: `Anggota Class F 40 orang (nomor absen = urutan): 1 Anggun Riznada Via Al Fath, 2 Theresya Nibenia Bate'e, 3 Tri Dewi Utami, 4 Junesya Milhatun Nikmah, 5 Nissa Aulia Rahmah, 6 Iin Fitriyani, 7 Nahdya Unais, 8 Ghiyatussuci Rulyani, 9 Dewi Qurotul Aini, 10 Lista Lestari, 11 Gibran Radithya Irawan, 12 Ezarudin Afdan, 13 Erlangga Maulana Yusup, 14 Raisya Fibrila Purwitasari, 15 Siti Khodijah, 16 Intan Nuraeni, 17 Mellany Savitri, 18 Dinda Rofifah Assila, 19 Nur Amelia Fajar Solehah, 20 Moh Azzahid Abid Al Arif, 21 Muhammad Restu Saputra, 22 Qurotul Uyuna, 23 Aofa Dimas Muntohar, 24 Siti Raisya Mulya, 25 Nurul Aulia Urrohmah, 26 Madinah, 27 Nayla Hoqikah, 28 Queena Azzahra Purnama, 29 Dwi Putra Rahadi, 30 Muhammad Al Fachri, 31 Diana Okta Febriyani, 32 Nabilah Carissa Azzahra, 33 Aghata Belva Verina, 34 Chika Zulhuda, 35 Muhammad Indra Nurhadi, 36 Adhika Tiara, 37 Alma Alfiana, 38 Naila Agustin, 39 Citra Rosmawati Pangaribuan, 40 Ajeng Avril Latifah.`,
 };
@@ -409,7 +409,11 @@ function parseTool(reply) {
   return null;
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  try { return await tanganiChat(ctx); }
+  catch (e) { return json({ error: "Chat AI bermasalah: " + ((e && e.message) || e) }, 502); }
+}
+async function tanganiChat({ request, env }) {
   if (rateLimited(request))
     return json({ error: "Terlalu banyak chat, tunggu sebentar ya." }, 429);
   let data;
