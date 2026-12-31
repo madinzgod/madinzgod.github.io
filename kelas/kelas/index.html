@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Class F — Fantastic</title>
-<meta name="description" content="Website Class F: jadwal kuliah, materi, kalender akademik.">
-<meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic"><meta property="og:description" content="Jadwal kuliah, materi, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
+<meta name="description" content="Website Class F: jadwal kuliah, kalender akademik, dan galeri.">
+<meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic"><meta property="og:description" content="Jadwal kuliah, galeri, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#fff6e5">
 <script>try{if(localStorage.getItem("classf-tema")==="gelap")document.documentElement.dataset.tema="gelap"}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
@@ -89,8 +89,8 @@ footer{text-align:center;font-weight:700;font-size:13px;padding:10px 14px 4px}
  main{max-width:1240px;padding:22px 28px 30px}
  .hero{padding:26px 30px}.hero h1{font-size:clamp(44px,5.2vw,72px)}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #jadwalIsi,#daftarMateri,#kalender{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- #jadwalIsi .item,#daftarMateri .item,#kalender .item{margin-bottom:0}
+ #jadwalIsi,#kalender{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #jadwalIsi .item,#kalender .item{margin-bottom:0}
  .anggota{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
  .galeri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
  .toast{bottom:28px}
@@ -101,18 +101,13 @@ footer{text-align:center;font-weight:700;font-size:13px;padding:10px 14px 4px}
 .item,.kartu,.orang,.foto{transition:transform .16s ease,box-shadow .16s ease}
 .item:hover,.orang:hover,.foto:hover{transform:translate(-2px,-2px) rotate(-.4deg);box-shadow:8px 8px 0 var(--tinta)}
 #v-jadwal .hero{background:var(--biru)}
-#v-materi .hero{background:var(--mint)}#v-kelas .hero{background:var(--oranye)}
 #v-jadwal .hero .stiker{background:var(--kuning);transform:rotate(-4deg)}
-#v-materi .hero .stiker{background:var(--pink)}
 #v-kelas .hero .stiker{background:var(--mint)}
 #jadwalIsi{position:relative}
 #jadwalIsi .item{border-left:14px solid var(--kuning)}
 #jadwalIsi .item:nth-child(even){border-left-color:var(--pink);transform:rotate(.35deg)}
 
 
-#daftarMateri .item:nth-child(3n+1){background:#eaf7ff}
-#daftarMateri .item:nth-child(3n+2){background:#eafff3;transform:rotate(.3deg)}
-#daftarMateri .item:nth-child(3n){background:#fff4e0}
 .anggota .orang:nth-child(odd){transform:rotate(-1deg)}
 .anggota .orang:nth-child(even){transform:rotate(1deg)}
 .anggota .orang:hover{transform:rotate(0) translateY(-4px) scale(1.03)}
@@ -629,7 +624,6 @@ body{background:#fff6e5!important;background-image:radial-gradient(#1414142e 1.6
 h1,h2,h3,.besar{font-family:"Arial Black","Segoe UI",system-ui,sans-serif!important;color:#141414!important;text-transform:uppercase;letter-spacing:0!important}
 .hero{background:#ffd23f!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:7px 7px 0 #141414!important}
 #v-jadwal .hero{background:#7cc7ff!important}
-#v-materi .hero{background:#8ff0c8!important}#v-kelas .hero{background:#ffb35c!important}#v-kalender .hero{background:#8ecbff!important}
 #v-chat .hero{background:#7cc7ff!important}
 .hero h1{font-size:clamp(36px,9vw,68px)!important;line-height:1.02!important}
 .hero h1 .hl,.hero h1 em{background:#ff8fab!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important;padding:0 10px;display:inline-block;transform:rotate(-1.5deg);font-style:normal}
@@ -854,8 +848,7 @@ html[data-tema=gelap] .lamp-item img,html[data-tema=gelap] .lamp-item .ic,html[d
 html[data-tema=gelap]{--kuning:#755700;--pink:#a4133c;--biru:#0b4f71;--mint:#065f46;--oranye:#8a3a12;--ungu:#5b21b6}
 html[data-tema=gelap] .hero{background:#755700!important;color:#ffffff!important}
 html[data-tema=gelap] #v-jadwal .hero,html[data-tema=gelap] #v-chat .hero,html[data-tema=gelap] #v-kalender .hero{background:#0b4f71!important}
-html[data-tema=gelap] #v-materi .hero{background:#065f46!important}
-html[data-tema=gelap] #v-kelas .hero{background:#8a3a12!important}
+html[data-tema=gelap] html[data-tema=gelap] #v-kelas .hero{background:#8a3a12!important}
 html[data-tema=gelap] .hero.w-kuning,html[data-tema=gelap] .edit-preview .pv-hero.w-kuning{background:#755700!important}
 html[data-tema=gelap] .hero.w-pink,html[data-tema=gelap] .edit-preview .pv-hero.w-pink{background:#a4133c!important}
 html[data-tema=gelap] .hero.w-biru,html[data-tema=gelap] .edit-preview .pv-hero.w-biru{background:#0b4f71!important}
@@ -866,8 +859,7 @@ html[data-tema=gelap] .hero h1,html[data-tema=gelap] .hero h2,html[data-tema=gel
 html[data-tema=gelap] .hero h1 .hl,html[data-tema=gelap] .hero h1 em{background:#a4133c!important;color:#ffffff!important}
 html[data-tema=gelap] .stiker,html[data-tema=gelap] .sticker{background:#065f46!important;color:#ffffff!important}
 html[data-tema=gelap] #v-jadwal .hero .stiker{background:#755700!important}
-html[data-tema=gelap] #v-materi .hero .stiker{background:#a4133c!important}
-html[data-tema=gelap] #v-kelas .hero .stiker{background:#065f46!important}
+html[data-tema=gelap] html[data-tema=gelap] #v-kelas .hero .stiker{background:#065f46!important}
 html[data-tema=gelap] .stiker::before{background:#a4133c!important;color:#ffffff!important}
 html[data-tema=gelap] .kartu.w-kuning,html[data-tema=gelap] .item.w-kuning,html[data-tema=gelap] .badge.w-kuning,html[data-tema=gelap] .avatar.w-kuning{background:#755700!important;color:#ffffff!important}
 html[data-tema=gelap] .kartu.w-pink,html[data-tema=gelap] .item.w-pink,html[data-tema=gelap] .badge.w-pink,html[data-tema=gelap] .avatar.w-pink{background:#a4133c!important;color:#ffffff!important}
@@ -926,19 +918,18 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
   <div class="hero-grid"><div class="hero-copy">
    <p class="eyebrow">S1 Pendidikan Bahasa Inggris · Untirta</p>
    <h1>Class <span class="hl">F</span><br>Fantastic.</h1>
-   <p id="heroSub">Jadwal kuliah, materi, dan kalender akademik dalam satu tempat. Buka, cek, beres.</p>
+   <p id="heroSub">Jadwal kuliah, kalender akademik, dan galeri dalam satu tempat. Buka, cek, beres.</p>
    <div class="baris" style="max-width:520px">
     <button class="btn" data-go="jadwal">Jadwal Kuliah</button>
-    <button class="btn biru" data-go="materi">Lihat Materi</button>
    </div>
    <p class="hero-meta">40 anggota · 10 mata kuliah · Sedang libur tengah semester</p>
   </div>
-  <div class="book-wrap" aria-hidden="true"><span class="glass-chip gc1">JADWAL</span><span class="glass-chip gc2">MATERI</span>
+  <div class="book-wrap" aria-hidden="true"><span class="glass-chip gc1">JADWAL</span><span class="glass-chip gc2">GALERI</span>
    <div class="book" id="heroBook"><div class="cover"></div><div class="page l"></div><div class="page r"></div><div class="emblem">F</div></div>
    <div class="book-shadow"></div>
   </div></div>
  </div>
- <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ MATERI ★ UTS ★ UAS ★ CLASS F ★ JADWAL ★ MATERI ★ UTS ★ UAS ★&nbsp;</span></div>
+ <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ GALERI ★ UTS ★ UAS ★ CLASS F ★ JADWAL ★ GALERI ★ UTS ★ UAS ★&nbsp;</span></div>
  <div class="grid">
   <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div><div id="kuliahBerikutnya"></div></div>
   <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
@@ -958,16 +949,6 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
   <thead><tr><th>Mata kuliah</th><th>Dosen</th><th>SKS</th><th>Ruang</th><th>Waktu</th></tr></thead>
   <tbody id="tabelMatkul"></tbody></table></div>
   <p class="meta" id="totalSks"></p></div>
-</section>
-
-<!-- MATERI -->
-<section class="view" id="v-materi">
- <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
- <div class="hero"><div class="stiker">SLIDE + CATATAN</div><h1 style="font-size:clamp(32px,8vw,56px)">Materi</h1>
- <p>Slide, modul, dan catatan per mata kuliah. Cari cepat di bawah.</p></div>
- <input id="cariMateri" type="search" placeholder="Cari materi / mata kuliah…" aria-label="Cari materi">
- <p class="meta" id="materiCount" aria-live="polite"></p>
- <div id="daftarMateri"></div>
 </section>
 
 <!-- KELAS -->
@@ -1061,7 +1042,7 @@ const CONFIG={
  libur:"Libur tengah semester",
  pengumuman:[
   {judul:"LIBUR — Libur tengah semester",isi:"Libur tengah semester 25 Desember 2026 – 14 Februari 2027. Perkuliahan semester genap dimulai 15 Februari 2027. Jadwal di web ini jadwal reguler Senin–Jumat, Rabu libur.",tag:"Libur"},
-  {judul:"Selamat datang di Class F",isi:"Jadwal kuliah, materi, anggota, dan link penting Class F ada di sini. Rabu libur.",tag:"Info"},
+  {judul:"Selamat datang di Class F",isi:"Jadwal kuliah, anggota, galeri, dan link penting Class F ada di sini. Rabu libur.",tag:"Info"},
   {judul:"Info kelas lewat WhatsApp",isi:"Pengumuman dan info terbaru Class F dibagikan lewat Assignment Channel WhatsApp di Link Penting.",tag:"Info"}
  ],
  jadwal:{
@@ -1071,18 +1052,6 @@ const CONFIG={
   "Kamis":[{matkul:"Bahasa Indonesia",dosen:"Ade Anggraini Kartika Devi, M.Pd",sks:2,ruang:"CC 302",mulai:"07:30",selesai:"09:10"},{matkul:"Studi Kebantenan",dosen:"Dr. Wieka Barathayomi, M.Hum",sks:2,ruang:"CC 306",mulai:"09:10",selesai:"10:50"},{matkul:"Agama",dosen:"Dr. Jakaria, MA",sks:2,ruang:"CC 301",mulai:"10:50",selesai:"12:30"}],
   "Jumat":[{matkul:"Pancasila",dosen:"Tb. Umar Syarif H.W., M.Pd",sks:2,ruang:"CC 303",mulai:"09:10",selesai:"10:50"},{matkul:"Landasan Pendidikan",dosen:"Prof. Dr. H. John Pahamizah, M.Hum",sks:2,ruang:"CC 301",mulai:"10:50",selesai:"11:40 + 13:00-13:50"},{matkul:"Survival Speaking",dosen:"Dr. Siti Aisah, M.Hum",sks:2,ruang:"CC 302",mulai:"13:50",selesai:"15:30"}]
  },
- materi:[
-  {judul:"Intensive Reading — materi",matkul:"Intensive Reading",jenis:"Materi",catatan:"PJ: There. Cek assignment channel WA."},
-  {judul:"Intensive Listening — materi",matkul:"Intensive Listening",jenis:"Materi",catatan:"PJ: Dewi Aini. Kelas di Language Lab."},
-  {judul:"Basic English Grammar — materi",matkul:"Basic English Grammar",jenis:"Materi",catatan:"PJ: Tri Dewi."},
-  {judul:"Survival Speaking — materi",matkul:"Survival Speaking",jenis:"Materi",catatan:"PJ: Lily."},
-  {judul:"Digital Information and Technology — materi",matkul:"Digital Information and Technology",jenis:"Materi",catatan:"PJ: Khadijah."},
-  {judul:"Landasan Pendidikan — materi",matkul:"Landasan Pendidikan",jenis:"Materi",catatan:"PJ: Nala."},
-  {judul:"Bahasa Indonesia — materi",matkul:"Bahasa Indonesia",jenis:"Materi",catatan:"PJ: Eza."},
-  {judul:"Studi Kebantenan — materi",matkul:"Studi Kebantenan",jenis:"Materi",catatan:"PJ: Dinda."},
-  {judul:"Agama — materi",matkul:"Agama",jenis:"Materi",catatan:"PJ: Ajeng."},
-  {judul:"Pancasila — materi",matkul:"Pancasila",jenis:"Materi",catatan:"PJ: Gibran."}
- ],
  anggota:["Anggun Riznada Via Al Fath","Theresya Nibenia Bate'e","Tri Dewi Utami","Junesya Milhatun Nikmah","Nissa Aulia Rahmah","Iin Fitriyani","Nahdya Unais","Ghiyatussuci Rulyani","Dewi Qurotul Aini","Lista Lestari","Gibran Radithya Irawan","Ezarudin Afdan","Erlangga Maulana Yusup","Raisya Fibrila Purwitasari","Siti Khodijah","Intan Nuraeni","Mellany Savitri","Dinda Rofifah Assila","Nur Amelia Fajar Solehah","Moh Azzahid Abid Al Arif","Muhammad Restu Saputra","Qurotul Uyuna","Aofa Dimas Muntohar","Siti Raisya Mulya","Nurul Aulia Urrohmah","Madinah","Nayla Hoqikah","Queena Azzahra Purnama","Dwi Putra Rahadi","Muhammad Al Fachri","Diana Okta Febriyani","Nabilah Carissa Azzahra","Aghata Belva Verina","Chika Zulhuda","Muhammad Indra Nurhadi","Adhika Tiara","Alma Alfiana","Naila Agustin","Citra Rosmawati Pangaribuan","Ajeng Avril Latifah"],
  struktur:[
   {jabatan:"Ketua Kelas",nama:"Indra"},
@@ -1121,14 +1090,14 @@ const ambil=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
 const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const WARNA=["w-kuning","w-pink","w-biru","w-mint","w-oranye","w-ungu"];
-$("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+". Jadwal kuliah, materi, dan kalender akademik dalam satu tempat.";
+$("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+". Jadwal kuliah, kalender akademik, dan galeri dalam satu tempat.";
 $("#kelasSub").textContent="Anggota dan struktur kelas "+CONFIG.namaKelas+".";
 $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
-const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▥","Materi"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["chat","✦","Chat AI"]];
-const RESERVED=new Set([...TAB.map(t=>t[0]),"edit","api"]);
+const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["chat","✦","Chat AI"]];
+const RESERVED=new Set([...TAB.map(t=>t[0]),"edit","api","materi"]);
 function slugMenu(nama){let x=String(nama||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!x||RESERVED.has(x))x="menu-"+(x||"baru");return x}
-function menuTabs(){const seen=new Set();const out=[];for(const m of (CONFIG.menuBaru||[])){if(!m||!m.nama)continue;let id=slugMenu(m.nama);let n=2;while(seen.has(id))id=slugMenu(m.nama)+"-"+(n++);seen.add(id);out.push([id,"✚",String(m.nama)])}return out}
+function menuTabs(){const seen=new Set();const out=[];for(const m of (CONFIG.menuBaru||[])){if(!m||!m.nama||String(m.nama).trim().toLowerCase()==="materi")continue;let id=slugMenu(m.nama);let n=2;while(seen.has(id))id=slugMenu(m.nama)+"-"+(n++);seen.add(id);out.push([id,"✚",String(m.nama)])}return out}
 function semuaTab(){return TAB.concat(menuTabs())}
 function renderNav(){const aktif=(document.querySelector(".view.on")||{}).id||"v-beranda";const idAktif=aktif.replace(/^v-/,"");
  $("#navBawah").innerHTML=semuaTab().map(([id,ikon,nama])=>`<button data-tab="${id}" class="${id===idAktif?"on":""}" ${id===idAktif?'aria-current="page"':""} aria-label="${esc(nama)}"><span class="ikon">${ikon}</span>${esc(nama)}</button>`).join("")}
@@ -1136,7 +1105,7 @@ renderNav();
 /* routing path: fluentf.cv/jadwal dst (GitHub Pages: /kelas/jadwal), bukan #hash */
 const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
 function urlTab(id){return BASE+(id==="beranda"?"/":"/"+id)}
-function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(last==="edit")return"edit";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1);return semuaTab().some(t=>t[0]===h)?h:"beranda"}
+function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(last==="materi")return"beranda";if(last==="edit")return"edit";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1);return semuaTab().some(t=>t[0]===h)?h:"beranda"}
 function keTab(id,push){const dikenal=id==="edit"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic":id==="edit"?"Edit — Class F":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
@@ -1180,13 +1149,6 @@ if(!window.__chipOn){window.__chipOn=1;$("#chipHari").addEventListener("click",e
 const semuaMatkul=Object.entries(CONFIG.jadwal).flatMap(([h,arr])=>arr.map(m=>({...m,hari:h})));
 $("#tabelMatkul").innerHTML=semuaMatkul.map(m=>`<tr><td><b>${esc(m.matkul)}</b></td><td>${esc(m.dosen)}</td><td>${m.sks}</td><td>${esc(m.ruang)}</td><td>${esc(m.hari)} ${esc(m.mulai)}–${esc(m.selesai)}</td></tr>`).join("");
 $("#totalSks").textContent="Total beban: "+semuaMatkul.reduce((a,m)=>a+(+m.sks||0),0)+" SKS per minggu.";
-/* materi */
-function renderMateri(){const q=$("#cariMateri").value.trim().toLowerCase();
- const list=CONFIG.materi.filter(m=>!q||(m.judul+" "+m.matkul+" "+m.jenis+" "+m.catatan).toLowerCase().includes(q));
- $("#materiCount").textContent=list.length+" dari "+CONFIG.materi.length+" materi";
- $("#daftarMateri").innerHTML=list.length?list.map((m,i)=>`<div class="item"><div class="atas"><span class="judul">${esc(m.judul)}</span><span class="badge ${WARNA[i%6]}">${esc(m.jenis)}</span></div><div class="meta">${esc(m.matkul)} — ${esc(m.catatan)}</div></div>`).join("")
- :`<div class="kosong">Materi tidak ketemu. Coba kata lain.</div>`}
-if(!window.__materiOn){window.__materiOn=1;$("#cariMateri").addEventListener("input",renderMateri)}
 /* kelas */
 $("#struktur").innerHTML=CONFIG.struktur.map((s,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(s.jabatan)}</div><div class="judul">${esc(s.nama)}</div></div>`).join("");
 $("#koordinator").innerHTML=CONFIG.koordinator.map((k,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(k.matkul)}</div><div class="judul">${esc(k.nama)}</div></div>`).join("");
@@ -1208,14 +1170,14 @@ $("#kalender").innerHTML=[...CONFIG.kalender].sort((a,b)=>new Date(a.tanggal)-ne
  <span class="badge ${sedang?"hijau":sisa<0?"":sisa<=14?"merah":"hijau"}">${label}</span></div>
  <div class="meta">${fmt(t)}${tSelesai?" – "+fmt(tSelesai):""}</div></div>`}).join("");
 $(".hero-meta").textContent=CONFIG.anggota.length+" anggota · "+Object.values(CONFIG.jadwal).flat().length+" mata kuliah"+(CONFIG.libur?" · "+CONFIG.libur:"");
-renderJadwal();renderMateri();renderAnggota();
+renderJadwal();renderAnggota();
 }
 renderSemua();
 
 /* ===== data dari panel edit (backend) ===== */
-const DATA_KEYS=["libur","pengumuman","jadwal","materi","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
+const DATA_KEYS=["libur","pengumuman","jadwal","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
 function gantiPJ(v){if(typeof v==="string")return v.replace(/\bKoordinator\b/g,"PJ").replace(/\bkoordinator\b/g,"PJ");if(Array.isArray(v))return v.map(gantiPJ);if(v&&typeof v==="object"){for(const k in v)v[k]=gantiPJ(v[k]);return v}return v}
-function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
+function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&String(m.nama||"").trim().toLowerCase()==="materi"));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
 if(!location.hostname.endsWith(".github.io")){
  fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data)}).catch(()=>{});
 }
@@ -1223,7 +1185,6 @@ if(!location.hostname.endsWith(".github.io")){
 const HARI_EDIT=["Senin","Selasa","Rabu","Kamis","Jumat"];
 const SEKSI=[
  ["pengumuman","Pengumuman",[["judul","Judul"],["isi","Isi","area"],["tag","Tag"]]],
- ["materi","Materi / Mata Kuliah",[["judul","Judul"],["matkul","Mata kuliah"],["jenis","Jenis"],["catatan","Catatan / PJ","area"]]],
  ["koordinator","PJ",[["matkul","Mata kuliah"],["nama","Nama PJ"]]],
  ["struktur","Struktur Kelas",[["jabatan","Jabatan"],["nama","Nama"]]],
  ["kalender","Kalender Akademik",[["acara","Acara"],["tanggal","Tanggal mulai","date"],["tanggalSelesai","Tanggal selesai (boleh kosong)","date"],["jenis","Jenis"]]],
@@ -1432,7 +1393,7 @@ window.__ptrRefresh=function(){location.reload()};
 'use strict';
 document.body.classList.add('kelas');
 const escFx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* bottom sheet detail: ketuk kartu jadwal/materi/anggota/galeri/pengumuman */
+/* bottom sheet detail: ketuk kartu jadwal/anggota/galeri/pengumuman */
 document.addEventListener('click',e=>{
  const el=e.target.closest('.item,.orang');
  if(!el||e.target.closest('a,button,input,select,textarea,label'))return;
@@ -1452,7 +1413,6 @@ const AKSI={beranda:['● Jadwal Hari Ini',()=>keTab('jadwal')],
  jadwal:['● Hari Ini',()=>{const h=HARI[new Date().getDay()];
    const b=document.querySelector('#chipHari [data-hari="'+(CONFIG.jadwal[h]?h:'Senin')+'"]');
    if(b)b.click();window.scrollTo({top:0,behavior:'smooth'});toast('Jadwal '+(CONFIG.jadwal[h]?h:'Senin'))}],
- materi:['⌕ Cari Materi',()=>document.querySelector('#cariMateri').focus()],
  kelas:['⌕ Cari Anggota',()=>{document.querySelector('#cariAnggota').focus();
    document.querySelector('#daftarAnggota').scrollIntoView({behavior:'smooth'})}],
  chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
@@ -1659,11 +1619,11 @@ function teksPesan(m){if(!Array.isArray(m.content))return m.content;
  const t=m.content.filter(x=>x.type==='text').map(x=>x.text).join(' ');
  return t+(m.lampiran&&m.lampiran.length?'\n📎 '+m.lampiran.join(', '):'')}
 let chatTyping=false;
-const CONTOH_PROMPT=['Jadwal kuliah hari Kamis apa saja?','Jelaskan present perfect tense dengan contoh','Buatkan ringkasan materi Intensive Reading','Kasih ide topik presentasi Bahasa Inggris'];
+const CONTOH_PROMPT=['Jadwal kuliah hari Kamis apa saja?','Jelaskan present perfect tense dengan contoh','Jelaskan Intensive Reading dengan contoh','Kasih ide topik presentasi Bahasa Inggris'];
 function gambarChat(){const log=$m('#chatLog');
  if(!hist.length&&!chatTyping){
   log.innerHTML='<div class="chat-empty"><div class="emblem" aria-hidden="true">✦</div>'+
-   '<h3>Mau tanya apa hari ini?</h3><p>Agent berinternet: bisa mencari web, membaca URL, bantu pelajaran, atau lampirkan foto soal dan file materi.</p>'+
+   '<h3>Mau tanya apa hari ini?</h3><p>Agent berinternet: bisa mencari web, membaca URL, bantu pelajaran, atau lampirkan foto soal dan file.</p>'+
    '<div class="prompt-grid">'+CONTOH_PROMPT.map(p=>'<button type="button" class="prompt-chip">'+esc(p)+'</button>').join('')+'</div></div>';
   log.querySelectorAll('.prompt-chip').forEach(c=>c.onclick=()=>{$m('#chatMsg').value=c.textContent;kirim()});
   return}
@@ -1820,7 +1780,7 @@ document.addEventListener('click',function(e){
 /* menu radial: pemicu header, item menyebar melingkar stagger */
 (function(){
 'use strict';
-var ITEMS=[['#navBawah [data-tab="beranda"]','⌂','Beranda'],['#navBawah [data-tab="jadwal"]','▦','Jadwal'],['#navBawah [data-tab="materi"]','▤','Materi'],['#navBawah [data-tab="kelas"]','◉','Kelas'],['#navBawah [data-tab="kalender"]','▤','Kalender'],['#navBawah [data-tab="galeri"]','▧','Galeri'],['#navBawah [data-tab="chat"]','✦','Chat AI']], HUB='F';
+var ITEMS=[['#navBawah [data-tab="beranda"]','⌂','Beranda'],['#navBawah [data-tab="jadwal"]','▦','Jadwal'],['#navBawah [data-tab="kelas"]','◉','Kelas'],['#navBawah [data-tab="kalender"]','▤','Kalender'],['#navBawah [data-tab="galeri"]','▧','Galeri'],['#navBawah [data-tab="chat"]','✦','Chat AI']], HUB='F';
 var trig=document.querySelector('#menuBtn');
 if(!trig)return;
 trig.setAttribute('aria-haspopup','dialog');
@@ -2122,7 +2082,7 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
  function tombol(e){if(siap&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();masuk();}}
  document.addEventListener('keydown',tombol);
  /* base path: fluentf.cv/ -> / ; fluentf.cv/jadwal -> / ; github.io/kelas/jadwal -> /kelas/ */
- var path=location.pathname.replace(/\/(beranda|jadwal|materi|kelas|kalender|galeri|chat)\/?$/,'/');
+ var path=location.pathname.replace(/\/(beranda|jadwal|kelas|kalender|galeri|chat)\/?$/,'/');
  if(path.slice(-1)!=='/')path+='/';
  var dasar=(innerHeight>=innerWidth)?'splash-portrait':'splash-landscape';
  var bagian=[0,1,2,3].map(function(i){var url=path+dasar+'-'+i+'.b64';return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v11').then(function(c){return c.put(url,salinan)}).catch(function(){});}catch(e){}return r.text();});});
