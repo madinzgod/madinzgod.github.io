@@ -5,6 +5,7 @@
 // Range dilayani hanya dari potongan yang dibutuhkan (seek video tetap jalan).
 // GET    /api/galeri                     -> daftar foto/video
 // GET    /api/galeri?id=<id>             -> file foto/video (dukung Range)
+// GET    /api/galeri?id=<id>&unduh=1     -> download file (attachment)
 // POST   /api/galeri?nama=<nama>         body biner foto JPEG / video (<=24 MiB)
 // POST   /api/galeri {data,nama}         -> tambah foto (format lama, dataURL JPEG)
 // POST   /api/galeri?aksi=mulai&nama=&mime=&ukuran=&bagian=  -> mulai unggah besar
@@ -123,12 +124,22 @@ export async function onRequest(context) {
       bufUtuh = await kv.get(PREFIX_LAMA + id, 'arrayBuffer');
       if (!bufUtuh) return json(404, { error: 'Foto/video tidak ditemukan.' });
     }
+    const unduh = url.searchParams.get('unduh') === '1';
+    const ext = { 'image/jpeg': 'jpg', 'video/mp4': 'mp4', 'video/x-m4v': 'mp4',
+      'video/quicktime': 'mov', 'video/3gpp': '3gp', 'video/webm': 'webm' }[meta.mime] ||
+      (meta.jenis === 'video' ? 'mp4' : 'jpg');
+    let namaFile = String(meta.nama || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim();
+    if (!namaFile) namaFile = 'class-f-' + (meta.jenis === 'video' ? 'video' : 'foto');
+    if (!new RegExp('\\.' + ext + '$', 'i').test(namaFile))
+      namaFile = namaFile.replace(/\.[a-z0-9]{2,5}$/i, '') + '.' + ext;
     const headers = {
       'Content-Type': meta.mime || 'image/jpeg',
       'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
       'Accept-Ranges': 'bytes',
-      'Content-Disposition': 'inline'
+      'Content-Disposition': unduh
+        ? 'attachment; filename="' + namaFile.replace(/"/g, '') + '"; filename*=UTF-8\'\'' + encodeURIComponent(namaFile)
+        : 'inline'
     };
     const total = meta.ukuran || (bufUtuh ? bufUtuh.byteLength : 0);
     const range = request.headers.get('Range') || '';

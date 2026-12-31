@@ -1,4 +1,4 @@
-/* Service worker PWA v10.
+/* Service worker PWA v11 (splash tanpa lagu).
    - Halaman: network-first (selalu versi terbaru), cadangan cache, terakhir
      halaman offline bawaan — tidak pernah mengembalikan respons kosong
      (penyebab ERR_FAILED saat refresh).
@@ -8,7 +8,7 @@
    - Splash .b64: cache-first.
    Kalau file splash diganti, naikkan nomor versi CACHE ini (dan nama cache
    di index.html) supaya cache lama dibuang. */
-const CACHE='kelas-f-v10';
+const CACHE='kelas-f-v11';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(
  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
@@ -43,8 +43,7 @@ self.addEventListener('fetch',e=>{
 
   // Foto/video galeri + splash: cache-first (isi tidak pernah berubah).
   const abadi=(url.pathname.endsWith('/api/galeri')&&url.searchParams.has('id'))||
-    /\/splash-(portrait|landscape)-\d+\.b64$/.test(url.pathname)||
-    /\/splash-lagu\.b64$/.test(url.pathname);
+    /\/splash-(portrait|landscape)-\d+\.b64$/.test(url.pathname);
   if(abadi){
     e.respondWith(caches.match(e.request).then(hit=>hit||
       fetch(e.request).then(res=>simpanCache(e.request,res))));
