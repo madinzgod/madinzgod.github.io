@@ -1967,7 +1967,7 @@ const AKSI={beranda:['● Jadwal Hari Ini',()=>keTab('jadwal')],
  chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
 function syncFab(){const on=document.querySelector('.view.on');
  const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
- fab.classList.toggle('hide',id==='chat'||id==='galeri'||id==='edit'||id==='analytics'||id==='kalender');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
+ fab.classList.toggle('hide',id==='chat'||id==='galeri'||id==='konverter'||id==='edit'||id==='analytics'||id==='kalender');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
  fab.onclick=()=>a[1]()}
 document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go],[data-menu-tab]'))setTimeout(syncFab,30)});
@@ -3375,7 +3375,7 @@ html[data-tema=gelap] .kv-mode button[aria-pressed="true"]{background:#fff;color
 .kv-no{flex:none;width:30px;height:30px;border:2px solid var(--tinta);background:var(--kuning);color:#141414;font-weight:900;display:grid;place-items:center}
 .kv-thumb{flex:none;width:56px;height:56px;object-fit:cover;border:2px solid var(--tinta);background:#fff}
 .kv-meta{flex:1;min-width:0}
-.kv-nama{font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv-nama{font-weight:900;font-size:14px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .kv-sub{font-size:12.5px;font-weight:600;opacity:.85}
 .kv-tombol{display:flex;gap:6px;flex:none}
 .kv-tombol button{width:44px;height:44px;border:2px solid var(--tinta);background:var(--putih);box-shadow:2px 2px 0 var(--tinta);font-weight:900;cursor:pointer;font-size:16px;padding:0}
@@ -3448,7 +3448,7 @@ function render(){
   return '<div class="kv-item"><span class="kv-no">'+(i+1)+'</span>'
    +'<img class="kv-thumb" src="'+b.url+'" alt="">'
    +'<div class="kv-meta"><div class="kv-nama" title="'+esc(b.file.name)+'">'+esc(b.file.name)+'</div>'
-   +'<div class="kv-sub">'+fmt(b.file.size)+(b.w?' · '+b.w+'×'+b.h+' px':'')+'</div></div>'
+   +'<div class="kv-sub">'+fmt(b.file.size)+(b.w?' · '+b.w+'×'+b.h:'')+'</div></div>'
    +'<div class="kv-tombol">'
    +'<button type="button" data-kv="naik" data-i="'+i+'" '+(i===0?'disabled':'')+' aria-label="Pindah ke atas">↑</button>'
    +'<button type="button" data-kv="turun" data-i="'+i+'" '+(i===berkas.length-1?'disabled':'')+' aria-label="Pindah ke bawah">↓</button>'
@@ -3726,6 +3726,76 @@ aksi.addEventListener('click',function(){
  if(mode==='pdf')prosesPdf();else prosesKompres();
 });
 render();
+})();
+</script>
+<style id="kursor-mikro">
+/* ===== Custom cursor + animasi mikro neo-brutalism + suara klik opsional ===== */
+@media(hover:hover) and (pointer:fine){
+ body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M5 2 L25 14 L16 16.5 L20.5 26 L15.5 28 L11 18.5 L5.5 24 Z' fill='%23ffd23f' stroke='%23141414' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 5 2,auto}
+ body a,body button,body summary,body label,body input[type=checkbox],body input[type=file],body select,body .item,body .orang,body .galeri .foto,body [role=button]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M5 2 L25 14 L16 16.5 L20.5 26 L15.5 28 L11 18.5 L5.5 24 Z' fill='%23ff8fab' stroke='%23141414' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 5 2,pointer!important}
+ input[type=text],input[type=search],input[type=url],input[type=password],textarea{cursor:text}
+}
+/* efek klik press-down mantap: tombol tenggelam ke bayangannya */
+button,a.btn,.item,.orang,.cg-item,.pilihan-aksen,summary,.chips button,nav#navBawah button,.btn-back{transition:transform .07s ease,box-shadow .07s ease}
+button:active:not(:disabled),a.btn:active,.item:active,.orang:active,.cg-item:active,summary:active,.chips button:active,.btn-back:active{transform:translate(3px,3px)!important;box-shadow:1px 1px 0 #141414!important}
+nav#navBawah button:active{transform:translateY(2px)!important;box-shadow:none!important}
+.galeri .foto{transition:transform .1s ease}
+.galeri .foto:active{transform:scale(.96)!important}
+#viewerGaleri .v-nav:active{transform:translateY(-50%) scale(.9)!important;box-shadow:none!important}
+/* transisi stiker miring */
+.stiker{transition:transform .28s cubic-bezier(.2,1.6,.4,1)}
+@media(hover:hover){.stiker:hover{transform:rotate(3deg) scale(1.07)!important}.glass-chip{transition:transform .28s cubic-bezier(.2,1.6,.4,1)}.glass-chip:hover{transform:rotate(-4deg) scale(1.08)}}
+.stiker:active{transform:rotate(-2deg) scale(.94)!important}
+/* tombol suara klik */
+#btnSuara{position:fixed;top:max(12px,env(safe-area-inset-top));right:180px;z-index:96;width:48px;height:48px;border-radius:50%;border:3px solid #141414;background:#fffdf7;color:#141414;box-shadow:3px 3px 0 rgba(20,20,20,.55);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:22px;font-weight:900;line-height:1}
+#btnSuara.mati{opacity:.55}
+#btnSuara.mati .nada{text-decoration:line-through;text-decoration-thickness:3px}
+html[data-tema=gelap] #btnSuara{background:#1e1e2c;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff}
+@media(max-width:340px){#btnSuara{right:176px}}
+/* bintang klik */
+.klik-bintang{position:fixed;z-index:999;pointer-events:none;font-size:19px;line-height:1;color:var(--aksen-kuat,#755700);text-shadow:1.5px 1.5px 0 #141414;transform:translate(-50%,-50%);animation:klikBintang .45s ease-out forwards}
+@keyframes klikBintang{0%{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(.5)}100%{opacity:0;transform:translate(-50%,-160%) rotate(70deg) scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.stiker,.glass-chip{transition:none}.klik-bintang{display:none}}
+</style>
+<script>
+/* Suara klik opsional (aset CC0 kenney-interface-click-001 dari Robj1925/free-sfx-library) + bintang klik */
+(function(){
+ var nyala=true;
+ try{nyala=localStorage.getItem('classf-suara')!=='mati'}catch(e){}
+ var btn=document.createElement('button');
+ btn.type='button';btn.id='btnSuara';
+ btn.innerHTML='<span class="nada" aria-hidden="true">\u266A</span>';
+ document.body.appendChild(btn);
+ var audio=null,terakhir=0;
+ function bunyi(){
+  var kini=Date.now();if(kini-terakhir<70)return;terakhir=kini;
+  if(!audio){audio=new Audio('data:audio/ogg;base64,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AAocAAACbNCUWByg0JCVAEAqAIDBcSzL80RRNWXZsSTPE0XTVFXbdizL80TRNFXVti3PE0XTVFXX1XXL80TRVFXVdXXdE0XVVFXXlWXf90TRNFXVdWXZ903TdFXXlWXb9n3TNFXXdWVZtn1hdVXXlWXb1m1jWFXXdWXZtm1dOW7d1nXhF4ZhmNq67vu+LwzH8EwDAMATHACACmxYHeGkaCyw0JCVAEAGAABhDEIGIYUMQkghhZRCSCklAABgwAEAIMCEMlBoyEoAIBUAACDEWmuttdZaYqm11lprrbWGSmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKRUA6FfhAOD/YMPqCCdFY4GFhqwEAMIBAABjlGIMOukkpNQw5RiEUlJJpZVGMecglJJSSq1VzklIpaXWWouxck5KSSm1FluMHYSUWmotxhhj7CCklFprMcYYYyilpRhjrDHWWkNJqbUYY4w111pSai3GWmutufeSUosxxlxr7rmX1mKsteacc849tRZjrTXn3HPwqbUYY8619957UK3FWGuuOQfhewEA3A0OABAJNs6wknRWOBpcaMhKACAkAIBAiDHGnHMOQgghREox5pxzEEIIIYRIKcaccw5CCCGEkDHmnHMQQgihlFIyxpxzDkIIJZRQSuaccxBCCKGUUkrJnHMOQgghlFJKKR10EEIIoZRSSimlcw5CCKGUUkoppYQQQiillFJKKaWUEEIIpZRSSimllBJCCKWUUkoppZRSQgihlFJKKaWkUkoIoZRSSimllFJKCSGUUkoppZRSSimhhFJKKaWUUkopJZRQSimllFJKKqUUAABw4AAAEGAEnWRUWYSNJlx4AAoNWQkAAAEAIM5abClGRjHnIIbIIMQghgopxZy1DCmDHKZMKYSUlc4xhoiTFlsLFQMAAEAQAEAgZAKBAigwkAEABwgJUgBAYYGhQ4QIEKPAwLi4tAEACEJkhkhELAaJCdVAUTEdACwuMOQDQIbGRtrFBXQZ4IIu7joQQhCCEMTiAApIwMEJNzzxhifc4ASdolIHAQAAAABwAAAPAADHBhAR0RxHh8cHSIjICElJAAAAAADQAMAHAMBhAkRENMfR4fEBEiIyQlISAAAAAAAAAAAABAQEAAAAAAACAAAABARPZ2dTAAQ2EgAAAAAAAL3mo+oCAAAAxi16uwowKisrKry0fIBT5H5NKsgZ1pUuZG9dO0ALoP+7Sz/nPakGUu6nd4u4e4w9fDZvLjngVoj/GbX4t18D/HYhRjhIbWNyAEOAlqtT95FX6nynkZdd+PYpHZ84KAv5E7HwSbj5I6ICXE4rbKDL8XfTEWADyi9mP5fnl9bau2ea56vDc/Yjp21GnsbZ0QWXVBcsC3RaRxHnprT7tzkCbABzcv41vr3BlOjGHjLyK/niTV5kOm9jyCLRWWG9UQBESr0IsqD+zadNkwzAI94yv4znF2FG3utN1NmaqpUmCUGBGsnY4tD37QBa1+RxGtYwhZ/JmDJ7mrdvf3J7cqSb22PcnhzVK7BhZSZVZsl/XuY2r87kW+qPT03H7w9ad3di7u42JgCxnPxnwk79szNtA4Agr//+37cHvfdzq9VBDQDrz76q5rtVNzY0ACTAeuMfzg2CjOnPzXG2jtBLWWwPwVJhldXVVTUnhWo7VHxCWW0HW8+NNybjzh3B8yaeCCL0O3KDWr95ytAlqtYeop2N2mRZUlMlZ4qmkpMmnclNoM/qEwCgA762dN9l32Rmy+bcKVcI3NXHFQCAHmMkgOply0gNJKMKAGjhFyqpEaKC73VTW6EylHFxqdl55965Wc74Fn3ZUsUOFdfoaN+iArAhyHpszJ3g/Harb2wAwMbE2ZHRc7MBG9A1ABsAmheXRM/NR0MYsH0D9X+mGgTSru4bbN84l+nsIubhlWhYrBlKavrg1ZoHwA1eLV6BiOhXwcROlmUUYI3g74wA1m+JeQmv+DsKyqiOMWBUAb62/Pc+0tDdQfBOjZqi8AMAlC2VzEwBVAEAWzZtBRF3BGmsuLNlEhq0d57IxBePpFg/DpfiLYnGovHsGD1pjzflP0NyZuW7pE08sQGQpGv02MtOECQH0//ZqpB0uOq8Dg11v70JHFQ1P0anYcghwJ0BnJ7Aww3Y06uAMAGetvy8nEDfwfCEmuIKACAjASBWjFIyBYDhACSEmw5Rv6sVRJwXk2rqampq6g+uttDowtj+qMi1TLh2W4jMlEqlUusGcSbLi2wLPDQvZdYUggf6wduDfe6zjYrnVPWlD+TrcGg9HB5NYUnhED3EsYjjGIB2bGrXwWSg0+ttB6DQAX62/J+lAm03oX6hprh3DszzPM/zPM9zVAAAACDI/33fcRw5xhj38fbbb7/99tsP7u7u7u7u7u7u/vmqGxsbGwigzs/Pz8/Pz8/Pz8/Pz8/Pz+sA');audio.preload='auto';audio.volume=.45}
+  try{audio.currentTime=0;var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
+ }
+ function sinkron(){
+  btn.classList.toggle('mati',!nyala);
+  btn.setAttribute('aria-pressed',String(nyala));
+  btn.setAttribute('aria-label','Suara klik: '+(nyala?'nyala':'mati')+'. Ketuk untuk '+(nyala?'mematikan':'menyalakan'));
+  btn.title='Suara klik '+(nyala?'nyala':'mati');
+ }
+ btn.addEventListener('click',function(e){
+  e.stopPropagation();nyala=!nyala;
+  try{localStorage.setItem('classf-suara',nyala?'nyala':'mati')}catch(err){}
+  sinkron();if(nyala)bunyi();
+ });
+ var kurangGerak=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.addEventListener('pointerdown',function(e){
+  if(e.target===btn||btn.contains(e.target))return;
+  var t=e.target.closest?e.target.closest('button,a,summary,.item,.orang,.galeri .foto,input[type=checkbox],[role=button]'):null;
+  if(!t||t.disabled)return;
+  if(nyala)bunyi();
+  if(!kurangGerak&&!e.target.closest('#splash3d')){
+   var b=document.createElement('span');b.className='klik-bintang';b.textContent='\u2605';
+   b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';
+   document.body.appendChild(b);setTimeout(function(){b.remove()},480);
+  }
+ },true);
+ sinkron();
 })();
 </script>
 </body>
