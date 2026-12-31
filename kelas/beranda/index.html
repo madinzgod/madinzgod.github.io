@@ -1709,23 +1709,6 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
 @keyframes splashBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes splashKeluar{to{opacity:0;visibility:hidden;pointer-events:none}}
 
-/* Figur Gojo digambar sendiri pakai SVG (bukan aset resmi): rambut putih jabrik,
-   penutup mata hitam terangkat, mata biru, pose jari domain expansion. */
-#splash3d .gojo{position:relative;width:min(62vw,270px);max-height:52vh;filter:drop-shadow(0 0 26px rgba(56,189,248,.75));
- animation:gojoMasuk 2.7s cubic-bezier(.2,.8,.25,1) both!important;transform-style:preserve-3d}
-#splash3d .gojo svg{display:block;width:100%;height:auto;overflow:visible}
-#splash3d .gojo .rambut{transform-origin:150px 95px;animation:rambutGoyang 2.7s ease-in-out both}
-#splash3d .gojo .penutup{transform-origin:88px 104px;animation:penutupAngkat 2.7s cubic-bezier(.2,.85,.3,1) both}
-#splash3d .gojo .mataGojo{animation:mataBersinar 2.7s ease-in-out both}
-#splash3d .gojo .tangan{transform-origin:228px 248px;animation:tanganMaju 2.7s cubic-bezier(.2,.85,.3,1) both}
-#splash3d .gojo .auraJari{transform-origin:230px 222px;animation:auraJari 2.7s ease-out both}
-@keyframes gojoMasuk{0%{opacity:0;transform:perspective(700px) rotateY(-38deg) translateY(46px) scale(.72)}28%{opacity:1}62%{transform:perspective(700px) rotateY(9deg) translateY(-8px) scale(1.03)}100%{opacity:1;transform:perspective(700px) rotateY(0) translateY(0) scale(1)}}
-@keyframes rambutGoyang{0%,100%{transform:rotate(0)}35%{transform:rotate(-1.6deg)}70%{transform:rotate(1.4deg)}}
-@keyframes penutupAngkat{0%,18%{transform:translateY(30px) rotate(2deg)}48%,100%{transform:translateY(-16px) rotate(-9deg)}}
-@keyframes mataBersinar{0%,24%{opacity:.15}50%,100%{opacity:1}}
-@keyframes tanganMaju{0%,30%{transform:translate(26px,34px) scale(.72) rotate(10deg);opacity:0}58%,100%{transform:translate(0,0) scale(1) rotate(0);opacity:1}}
-@keyframes auraJari{0%,42%{opacity:0;transform:scale(.35)}72%{opacity:1}100%{opacity:.85;transform:scale(1.12)}}
-
 /* Pernak-pernik huruf F secukupnya */
 #splash3d .fChip{position:absolute;z-index:3;pointer-events:none;font-family:"Arial Black",sans-serif;font-weight:900;
  border:3px solid #020617;box-shadow:3px 3px 0 rgba(2,6,23,.85);padding:2px 9px;line-height:1.25;
@@ -1746,62 +1729,7 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
  <div class="void" aria-hidden="true"><div class="cincin"></div><div class="cincin r2"></div><div class="cincin r3"></div></div>
  <div class="gelombang" aria-hidden="true"></div><div class="gelombang g2" aria-hidden="true"></div>
  <div class="infinity" aria-hidden="true">∞</div>
- <div class="gojo" aria-hidden="true"><svg viewBox="0 0 300 320" role="img" aria-label="Figur Gojo">
- <defs>
-  <radialGradient id="gjMata" cx="50%" cy="42%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="28%" stop-color="#bae6fd"/><stop offset="62%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></radialGradient>
-  <linearGradient id="gjRambut" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#b6c6dd"/></linearGradient>
-  <linearGradient id="gjBaju" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></linearGradient>
- </defs>
- <!-- badan / kerah tinggi -->
- <path d="M58 320 L72 252 Q150 224 228 252 L244 320 Z" fill="url(#gjBaju)" stroke="#38bdf8" stroke-width="3"/>
- <path d="M112 238 L150 292 L188 238 L176 226 L150 252 L124 226 Z" fill="#0f172a" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/>
- <rect x="146" y="258" width="8" height="62" rx="4" fill="#475569"/>
- <!-- leher & telinga -->
- <rect x="132" y="196" width="36" height="42" rx="12" fill="#f4c49a"/>
- <ellipse cx="76" cy="142" rx="15" ry="22" fill="#ffe0bd"/>
- <ellipse cx="224" cy="142" rx="15" ry="22" fill="#ffe0bd"/>
- <!-- wajah -->
- <path d="M82 92 Q80 178 112 208 Q150 232 188 208 Q220 178 218 92 Q218 52 150 50 Q82 52 82 92 Z" fill="#ffe3c8"/>
- <!-- rambut putih jabrik -->
- <g class="rambut">
-  <path d="M66 128 L38 62 L78 84 L66 18 L108 62 L116 2 L146 54 L172 0 L188 58 L228 14 L224 72 L264 44 L238 98 L258 112 L222 124 L230 164 L206 128 L196 92 L178 122 L160 84 L142 120 L122 82 L104 122 L88 90 L76 132 Z"
-   fill="url(#gjRambut)" stroke="#94a9c4" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M96 78 L118 112 M150 62 L150 104 M204 78 L186 112" stroke="#c3d2e6" stroke-width="5" stroke-linecap="round" fill="none"/>
- </g>
- <!-- alis putih -->
- <path d="M98 128 Q118 118 138 126 M164 126 Q184 118 204 128" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none"/>
- <!-- mata biru -->
- <g class="mataGojo">
-  <ellipse cx="118" cy="146" rx="19" ry="15" fill="#ffffff"/>
-  <ellipse cx="184" cy="146" rx="19" ry="15" fill="#ffffff"/>
-  <circle cx="118" cy="146" r="12" fill="url(#gjMata)"/>
-  <circle cx="184" cy="146" r="12" fill="url(#gjMata)"/>
-  <circle cx="118" cy="146" r="4.5" fill="#082f49"/>
-  <circle cx="184" cy="146" r="4.5" fill="#082f49"/>
-  <circle cx="113" cy="141" r="3.4" fill="#ffffff"/>
-  <circle cx="179" cy="141" r="3.4" fill="#ffffff"/>
-  <path d="M98 142 Q118 128 139 142 M163 142 Q184 128 205 142" stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none"/>
- </g>
- <!-- hidung & senyum -->
- <path d="M151 156 L146 176 Q151 181 158 178" stroke="#d99a68" stroke-width="4" stroke-linecap="round" fill="none"/>
- <path d="M126 196 Q150 210 178 194" stroke="#9a3412" stroke-width="5" stroke-linecap="round" fill="none"/>
- <!-- penutup mata hitam terangkat ke dahi -->
- <g class="penutup">
-  <path d="M70 118 Q150 88 232 112 L226 82 Q150 56 76 86 Z" fill="#020617" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M226 92 Q258 104 252 142 Q236 124 222 116 Z" fill="#020617" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M78 94 Q150 68 222 92" stroke="#475569" stroke-width="4" fill="none" stroke-linecap="round"/>
- </g>
- <!-- aura + tangan pose jari domain expansion (telunjuk & tengah menyilang) -->
- <circle class="auraJari" cx="230" cy="222" r="46" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-dasharray="10 8"/>
- <g class="tangan">
-  <path d="M196 320 L206 268 Q210 246 232 246 Q256 246 258 270 L262 320 Z" fill="#ffe0bd" stroke="#d99a68" stroke-width="3"/>
-  <path transform="rotate(13 226 252)" d="M214 252 Q202 214 210 184 Q214 170 226 174 Q236 178 234 196 L232 240" fill="#ffe3c8" stroke="#d99a68" stroke-width="3" stroke-linejoin="round"/>
-  <path transform="rotate(-15 238 252)" d="M244 250 Q258 216 250 188 Q246 174 234 178 Q224 182 228 200 L232 242" fill="#ffedd5" stroke="#d99a68" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M210 196 Q232 214 252 204 M206 272 Q232 258 258 272" stroke="#d99a68" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <ellipse cx="219" cy="182" rx="6" ry="9" fill="#fff7ed" transform="rotate(-14 219 182)"/>
-  <ellipse cx="241" cy="186" rx="6" ry="9" fill="#fff7ed" transform="rotate(14 241 186)"/>
- </g>
-</svg></div>
+ <div class="mata" aria-hidden="true"><div class="iris"></div></div>
  <div class="judul"><span class="kecil">KELAS F</span><span class="besar2">FANTASTIC</span></div>
  <div class="bar" aria-hidden="true"><i></i></div>
  <span class="fChip f1" aria-hidden="true">F</span><span class="fChip f2" aria-hidden="true">F</span><span class="fChip f3" aria-hidden="true">F</span><span class="fChip f4" aria-hidden="true">F</span><span class="fChip f5" aria-hidden="true">F</span><span class="fChip f6" aria-hidden="true">F</span>
