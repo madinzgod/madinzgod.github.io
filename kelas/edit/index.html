@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Class F — Fantastic Class 2026</title>
+<title>Class F — Fantastic</title>
 <meta name="description" content="Website Class F: jadwal kuliah, materi, kalender akademik.">
-<meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic Class 2026"><meta property="og:description" content="Jadwal kuliah, materi, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
+<meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic"><meta property="og:description" content="Jadwal kuliah, materi, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#fff6e5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
@@ -773,7 +773,7 @@ nav#navBawah::-webkit-scrollbar{display:none}
  <div class="hero"><div class="stiker">FANTASTIC!</div>
   <div class="hero-grid"><div class="hero-copy">
    <p class="eyebrow">S1 Pendidikan Bahasa Inggris · Untirta</p>
-   <h1>Class <span class="hl">F</span><br>Fantastic Class<br>2026.</h1>
+   <h1>Class <span class="hl">F</span><br>Fantastic.</h1>
    <p id="heroSub">Jadwal kuliah, materi, dan kalender akademik dalam satu tempat. Buka, cek, beres.</p>
    <div class="baris" style="max-width:520px">
     <button class="btn" data-go="jadwal">Jadwal Kuliah</button>
@@ -835,7 +835,7 @@ nav#navBawah::-webkit-scrollbar{display:none}
 <section class="view" id="v-kalender">
  <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
  <div class="hero"><div class="stiker">AKADEMIK</div><h1 style="font-size:clamp(32px,8vw,56px)">Kalender</h1>
- <p>Kalender akademik Class F — Fantastic Class 2026.</p></div>
+ <p>Kalender akademik Class F — Fantastic.</p></div>
  <div class="kartu w-biru" style="margin-bottom:16px"><h2>Kalender akademik</h2><div id="kalender"></div></div>
 </section>
 
@@ -955,7 +955,7 @@ const CONFIG={
  ],
  linkPenting:[
   {nama:"Assignment Channel WhatsApp",url:"https://whatsapp.com/channel/0029VbDPwHnJENyB2pvh913P",catatan:"info tugas Class F"},
-  {nama:"Instagram Fantastic Class 2026",url:"https://www.instagram.com/fantasticclass2026",catatan:"@fantasticclass2026"},
+  {nama:"Instagram Fantastic",url:"https://www.instagram.com/fantasticclass2026",catatan:"@fantasticclass2026"},
   {nama:"Kalender Akademik Untirta 2026/2027",url:"https://siska.untirta.ac.id/Website/ProdukHukum/lihat/97fd7921-1b9f-4005-8736-039bae27b514",catatan:"SK Rektor di SISKA Untirta (sumber resmi)"}
  ],
  panelBaru:[],
@@ -985,7 +985,7 @@ renderNav();
 const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
 function urlTab(id){return BASE+(id==="beranda"?"/":"/"+id)}
 function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(last==="edit")return"edit";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1);return semuaTab().some(t=>t[0]===h)?h:"beranda"}
-function keTab(id,push){const dikenal=id==="edit"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic Class 2026":id==="edit"?"Edit — Class F":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
+function keTab(id,push){const dikenal=id==="edit"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic":id==="edit"?"Edit — Class F":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
 addEventListener("popstate",()=>keTab(tabDariURL(),false));
@@ -1021,7 +1021,7 @@ renderNav();
 const tabURL=tabDariURL();if(tabURL!==menuAktifId&&semuaTab().some(t=>t[0]===tabURL))keTab(tabURL,false);
 /* jadwal */
 let hariDipilih=CONFIG.jadwal[hariIni]?hariIni:"Senin";
-function renderChipHari(){$("#chipHari").innerHTML=Object.keys(CONFIG.jadwal).map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}" aria-pressed="${h===hariDipilih}">${h}${h===hariIni?" •":""}</button>`).join("")}
+function renderChipHari(){$("#chipHari").innerHTML=["Senin","Selasa","Rabu","Kamis","Jumat"].map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}" aria-pressed="${h===hariDipilih}">${h}${h===hariIni?" •":""}</button>`).join("")}
 function renderJadwal(){renderChipHari();const list=CONFIG.jadwal[hariDipilih]||[];
  $("#jadwalIsi").innerHTML=list.length?list.map(kartuMatkul).join(""):`<div class="kosong" style="font-size:20px;font-weight:900">${hariDipilih==="Rabu"?"Rabu LIBUR":"Tidak ada jadwal "+esc(hariDipilih)}<br><span style="font-size:15px">Tidak ada kuliah hari ${esc(hariDipilih)}. Kuliah Class F Senin–Jumat, Rabu libur.</span></div>`}
 if(!window.__chipOn){window.__chipOn=1;$("#chipHari").addEventListener("click",e=>{const b=e.target.closest("[data-hari]");if(b){hariDipilih=b.dataset.hari;renderJadwal()}})}
@@ -1063,12 +1063,12 @@ renderSemua();
 /* ===== data dari panel edit (backend) ===== */
 const DATA_KEYS=["libur","pengumuman","jadwal","materi","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
 function gantiPJ(v){if(typeof v==="string")return v.replace(/\bKoordinator\b/g,"PJ").replace(/\bkoordinator\b/g,"PJ");if(Array.isArray(v))return v.map(gantiPJ);if(v&&typeof v==="object"){for(const k in v)v[k]=gantiPJ(v[k]);return v}return v}
-function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
+function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
 if(!location.hostname.endsWith(".github.io")){
  fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data)}).catch(()=>{});
 }
 /* ===== panel edit ===== */
-const HARI_EDIT=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const HARI_EDIT=["Senin","Selasa","Rabu","Kamis","Jumat"];
 const SEKSI=[
  ["pengumuman","Pengumuman",[["judul","Judul"],["isi","Isi","area"],["tag","Tag"]]],
  ["materi","Materi / Mata Kuliah",[["judul","Judul"],["matkul","Mata kuliah"],["jenis","Jenis"],["catatan","Catatan / PJ","area"]]],
