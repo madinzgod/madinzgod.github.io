@@ -994,10 +994,10 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
 <section class="view" id="v-galeri">
  <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
  <div class="hero"><div class="stiker">KEBERSAMAAN</div><h1 style="font-size:clamp(32px,8vw,56px)">Galeri</h1>
- <p>Foto kebersamaan Class F.</p></div>
+ <p>Foto dan video kebersamaan Class F.</p></div>
  <div class="kartu"><h2>Galeri</h2>
-  <button type="button" class="btn" id="btnTambahFoto" style="margin-bottom:6px">＋ Tambah Foto</button>
-  <input type="file" id="inputFoto" accept="image/*" multiple hidden>
+  <button type="button" class="btn" id="btnTambahFoto" style="margin-bottom:6px">＋ Tambah Foto / Video</button>
+  <input type="file" id="inputFoto" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v,video/3gpp,.mov,.m4v" multiple hidden>
   <div class="galeri" id="galeri"></div>
 </div>
 </section>
@@ -2182,24 +2182,26 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
 .galeri .foto{grid-row:auto!important;transform:none!important}
 @media(min-width:700px){.galeri{grid-template-columns:repeat(3,1fr)}}
 .galeri .foto{position:relative;padding:0!important;overflow:hidden;aspect-ratio:1/1;height:auto!important;cursor:pointer;background:#fffdf7}
-.galeri .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.galeri .foto img,.galeri .foto video{width:100%;height:100%;object-fit:cover;display:block}
+.galeri .foto .tandaVideo{position:absolute;left:6px;bottom:6px;background:#141414;color:#fff;font-size:12px;font-weight:900;padding:3px 8px;border:2px solid #fff;z-index:2;pointer-events:none}
 .galeri .foto .hapusFoto{position:absolute;top:6px;right:6px;width:38px;height:38px;border:3px solid #141414;background:#ff8fab;color:#141414;font-size:22px;font-weight:900;line-height:1;cursor:pointer;box-shadow:2px 2px 0 #141414;display:grid;place-items:center;z-index:2}
 .galeri-kosong{grid-column:1/-1;border:3px dashed #141414;padding:28px 16px;text-align:center;font-weight:800;background:#fff8dc}
 .galeri .foto.placeholder{display:grid;place-items:center;text-align:center;padding:14px!important;font-weight:900;font-size:17px}
 .galeri .foto.placeholder.w-pink{background:#ffb3c7}.galeri .foto.placeholder.w-biru{background:#a8d8ff}
 .galeri .foto.placeholder.w-mint{background:#8ff0c8}.galeri .foto.placeholder.w-oranye{background:#ffc38a}
 .sheet-foto{width:100%;max-height:52dvh;object-fit:contain;border:3px solid #141414;background:#141414;display:block}
+video.sheet-foto{max-height:62dvh}
 </style>
 <script>
-/* Galeri shared: foto di server (Cloudflare KV) tampil di semua HP.
-   Foto lama di IndexedDB perangkat ini otomatis diunggah ke server. */
+/* Galeri shared: foto & video di server (Cloudflare KV) tampil di semua HP.
+   Foto/video lama di IndexedDB perangkat ini otomatis diunggah ke server. */
 (function(){
 'use strict';
 const grid=document.querySelector('#galeri'),btn=document.querySelector('#btnTambahFoto'),
  inp=document.querySelector('#inputFoto');
 if(!grid||!btn||!inp)return;
 const API=(location.hostname.endsWith('github.io')?'/kelas':'')+'/api/galeri';
-let serverFoto=[],lokalFoto=[],serverAktif=false;
+let serverFoto=[],lokalFoto=[],serverAktif=false;const urlLokal={};
 let dbP=null;
 function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{
  const r=indexedDB.open('fluentf-galeri',1);
@@ -2214,25 +2216,37 @@ const ambilLokal=()=>tx('readonly',st=>st.getAll());
 const simpanLokal=f=>tx('readwrite',st=>st.add(f));
 const hapusLokal=id=>tx('readwrite',st=>st.delete(id));
 function escG(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function srcLokal(f){
+ if(f.data)return f.data;
+ if(f.blob){if(!urlLokal[f.id])urlLokal[f.id]=URL.createObjectURL(f.blob);return urlLokal[f.id]}
+ return ''}
 function render(){
  const items=[
-  ...serverFoto.map(f=>({kunci:'s:'+f.id,src:API+'?id='+encodeURIComponent(f.id),ts:f.ts||0})),
-  ...lokalFoto.map(f=>({kunci:'l:'+f.id,src:f.data,ts:f.ts||0}))
+  ...serverFoto.map(f=>({kunci:'s:'+f.id,src:API+'?id='+encodeURIComponent(f.id),ts:f.ts||0,jenis:f.jenis||'foto'})),
+  ...lokalFoto.map(f=>({kunci:'l:'+f.id,src:srcLokal(f),ts:f.ts||0,jenis:f.jenis||'foto'}))
  ].sort((a,b)=>b.ts-a.ts);
- grid.innerHTML=items.length?items.map(f=>
-  '<div class="foto" data-foto-kunci="'+escG(f.kunci)+'" role="button" tabindex="0" aria-label="Lihat foto">'+
-  '<img src="'+escG(f.src)+'" alt="Foto galeri Class F" loading="lazy">'+
-  '<button type="button" class="hapusFoto" data-hapus-foto="'+escG(f.kunci)+'" aria-label="Hapus foto">×</button></div>').join('')
-  :'<div class="galeri-kosong">Belum ada foto.<br>Ketuk “＋ Tambah Foto” untuk memasukkan foto kebersamaan Class F.</div>';
+ grid.innerHTML=items.length?items.map(f=>{
+  const video=f.jenis==='video',label=video?'video':'foto';
+  const media=video
+   ?'<video src="'+escG(f.src)+'" muted playsinline preload="metadata"></video><span class="tandaVideo">▶ Video</span>'
+   :'<img src="'+escG(f.src)+'" alt="Foto galeri Class F" loading="lazy">';
+  return '<div class="foto" data-foto-kunci="'+escG(f.kunci)+'" data-jenis="'+label+'" role="button" tabindex="0" aria-label="Lihat '+label+'">'+media+
+  '<button type="button" class="hapusFoto" data-hapus-foto="'+escG(f.kunci)+'" data-jenis="'+label+'" aria-label="Hapus '+label+'">×</button></div>'}).join('')
+  :'<div class="galeri-kosong">Belum ada foto atau video.<br>Ketuk “＋ Tambah Foto / Video” untuk memasukkan kebersamaan Class F.</div>';
 }
 async function muatLokal(){
- try{lokalFoto=((await ambilLokal())||[]).filter(f=>f&&typeof f.data==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.data))}catch(e){lokalFoto=[]}
+ try{ lokalFoto=((await ambilLokal())||[]).filter(f=>f&&((typeof f.data==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.data))||(f.blob&&typeof f.blob==='object')))}catch(e){lokalFoto=[]}
+}
+async function unggahBlob(blob,nama,mime){
+ const r=await fetch(API+'?nama='+encodeURIComponent(nama||''),{method:'POST',
+  headers:{'Content-Type':mime||blob.type||'application/octet-stream'},body:blob});
+ if(!r.ok){let pesan='';try{pesan=(await r.json()).error||''}catch(e){}
+  throw new Error(pesan||('unggah '+r.status))}
+ return r.json();
 }
 async function unggah(data,nama){
- const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({data:data,nama:nama||''})});
- if(!r.ok)throw new Error('unggah '+r.status);
- return r.json();
+ const blob=await (await fetch(data)).blob();
+ return unggahBlob(blob,nama,'image/jpeg');
 }
 async function muatServer(){
  const r=await fetch(API,{cache:'no-store'});
@@ -2248,7 +2262,10 @@ async function muat(){
   if(await muatServer()){
    /* pindahkan foto lama perangkat ini ke server supaya tampil di HP lain */
    for(const f of [...lokalFoto]){
-    try{await unggah(f.data,f.nama);await hapusLokal(f.id)}catch(e){break}
+    try{
+     if(f.blob)await unggahBlob(f.blob,f.nama,f.mime||f.blob.type);
+     else await unggah(f.data,f.nama);
+     await hapusLokal(f.id)}catch(e){break}
    }
    await muatLokal();await muatServer();
   }
@@ -2266,35 +2283,65 @@ function kompres(file){return new Promise((res,rej)=>{
  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('gambar tidak bisa dibaca'))};
  img.src=url})}
 btn.addEventListener('click',()=>inp.click());
+function mimeVideo(f){
+ if(f.type)return f.type;
+ const ext=(f.name.split('.').pop()||'').toLowerCase();
+ return {mp4:'video/mp4',m4v:'video/x-m4v',mov:'video/quicktime',webm:'video/webm','3gp':'video/3gpp'}[ext]||''}
 inp.addEventListener('change',async()=>{
- const files=[...inp.files].filter(f=>f.type.startsWith('image/')&&f.size<=25*1024*1024).slice(0,50);inp.value='';
- if(!files.length)return;btn.disabled=true;
- let ok=0,keServer=0;
- for(const f of files){btn.textContent='Mengunggah foto '+(ok+1)+' dari '+files.length+'…';
-  try{const data=await kompres(f);
-   try{await unggah(data,f.name);keServer++}
-   catch(e){await simpanLokal({data:data,nama:f.name,ts:Date.now()+ok})}
-   ok++}catch(e){}}
- btn.disabled=false;btn.textContent='＋ Tambah Foto';await muat();
- if(typeof toast==='function')toast(ok?(keServer===ok?ok+' foto ditambahkan, tampil di semua HP':ok+' foto ditambahkan di perangkat ini'):'Foto gagal ditambahkan')});
-async function hapus(kunci){
- if(!confirm('Yakin ingin menghapus foto?'))return;
+ const dipilih=[...inp.files];inp.value='';
+ const files=dipilih.filter(f=>{
+  if(f.type.startsWith('image/'))return f.size<=25*1024*1024;
+  return !!mimeVideo(f)&&f.size<=24*1024*1024;
+ }).slice(0,50);
+ if(!files.length){
+  if(dipilih.length&&typeof toast==='function')
+   toast('Tidak ada yang bisa ditambahkan. Video maks 24 MB, format MP4/WebM/MOV.');
+  return}
+ btn.disabled=true;
+ let ok=0,keServer=0,gagal=0,pesanGagal='';
+ for(const f of files){
+  const video=!!mimeVideo(f)&&!f.type.startsWith('image/');
+  btn.textContent='Mengunggah '+(video?'video':'foto')+' '+(ok+gagal+1)+' dari '+files.length+'…';
+  try{
+   if(video){
+    try{await unggahBlob(f,f.name,mimeVideo(f));keServer++}
+    catch(e){
+     if(/terlalu besar|tidak didukung/.test(e.message))throw e;
+     await simpanLokal({blob:f,jenis:'video',mime:mimeVideo(f),nama:f.name,ts:Date.now()+ok})}
+   }else{
+    const data=await kompres(f);
+    try{await unggah(data,f.name);keServer++}
+    catch(e){await simpanLokal({data:data,jenis:'foto',nama:f.name,ts:Date.now()+ok})}
+   }
+   ok++;
+  }catch(e){gagal++;pesanGagal=e.message||''}
+ }
+ btn.disabled=false;btn.textContent='＋ Tambah Foto / Video';await muat();
+ if(typeof toast==='function'){
+  if(ok&&!gagal)toast(keServer===ok?ok+' foto/video ditambahkan, tampil di semua HP':ok+' foto/video ditambahkan di perangkat ini');
+  else if(ok)toast(ok+' ditambahkan, '+gagal+' gagal'+(pesanGagal?': '+pesanGagal:''));
+  else toast(pesanGagal||'Gagal menambahkan foto/video')}});
+async function hapus(kunci,jenis){
+ if(!confirm(jenis==='video'?'Yakin ingin menghapus video?':'Yakin ingin menghapus foto?'))return;
  try{
   if(kunci.startsWith('s:'))await fetch(API+'?id='+encodeURIComponent(kunci.slice(2)),{method:'DELETE'});
   else await hapusLokal(+kunci.slice(2));
  }catch(e){}
  if(window.__closeSheet)window.__closeSheet();await muat();
- if(typeof toast==='function')toast('Foto dihapus')}
+ if(typeof toast==='function')toast(jenis==='video'?'Video dihapus':'Foto dihapus')}
 document.addEventListener('click',e=>{
  const del=e.target.closest('[data-hapus-foto]');
- if(del){e.stopPropagation();hapus(del.dataset.hapusFoto);return}
+ if(del){e.stopPropagation();hapus(del.dataset.hapusFoto,del.dataset.jenis);return}
  if(e.target.closest('[data-sheet-tambah-foto]')){
   if(window.__closeSheet)window.__closeSheet();setTimeout(()=>inp.click(),80);return}
  const el=e.target.closest('#galeri .foto[data-foto-kunci]');if(!el||!window.__openSheet)return;
- const img=el.querySelector('img');if(!img)return;
- window.__openSheet('<h3>Foto Class F</h3><img class="sheet-foto" src="'+escG(img.getAttribute('src'))+'" alt="Foto galeri Class F">'+
-  '<div class="sheet-btns"><button type="button" data-sheet-tambah-foto>＋ Tambah Foto</button>'+
-  '<button type="button" class="alt" data-hapus-foto="'+escG(el.dataset.fotoKunci)+'">Hapus Foto</button>'+
+ const media=el.querySelector('img,video');if(!media)return;
+ const video=el.dataset.jenis==='video',src=escG(media.getAttribute('src'));
+ window.__openSheet('<h3>'+(video?'Video':'Foto')+' Class F</h3>'+
+  (video?'<video class="sheet-foto" src="'+src+'" controls autoplay playsinline></video>'
+        :'<img class="sheet-foto" src="'+src+'" alt="Foto galeri Class F">')+
+  '<div class="sheet-btns"><button type="button" data-sheet-tambah-foto>＋ Tambah Foto / Video</button>'+
+  '<button type="button" class="alt" data-hapus-foto="'+escG(el.dataset.fotoKunci)+'" data-jenis="'+(video?'video':'foto')+'">Hapus '+(video?'Video':'Foto')+'</button>'+
   '<button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
 grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){
  const el=e.target.closest('.foto[data-foto-kunci]');if(el){e.preventDefault();el.click()}}});
