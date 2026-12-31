@@ -538,16 +538,11 @@ a{transition:color .15s ease}
 </style>
 
 <style id="scrollfix-pwa">
-/* stiker/FAB tidak menutupi konten + tombol pasang PWA */
+/* stiker/FAB tidak menutupi konten */
 #fab{transition:transform .32s cubic-bezier(.2,.9,.3,1),opacity .25s ease}
 #fab.fab-hide{transform:translateY(96px);opacity:0;pointer-events:none}
 .toast{pointer-events:none}
 .toast.on{pointer-events:auto}
-#installBtn{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:75;
-border:1px solid rgba(232,200,119,.7);background:rgba(12,11,17,.92);color:#e8c877;border-radius:999px;
-padding:13px 20px;font-weight:800;font-size:14px;cursor:pointer;backdrop-filter:blur(12px);
-box-shadow:0 22px 42px -18px rgba(0,0,0,.75);display:none}
-#installBtn.on{display:block;animation:fabin .4s cubic-bezier(.2,1.6,.4,1)}
 @media(max-width:760px){
  .stiker{top:auto;bottom:14px;right:14px;font-size:10px;padding:7px 13px}
  .hero{padding-bottom:52px}
@@ -1104,11 +1099,10 @@ const AKSI={beranda:['● Jadwal Hari Ini',()=>keTab('jadwal')],
  materi:['⌕ Cari Materi',()=>document.querySelector('#cariMateri').focus()],
  kelas:['⌕ Cari Anggota',()=>{document.querySelector('#cariAnggota').focus();
    document.querySelector('#daftarAnggota').scrollIntoView({behavior:'smooth'})}],
- galeri:['＋ Tambah Foto',()=>{const b=document.querySelector('#btnTambahFoto');if(b)b.click()}],
  chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
 function syncFab(){const on=document.querySelector('.view.on');
  const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
- fab.classList.toggle('hide',id==='chat');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
+ fab.classList.toggle('hide',id==='chat'||id==='galeri');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
  fab.onclick=()=>a[1]()}
 document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go],[data-menu-tab]'))setTimeout(syncFab,30)});
@@ -1594,21 +1588,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  });
  });
 }
-/* tombol Pasang aplikasi bila browser menawarkan install */
-var deferred=null;
-var btn=document.createElement('button');
-btn.type='button';btn.id='installBtn';btn.textContent='⬇ Pasang aplikasi';
-btn.setAttribute('aria-label','Pasang aplikasi ke layar utama');
-document.body.appendChild(btn);
-addEventListener('beforeinstallprompt',function(e){
- e.preventDefault();deferred=e;btn.classList.add('on');
-});
-btn.onclick=function(){
- if(!deferred)return;
- deferred.prompt();
- deferred.userChoice.then(function(){deferred=null;btn.classList.remove('on')});
-};
-addEventListener('appinstalled',function(){btn.classList.remove('on');deferred=null});
+/* cegah prompt install bawaan browser muncul */
+addEventListener('beforeinstallprompt',function(e){e.preventDefault()});
 })();
 </script>
 
@@ -1633,7 +1614,6 @@ addEventListener('scroll',function(){
  nav#navBawah,nav.bottom{bottom:var(--navlift)!important;z-index:300!important}
  #fab{bottom:calc(84px + var(--navlift) + env(safe-area-inset-bottom))!important}
  .toast{bottom:calc(96px + var(--navlift) + env(safe-area-inset-bottom))!important}
- #installBtn{bottom:calc(84px + var(--navlift) + env(safe-area-inset-bottom))!important}
  body{padding-bottom:calc(110px + var(--navlift))!important}
 }
 </style>
@@ -1819,12 +1799,10 @@ function escG(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&l
 async function render(){
  let list=[];try{list=(await ambilSemua())||[]}catch(e){}
  list.sort((a,b)=>b.ts-a.ts);
- const placeholder=[['Praktikum lab','w-biru'],['Buka bersama','w-mint'],['Study tour','w-oranye'],['Wisuda nanti','w-pink']];
  grid.innerHTML=list.map(f=>
   '<div class="foto" data-foto-id="'+f.id+'" role="button" tabindex="0" aria-label="Lihat foto">'+
   '<img src="'+f.data+'" alt="Foto galeri Class F" loading="lazy">'+
-  '<button type="button" class="hapusFoto" data-hapus-foto="'+f.id+'" aria-label="Hapus foto">×</button></div>').join('')
-  +placeholder.map(([t,w])=>'<div class="foto placeholder '+w+'" data-placeholder="'+t+'" role="button" tabindex="0">'+t+'</div>').join('');
+  '<button type="button" class="hapusFoto" data-hapus-foto="'+f.id+'" aria-label="Hapus foto">×</button></div>').join('');
  if(info)info.textContent=list.length?list.length+' foto tersimpan di HP/browser ini.':'Foto tersimpan di HP/browser ini.';
  return list}
 function kompres(file){return new Promise((res,rej)=>{
@@ -1853,11 +1831,6 @@ document.addEventListener('click',async e=>{
  if(del){e.stopPropagation();hapus(+del.dataset.hapusFoto);return}
  if(e.target.closest('[data-sheet-tambah-foto]')){
   if(window.__closeSheet)window.__closeSheet();setTimeout(()=>inp.click(),80);return}
- const ph=e.target.closest('#galeri .foto[data-placeholder]');
- if(ph&&window.__openSheet){window.__openSheet('<h3>'+escG(ph.dataset.placeholder)+'</h3>'+
-  '<p class="sheet-meta">Class F — S1 Pendidikan Bahasa Inggris</p>'+
-  '<div class="sheet-btns"><button type="button" data-sheet-tambah-foto>＋ Tambah Foto</button>'+
-  '<button type="button" class="alt" data-sheet-close>Tutup</button></div>');return}
  const el=e.target.closest('#galeri .foto[data-foto-id]');if(!el)return;
  const list=await ambilSemua().catch(()=>[]),f=(list||[]).find(x=>x.id===+el.dataset.fotoId);
  if(!f||!window.__openSheet)return;
