@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kelas F — Fantastic Class 2026</title>
-<meta name="description" content="Website Kelas F: jadwal kuliah, tugas, materi, kalender akademik, dan kalkulator IPK.">
+<meta name="description" content="Website Kelas F: jadwal kuliah, materi, kalender akademik.">
 <meta name="theme-color" content="#fff6e5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
@@ -68,7 +68,7 @@ th{background:var(--kuning);font-family:var(--font);font-size:13px;text-transfor
 .foto{border:var(--bd);box-shadow:var(--sh2);aspect-ratio:4/3;display:grid;place-items:center;font-family:var(--font);text-align:center;padding:10px}
 .selesai .judul{text-decoration:line-through;opacity:.55}
 .kosong{border:3px dashed var(--tinta);padding:18px;text-align:center;font-weight:800;background:#ffffff88}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--putih);border-top:var(--bd);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--putih);border-top:var(--bd);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{background:none;border:0;border-right:2px solid var(--tinta);padding:9px 2px 8px;font-weight:900;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button:last-child{border-right:0}
 nav button .ikon{font-size:19px;line-height:1}
@@ -98,16 +98,16 @@ footer{text-align:center;font-weight:700;font-size:13px;padding:10px 14px 4px}
 /* variasi per tab, anti monoton */
 .item,.kartu,.orang,.foto{transition:transform .16s ease,box-shadow .16s ease}
 .item:hover,.orang:hover,.foto:hover{transform:translate(-2px,-2px) rotate(-.4deg);box-shadow:8px 8px 0 var(--tinta)}
-#v-jadwal .hero{background:var(--biru)}#v-tugas .hero{background:var(--pink)}
-#v-materi .hero{background:var(--mint)}#v-kelas .hero{background:var(--oranye)}#v-ipk .hero{background:var(--ungu)}
+#v-jadwal .hero{background:var(--biru)}
+#v-materi .hero{background:var(--mint)}#v-kelas .hero{background:var(--oranye)}
 #v-jadwal .hero .stiker{background:var(--kuning);transform:rotate(-4deg)}
-#v-tugas .hero .stiker{background:var(--biru)}#v-materi .hero .stiker{background:var(--pink)}
-#v-kelas .hero .stiker{background:var(--mint)}#v-ipk .hero .stiker{background:var(--kuning)}
+#v-materi .hero .stiker{background:var(--pink)}
+#v-kelas .hero .stiker{background:var(--mint)}
 #jadwalIsi{position:relative}
 #jadwalIsi .item{border-left:14px solid var(--kuning)}
 #jadwalIsi .item:nth-child(even){border-left-color:var(--pink);transform:rotate(.35deg)}
-#daftarTugas .item:nth-child(odd){transform:rotate(-.35deg)}
-#daftarTugas .item:nth-child(even){background:#fff0f4}
+
+
 #daftarMateri .item:nth-child(3n+1){background:#eaf7ff}
 #daftarMateri .item:nth-child(3n+2){background:#eafff3;transform:rotate(.3deg)}
 #daftarMateri .item:nth-child(3n){background:#fff4e0}
@@ -118,7 +118,7 @@ footer{text-align:center;font-weight:700;font-size:13px;padding:10px 14px 4px}
 .galeri .foto{aspect-ratio:auto}
 .galeri .foto:nth-child(odd){grid-row:span 11}.galeri .foto:nth-child(even){grid-row:span 14}
 .galeri .foto:nth-child(3n){grid-row:span 17;transform:rotate(-1deg)}
-#v-ipk .besar{background:var(--tinta);color:var(--kuning);display:inline-block;padding:6px 18px;box-shadow:var(--sh2);transform:rotate(-1.5deg);margin-bottom:10px}
+
 #pengumuman .item:nth-child(odd){transform:rotate(-.4deg)}
 #linkPenting .item:nth-child(even){background:#eaf7ff}
 .chips button{transition:transform .12s ease}.chips button:hover{transform:translateY(-2px) rotate(-1deg)}
@@ -307,8 +307,8 @@ backdrop-filter:blur(10px);font-weight:800;letter-spacing:1.6px;font-size:11px;p
 .w-oranye{border-top-color:#e0a55c}.w-ungu{border-top-color:#b394dd}
 .item:hover,.orang:hover,.foto:hover{transform:translateY(-4px);box-shadow:0 30px 48px -30px rgba(40,32,10,.55)}
 #jadwalIsi .item{border-left:5px solid var(--gold)}
-#jadwalIsi .item:nth-child(even),#daftarTugas .item,#daftarMateri .item,.anggota .orang{transform:none}
-#daftarTugas .item:nth-child(even),#daftarMateri .item:nth-child(n){background:rgba(255,255,255,.8)}
+#jadwalIsi .item:nth-child(even),
+
 .badge{border:1px solid rgba(201,162,75,.55);border-radius:999px;background:#fbf3dd;font-weight:700}
 .badge.merah{background:#fbe3e3;border-color:#e2a1a1;color:#8c2b2b}.badge.hijau{background:#e2f4ea;border-color:#9fd3b6}
 .btn{background:linear-gradient(120deg,#f0d79a,var(--gold2) 55%,var(--gold));border:0;border-radius:999px;box-shadow:0 16px 32px -14px rgba(201,162,75,.8);
@@ -328,7 +328,7 @@ th{background:var(--noir);color:var(--gold2);font-family:var(--body);letter-spac
 td{border-color:rgba(20,18,28,.09)}
 .avatar{border:0;background:radial-gradient(circle at 32% 26%,#fff3d0,#e8c877 58%,#a37f2c);color:#1a1405;font-family:var(--serif2);box-shadow:0 14px 26px -14px rgba(120,90,20,.7)}
 .kosong{border:1.5px dashed rgba(201,162,75,.6);border-radius:18px;background:rgba(255,255,255,.5)}
-#v-ipk .besar{background:none;color:var(--gold);box-shadow:none;transform:none;font-family:var(--serif2)}
+
 /* nav desktop gelap, sheet/fab/toast/menu/chat */
 @media(min-width:900px){
  nav{background:rgba(12,11,17,.94);border-right:1px solid rgba(232,200,119,.3);backdrop-filter:blur(14px)}
@@ -626,9 +626,9 @@ main{padding-top:60px;margin:0 auto}
 body{background:#fff6e5!important;background-image:radial-gradient(#1414142e 1.6px,transparent 1.7px)!important;background-size:22px 22px!important;color:#141414!important}
 h1,h2,h3,.besar{font-family:"Arial Black","Segoe UI",system-ui,sans-serif!important;color:#141414!important;text-transform:uppercase;letter-spacing:0!important}
 .hero{background:#ffd23f!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:7px 7px 0 #141414!important}
-#v-jadwal .hero{background:#7cc7ff!important}#v-tugas .hero{background:#ff8fab!important}
+#v-jadwal .hero{background:#7cc7ff!important}
 #v-materi .hero{background:#8ff0c8!important}#v-kelas .hero{background:#ffb35c!important}
-#v-ipk .hero{background:#c9a7ff!important}#v-chat .hero{background:#7cc7ff!important}
+#v-chat .hero{background:#7cc7ff!important}
 .hero h1{font-size:clamp(36px,9vw,68px)!important;line-height:1.02!important}
 .hero h1 .hl,.hero h1 em{background:#ff8fab!important;color:#141414!important;border:3px solid #141414!important;border-radius:0!important;box-shadow:4px 4px 0 #141414!important;padding:0 10px;display:inline-block;transform:rotate(-1.5deg);font-style:normal}
 .hero p,.hero .lede,.eyebrow,.hero-meta{color:#141414!important}
@@ -689,7 +689,7 @@ nav.bottom button{color:#141414!important}nav.bottom button[aria-current="page"]
 <style id="nav-awal">
 /* NAV AWAL: bottom bar HP, sidebar desktop, tanpa tombol Menu radial */
 #menuBtn,#radial,#radialBack{display:none!important}
-nav#navBawah{display:grid!important;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fffdf7;border-top:3px solid #141414;padding-bottom:env(safe-area-inset-bottom)}
+nav#navBawah{display:grid!important;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fffdf7;border-top:3px solid #141414;padding-bottom:env(safe-area-inset-bottom)}
 nav#navBawah button{position:relative;background:none;border:0;border-right:2px solid #141414;color:#141414;padding:8px 1px 7px;font-weight:900;font-size:10.5px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;white-space:nowrap}
 nav#navBawah button:last-child{border-right:0}
 nav#navBawah button .ikon{font-size:18px;line-height:1}
@@ -722,23 +722,22 @@ main{padding-top:16px!important}
   <div class="hero-grid"><div class="hero-copy">
    <p class="eyebrow">S1 Pendidikan Bahasa Inggris · Untirta</p>
    <h1>Kelas <span class="hl">F</span><br>Fantastic Class<br>2026.</h1>
-   <p id="heroSub">Jadwal kuliah, tugas, materi, dan kalender akademik dalam satu tempat. Buka, cek, beres.</p>
+   <p id="heroSub">Jadwal kuliah, materi, dan kalender akademik dalam satu tempat. Buka, cek, beres.</p>
    <div class="baris" style="max-width:520px">
     <button class="btn" data-go="jadwal">Jadwal Kuliah</button>
-    <button class="btn biru" data-go="tugas">Cek Tugas</button>
+    <button class="btn biru" data-go="materi">Lihat Materi</button>
    </div>
    <p class="hero-meta">41 anggota · 10 mata kuliah · Rabu libur</p>
   </div>
-  <div class="book-wrap" aria-hidden="true"><span class="glass-chip gc1">JADWAL</span><span class="glass-chip gc2">IPK · TUGAS</span>
+  <div class="book-wrap" aria-hidden="true"><span class="glass-chip gc1">JADWAL</span><span class="glass-chip gc2">MATERI</span>
    <div class="book" id="heroBook"><div class="cover"></div><div class="page l"></div><div class="page r"></div><div class="emblem">F</div></div>
    <div class="book-shadow"></div>
   </div></div>
  </div>
- <div class="marquee" aria-hidden="true"><span>KELAS F ★ JADWAL ★ TUGAS ★ MATERI ★ UTS ★ UAS ★ IPK ★ KELAS F ★ JADWAL ★ TUGAS ★ MATERI ★ UTS ★ UAS ★ IPK ★&nbsp;</span></div>
+ <div class="marquee" aria-hidden="true"><span>KELAS F ★ JADWAL ★ MATERI ★ UTS ★ UAS ★ KELAS F ★ JADWAL ★ MATERI ★ UTS ★ UAS ★&nbsp;</span></div>
  <div class="grid">
   <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div></div>
   <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
-  <div class="kartu w-biru"><h2>Deadline terdekat</h2><div id="deadlineDekat"></div></div>
   <div class="kartu w-mint"><h2>Link penting</h2><div id="linkPenting"></div></div>
  </div>
 </section>
@@ -753,29 +752,6 @@ main{padding-top:16px!important}
   <thead><tr><th>Mata kuliah</th><th>Dosen</th><th>SKS</th><th>Ruang</th><th>Waktu</th></tr></thead>
   <tbody id="tabelMatkul"></tbody></table></div>
   <p class="meta" id="totalSks"></p></div>
-</section>
-
-<!-- TUGAS -->
-<section class="view" id="v-tugas">
- <div class="hero"><div class="stiker">DEADLINE!</div><h1 style="font-size:clamp(32px,8vw,56px)">Tugas &amp; Deadline</h1>
- <p>Tugas, makalah, presentasi. Tambah, centang, hapus, tersimpan di browser ini.</p></div>
- <div class="grid">
-  <form class="kartu w-kuning" id="formTugas"><h2>Tambah tugas</h2>
-   <label>Judul tugas<input id="tJudul" required placeholder="cth. Makalah bab 3"></label>
-   <div class="baris">
-    <label>Mata kuliah<select id="tMatkul"></select></label>
-    <label>Jenis<select id="tJenis"><option>Tugas</option><option>Makalah</option><option>Presentasi</option><option>Kuis</option><option>Praktikum</option><option>Lainnya</option></select></label>
-   </div>
-   <label>Deadline<input type="datetime-local" id="tDeadline" required></label>
-   <button class="btn pink" type="submit" style="width:100%">Tambah Tugas</button>
-  </form>
-  <div class="kartu"><h2>Daftar tugas</h2>
-   <div class="chips" id="chipTugas">
-    <button data-f="semua" class="on">Semua</button><button data-f="belum">Belum</button><button data-f="selesai">Selesai</button>
-   </div>
-   <div id="daftarTugas"></div>
-  </div>
- </div>
 </section>
 
 <!-- MATERI -->
@@ -798,29 +774,6 @@ main{padding-top:16px!important}
  <div class="kartu w-biru" style="margin-bottom:16px"><h2>Kalender akademik</h2><div id="kalender"></div></div>
  <div class="kartu"><h2>Galeri</h2><div class="galeri" id="galeri"></div>
   <p class="meta">Foto kebersamaan ada di Instagram kelas: <a href="https://www.instagram.com/fantasticclass2026" target="_blank" rel="noopener"><b>@fantasticclass2026</b></a>. Placeholder ini diganti foto asli setelah IG terhubung.</p></div>
-</section>
-
-<!-- IPK -->
-<section class="view" id="v-ipk">
- <div class="hero"><div class="stiker">HITUNG IPK</div><h1 style="font-size:clamp(32px,8vw,56px)">Kalkulator IPK</h1>
- <p>Masukkan mata kuliah, SKS, dan nilai huruf. IP semester langsung keluar.</p></div>
- <div class="grid">
-  <form class="kartu w-mint" id="formIpk"><h2>Tambah mata kuliah</h2>
-   <label>Mata kuliah<input id="iNama" required placeholder="cth. Kalkulus"></label>
-   <div class="baris">
-    <label>SKS<input id="iSks" type="number" min="1" max="6" value="3" required></label>
-    <label>Nilai<select id="iNilai"><option>A</option><option>AB</option><option>B</option><option>BC</option><option>C</option><option>D</option><option>E</option></select></label>
-   </div>
-   <button class="btn" type="submit" style="width:100%">Tambah</button>
-   <button class="btn putih" type="button" id="ipkContoh" style="width:100%;margin-top:10px">Isi contoh semester</button>
-  </form>
-  <div class="kartu w-kuning"><h2>IP semester</h2>
-   <div class="besar" id="ipHasil">0.00</div>
-   <p class="meta" id="ipMeta">Belum ada mata kuliah.</p>
-   <div id="daftarIpk"></div>
-   <button class="btn pink kecil" id="ipkReset" type="button">Reset semua</button>
-  </div>
- </div>
 </section>
 
 <!-- CHAT AI -->
@@ -858,7 +811,6 @@ const CONFIG={
  semester:"",
  pengumuman:[
   {judul:"Selamat datang di Kelas F",isi:"Website kelas ini masih memakai data contoh. Ganti jadwal, anggota, dan link di objek CONFIG.",tag:"Info"},
-  {judul:"Cek deadline tiap hari",isi:"Tugas, makalah, dan presentasi yang belum selesai muncul di tab Tugas.",tag:"Pengingat"},
   {judul:"UTS dan UAS",isi:"Tanggal contoh ada di Kalender Akademik, tab Kelas. Sesuaikan dengan kalender kampus.",tag:"Akademik"}
  ],
  jadwal:{
@@ -870,12 +822,12 @@ const CONFIG={
   "Sabtu":[]
  },
  materi:[
-  {judul:"Intensive Reading — materi & tugas",matkul:"Intensive Reading",jenis:"Materi",catatan:"Koordinator: There. Cek assignment channel WA."},
-  {judul:"Intensive Listening — materi & tugas",matkul:"Intensive Listening",jenis:"Materi",catatan:"Koordinator: Dewi Aini. Kelas di Language Lab."},
-  {judul:"Basic English Grammar — materi & tugas",matkul:"Basic English Grammar",jenis:"Materi",catatan:"Koordinator: Tri Dewi."},
-  {judul:"Survival Speaking — materi & tugas",matkul:"Survival Speaking",jenis:"Materi",catatan:"Koordinator: Lily."},
-  {judul:"Digital Information and Technology — materi & tugas",matkul:"Digital Information and Technology",jenis:"Materi",catatan:"Koordinator: Khadijah."},
-  {judul:"Landasan Pendidikan — materi & tugas",matkul:"Landasan Pendidikan",jenis:"Materi",catatan:"Koordinator: Nala."}
+  {judul:"Intensive Reading — materi",matkul:"Intensive Reading",jenis:"Materi",catatan:"Koordinator: There. Cek assignment channel WA."},
+  {judul:"Intensive Listening — materi",matkul:"Intensive Listening",jenis:"Materi",catatan:"Koordinator: Dewi Aini. Kelas di Language Lab."},
+  {judul:"Basic English Grammar — materi",matkul:"Basic English Grammar",jenis:"Materi",catatan:"Koordinator: Tri Dewi."},
+  {judul:"Survival Speaking — materi",matkul:"Survival Speaking",jenis:"Materi",catatan:"Koordinator: Lily."},
+  {judul:"Digital Information and Technology — materi",matkul:"Digital Information and Technology",jenis:"Materi",catatan:"Koordinator: Khadijah."},
+  {judul:"Landasan Pendidikan — materi",matkul:"Landasan Pendidikan",jenis:"Materi",catatan:"Koordinator: Nala."}
  ],
  anggota:["Anggun Riznada Via Al Fath","Theresya Nibenia Bate'e","Tri Dewi Utami","Junesya Milhatun Nikmah","Nissa Aulia Rahmah","Iin Fitriyani","Nahdya Unais","Ghiyatussuci Rulyani","Dewi Qurotul Aini","Lista Lestari","Gibran Radithya Irawan","Ezarudin Afdan","Erlangga Maulana Yusup","Raisya Fibrila Purwitasari","Siti Khodijah","Intan Nuraeni","Mellany Savitri","Dinda Rofifah Assila","Nur Amelia Fajar Solehah","Moh Azzahid Abid Al Arif","Muhammad Restu Saputra","Qurotul Uyuna","Aofa Dimas Muntohar","Siti Raisya Mulya","Nurul Aulia Urrohmah","Madinah","Nayla Hoqikah","Nurifa Az Zhykra Mahalani","Queena Azzahra Purnama","Dwi Putra Rahadi","Muhammad Al Fachri","Diana Okta Febriyani","Nabilah Carissa Azzahra","Aghata Belva Verina","Chika Zulhuda","Muhammad Indra Nurhadi","Adhika Tiara","Alma Alfiana","Naila Agustin","Citra Rosmawati Pangaribuan","Ajeng Avril Latifah"],
  struktur:[
@@ -915,11 +867,11 @@ const ambil=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
 const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const WARNA=["w-kuning","w-pink","w-biru","w-mint","w-oranye","w-ungu"];
-$("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+". Jadwal kuliah, tugas, materi, dan kalender akademik dalam satu tempat.";
+$("#heroSub").textContent=CONFIG.namaKelas+" — "+CONFIG.prodi+", "+CONFIG.universitas+". Jadwal kuliah, materi, dan kalender akademik dalam satu tempat.";
 $("#kelasSub").textContent="Anggota, struktur kelas, kalender akademik, dan galeri "+CONFIG.namaKelas+".";
 $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
-const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["tugas","✓","Tugas"],["materi","▤","Materi"],["kelas","◉","Kelas"],["ipk","★","IPK"],["chat","✦","Chat AI"]];
+const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▤","Materi"],["kelas","◉","Kelas"],["chat","✦","Chat AI"]];
 $("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
 function keTab(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
@@ -929,7 +881,7 @@ const hariIni=HARI[new Date().getDay()];
 $("#hariIniJudul").textContent="Kuliah "+hariIni;
 function kartuMatkul(m){return `<div class="item"><div class="atas"><span class="judul">${esc(m.matkul)}</span><span class="badge">${m.sks} SKS</span></div><div class="meta">${esc(m.mulai)}–${esc(m.selesai)} • ${esc(m.ruang)}<br>Dosen: ${esc(m.dosen)}</div></div>`}
 const kuliahHariIni=CONFIG.jadwal[hariIni]||[];
-$("#hariIni").innerHTML=kuliahHariIni.length?kuliahHariIni.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada kuliah ${esc(hariIni)}. Istirahat, atau cicil tugas.</div>`;
+$("#hariIni").innerHTML=kuliahHariIni.length?kuliahHariIni.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada kuliah ${esc(hariIni)}. Istirahat yang cukup.</div>`;
 $("#pengumuman").innerHTML=CONFIG.pengumuman.map(p=>`<div class="item"><div class="atas"><span class="judul">${esc(p.judul)}</span><span class="badge">${esc(p.tag)}</span></div><div class="meta">${esc(p.isi)}</div></div>`).join("");
 $("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&l.url!=="#"?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
 /* jadwal */
@@ -942,43 +894,6 @@ renderJadwal();
 const semuaMatkul=Object.entries(CONFIG.jadwal).flatMap(([h,arr])=>arr.map(m=>({...m,hari:h})));
 $("#tabelMatkul").innerHTML=semuaMatkul.map(m=>`<tr><td><b>${esc(m.matkul)}</b></td><td>${esc(m.dosen)}</td><td>${m.sks}</td><td>${esc(m.ruang)}</td><td>${esc(m.hari)} ${esc(m.mulai)}–${esc(m.selesai)}</td></tr>`).join("");
 $("#totalSks").textContent="Total beban: "+semuaMatkul.reduce((a,m)=>a+(+m.sks||0),0)+" SKS per minggu.";
-$("#tMatkul").innerHTML=[...new Set(semuaMatkul.map(m=>m.matkul))].concat(["Umum"]).map(m=>`<option>${esc(m)}</option>`).join("");
-/* tugas */
-let tugas=ambil("fluentf_tugas",null);
-if(!Array.isArray(tugas)){const besok=new Date(Date.now()+864e5);besok.setHours(23,59,0,0);
- tugas=[{id:Date.now(),judul:"(contoh) Makalah bab 1",matkul:"Umum",jenis:"Makalah",deadline:besok.toISOString().slice(0,16),selesai:false}];simpan("fluentf_tugas",tugas)}
-let filterTugas="semua";
-function sisaWaktu(dl){const ms=new Date(dl)-Date.now();if(isNaN(ms))return{teks:"",kelas:""};
- if(ms<0)return{teks:"lewat deadline",kelas:"merah"};
- const j=Math.floor(ms/36e5),h=Math.floor(j/24);
- if(h>=1)return{teks:h+" hari "+(j%24)+" jam lagi",kelas:h<=1?"merah":""};
- if(j>=1)return{teks:j+" jam lagi",kelas:"merah"};
- return{teks:Math.max(1,Math.floor(ms/6e4))+" menit lagi",kelas:"merah"}}
-function renderTugas(){
- const urut=[...tugas].sort((a,b)=>(a.selesai-b.selesai)||(new Date(a.deadline)-new Date(b.deadline)));
- const tampil=urut.filter(t=>filterTugas==="semua"||(filterTugas==="selesai")===!!t.selesai);
- $("#daftarTugas").innerHTML=tampil.length?tampil.map(t=>{const s=sisaWaktu(t.deadline);
-  return `<div class="item ${t.selesai?"selesai":""}"><div class="atas">
-   <input type="checkbox" data-centang="${t.id}" ${t.selesai?"checked":""} aria-label="Tandai selesai">
-   <span class="judul">${esc(t.judul)}</span><span class="badge">${esc(t.jenis)}</span>
-   ${t.selesai?'<span class="badge hijau">selesai</span>':`<span class="badge ${s.kelas}">${esc(s.teks)}</span>`}
-   <button class="btn kecil pink" data-hapus-tugas="${t.id}" type="button">Hapus</button></div>
-   <div class="meta">${esc(t.matkul)} • deadline ${esc(String(t.deadline).replace("T"," "))}</div></div>`}).join("")
-  :`<div class="kosong">Tidak ada tugas di filter ini. Aman.</div>`;
- const dekat=urut.filter(t=>!t.selesai).slice(0,3);
- $("#deadlineDekat").innerHTML=dekat.length?dekat.map(t=>{const s=sisaWaktu(t.deadline);
-  return `<div class="item"><div class="atas"><span class="judul">${esc(t.judul)}</span><span class="badge ${s.kelas}">${esc(s.teks)}</span></div><div class="meta">${esc(t.matkul)} • ${esc(t.jenis)}</div></div>`}).join("")
-  :`<div class="kosong">Semua tugas selesai. Mantap.</div>`;
-}
-$("#chipTugas").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filterTugas=b.dataset.f;$$("#chipTugas button").forEach(x=>x.classList.toggle("on",x===b));renderTugas()});
-$("#formTugas").addEventListener("submit",e=>{e.preventDefault();
- tugas.push({id:Date.now(),judul:$("#tJudul").value.trim(),matkul:$("#tMatkul").value,jenis:$("#tJenis").value,deadline:$("#tDeadline").value,selesai:false});
- simpan("fluentf_tugas",tugas);e.target.reset();renderTugas();toast("Tugas ditambahkan")});
-$("#daftarTugas").addEventListener("click",e=>{
- const c=e.target.closest("[data-centang]"),h=e.target.closest("[data-hapus-tugas]");
- if(c){const t=tugas.find(x=>x.id==c.dataset.centang);if(t)t.selesai=c.checked;simpan("fluentf_tugas",tugas);renderTugas()}
- if(h){tugas=tugas.filter(x=>x.id!=h.dataset.hapusTugas);simpan("fluentf_tugas",tugas);renderTugas();toast("Tugas dihapus")}});
-renderTugas();setInterval(renderTugas,60000);
 /* materi */
 function renderMateri(){const q=$("#cariMateri").value.trim().toLowerCase();
  const list=CONFIG.materi.filter(m=>!q||(m.judul+" "+m.matkul+" "+m.jenis).toLowerCase().includes(q));
@@ -1000,21 +915,6 @@ $("#kalender").innerHTML=[...CONFIG.kalender].sort((a,b)=>new Date(a.tanggal)-ne
  <span class="badge ${sisa<0?"":sisa<=14?"merah":"hijau"}">${sisa<0?"sudah lewat":sisa===0?"hari ini":sisa+" hari lagi"}</span></div>
  <div class="meta">${t.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div></div>`}).join("");
 $("#galeri").innerHTML=CONFIG.galeri.map((g,i)=>`<div class="foto ${WARNA[i%6]}">${esc(g)}</div>`).join("");
-/* ipk */
-const BOBOT={A:4,AB:3.5,B:3,BC:2.5,C:2,D:1,E:0};
-let ipk=ambil("fluentf_ipk",[]);if(!Array.isArray(ipk))ipk=[];
-function renderIpk(){const totalSks=ipk.reduce((a,m)=>a+(+m.sks||0),0);
- const ip=totalSks?ipk.reduce((a,m)=>a+(BOBOT[m.nilai]??0)*(+m.sks||0),0)/totalSks:0;
- $("#ipHasil").textContent=ip.toFixed(2);
- $("#ipMeta").textContent=totalSks?totalSks+" SKS • "+ipk.length+" mata kuliah • "+(ip>=3.5?"cumlaude range, gas terus":ip>=3?"aman, pertahankan":ip>=2.5?"cukup, bisa naik lagi":"semangat, semester depan balas"):"Belum ada mata kuliah.";
- $("#daftarIpk").innerHTML=ipk.length?ipk.map((m,i)=>`<div class="item"><div class="atas"><span class="judul">${esc(m.nama)}</span><span class="badge">${m.sks} SKS</span><span class="badge w-mint">${esc(m.nilai)} (${BOBOT[m.nilai]})</span><button class="btn kecil pink" data-hapus-ipk="${i}" type="button">Hapus</button></div></div>`).join(""):`<div class="kosong">Tambah mata kuliah di samping.</div>`}
-$("#formIpk").addEventListener("submit",e=>{e.preventDefault();
- ipk.push({nama:$("#iNama").value.trim(),sks:Math.min(6,Math.max(1,+$("#iSks").value||3)),nilai:$("#iNilai").value});
- simpan("fluentf_ipk",ipk);$("#iNama").value="";renderIpk();toast("Mata kuliah ditambahkan")});
-$("#ipkContoh").addEventListener("click",()=>{ipk=semuaMatkul.filter(m=>m.sks>0).map(m=>({nama:m.matkul,sks:m.sks,nilai:"A"}));simpan("fluentf_ipk",ipk);renderIpk();toast("Contoh semester dimuat")});
-$("#ipkReset").addEventListener("click",()=>{ipk=[];simpan("fluentf_ipk",ipk);renderIpk();toast("IPK direset")});
-$("#daftarIpk").addEventListener("click",e=>{const b=e.target.closest("[data-hapus-ipk]");if(b){ipk.splice(+b.dataset.hapusIpk,1);simpan("fluentf_ipk",ipk);renderIpk()}});
-renderIpk();
 </script>
 
 <div id="sprog" aria-hidden="true"></div>
@@ -1095,7 +995,7 @@ window.__ptrRefresh=window.__ptrRefresh||function(){window.__skel(160)};
 </script>
 
 <script>
-/* efek mobile khusus Kelas F: sheet detail item, FAB per tab, badge tugas */
+/* efek mobile khusus Kelas F: sheet detail item, FAB per tab, badge */
 (function(){
 'use strict';
 document.body.classList.add('kelas');
@@ -1119,16 +1019,13 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go]'))window.__skel(320)},true);
 /* FAB aksi utama per tab */
 const fab=document.querySelector('#fab');
-const AKSI={beranda:['＋ Tugas',()=>{keTab('tugas');setTimeout(()=>document.querySelector('#tJudul').focus(),80)}],
+const AKSI={beranda:['● Jadwal Hari Ini',()=>keTab('jadwal')],
  jadwal:['● Hari Ini',()=>{const h=HARI[new Date().getDay()];
    const b=document.querySelector('#chipHari [data-hari="'+(CONFIG.jadwal[h]?h:'Senin')+'"]');
    if(b)b.click();window.scrollTo({top:0,behavior:'smooth'});toast('Jadwal '+(CONFIG.jadwal[h]?h:'Senin'))}],
- tugas:['＋ Tugas',()=>{document.querySelector('#tJudul').focus();
-   document.querySelector('#formTugas').scrollIntoView({behavior:'smooth',block:'center'})}],
  materi:['⌕ Cari Materi',()=>document.querySelector('#cariMateri').focus()],
  kelas:['⌕ Cari Anggota',()=>{document.querySelector('#cariAnggota').focus();
    document.querySelector('#daftarAnggota').scrollIntoView({behavior:'smooth'})}],
- ipk:['＋ Matkul',()=>document.querySelector('#iNama').focus()],
  chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
 function syncFab(){const on=document.querySelector('.view.on');
  const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
@@ -1137,18 +1034,9 @@ function syncFab(){const on=document.querySelector('.view.on');
 document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go],[data-menu-tab]'))setTimeout(syncFab,30)});
 syncFab();
-/* badge jumlah tugas belum selesai di bottom nav */
-function syncBadge(){let n=0;try{n=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
- .filter(t=>!t.selesai).length}catch(e){}
- const btn=document.querySelector('#navBawah [data-tab="tugas"]');if(!btn)return;
- let b=btn.querySelector('.navbadge');
- if(n>0){if(!b){b=document.createElement('span');b.className='navbadge';btn.appendChild(b)}
-  b.textContent=n>99?'99+':n}else if(b)b.remove()}
-new MutationObserver(syncBadge).observe(document.querySelector('#daftarTugas'),{childList:true});
-syncBadge();
 /* pull to refresh: render ulang semua data tampilan */
 window.__ptrRefresh=function(){window.__skel(160);
- try{jam();renderJadwal();renderTugas();renderMateri();renderAnggota();renderIpk();syncBadge()}catch(e){}
+ try{jam();renderJadwal();renderMateri();renderAnggota()}catch(e){}
  toast('Data dimuat ulang')};
 })();
 </script>
@@ -1314,26 +1202,16 @@ const $m=s=>document.querySelector(s);
 /* --- menu bottom sheet --- */
 function bukaMenu(){
  const aktif=(document.querySelector('.view.on')||{}).id||'';
- let nTugas=0;try{nTugas=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
-  .filter(t=>!t.selesai).length}catch(e){}
  window.__openSheet('<h3>Menu</h3><p class="sheet-meta">Pilih tab. Geser garis kuning ke bawah untuk menutup.</p>'+
   '<div class="menu-grid">'+TAB.map(([id,ikon,nama])=>
    '<button type="button" data-menu-tab="'+id+'" class="'+(aktif==='v-'+id?'on':'')+'">'+
    '<span class="ikon">'+ikon+'</span>'+nama+
-   (id==='tugas'&&nTugas?'<span class="navbadge">'+nTugas+'</span>':'')+'</button>').join('')+
+   '</button>').join('')+
   '</div><div class="sheet-btns"><button type="button" class="alt" data-sheet-close>Tutup</button></div>');
  document.querySelectorAll('[data-menu-tab]').forEach(b=>b.onclick=()=>{
   window.__closeSheet();window.__skel(320);keTab(b.dataset.menuTab);
   document.dispatchEvent(new CustomEvent('kelas-tab'))})}
 /* navigasi hanya tombol Menu radial */
-/* badge tugas di tombol Menu */
-function badgeMenu(){let n=0;try{n=(JSON.parse(localStorage.getItem('fluentf_tugas')||'[]'))
- .filter(t=>!t.selesai).length}catch(e){}
- const btn=$m('#menuBtn');let b=btn.querySelector('.navbadge');
- if(n>0){if(!b){b=document.createElement('span');b.className='navbadge';btn.appendChild(b)}
-  b.textContent=n>99?'99+':n}else if(b)b.remove()}
-new MutationObserver(badgeMenu).observe($m('#daftarTugas'),{childList:true});
-badgeMenu();
 /* FAB tab chat */
 document.addEventListener('kelas-tab',()=>setTimeout(()=>{
  if(document.querySelector('#v-chat').classList.contains('on')){
@@ -1510,7 +1388,7 @@ document.addEventListener('click',function(e){
 /* menu radial: pemicu header, item menyebar melingkar stagger */
 (function(){
 'use strict';
-var ITEMS=[['#navBawah [data-tab="beranda"]','⌂','Beranda'],['#navBawah [data-tab="jadwal"]','▦','Jadwal'],['#navBawah [data-tab="tugas"]','✓','Tugas'],['#navBawah [data-tab="materi"]','▤','Materi'],['#navBawah [data-tab="kelas"]','◉','Kelas'],['#navBawah [data-tab="ipk"]','★','IPK'],['#navBawah [data-tab="chat"]','✦','Chat AI']], HUB='F';
+var ITEMS=[['#navBawah [data-tab="beranda"]','⌂','Beranda'],['#navBawah [data-tab="jadwal"]','▦','Jadwal'],['#navBawah [data-tab="materi"]','▤','Materi'],['#navBawah [data-tab="kelas"]','◉','Kelas'],['#navBawah [data-tab="chat"]','✦','Chat AI']], HUB='F';
 var trig=document.querySelector('#menuBtn');
 if(!trig)return;
 trig.setAttribute('aria-haspopup','dialog');
@@ -1663,5 +1541,26 @@ addEventListener('scroll',function(){
 })();
 </script>
 
+<style id="navlift">
+/* NAV SELALU KELIHATAN: angkat di atas toolbar bawah Chrome (masked iframe) */
+:root{--navlift:0px}
+@media(max-width:899px){
+ nav#navBawah,nav.bottom{bottom:var(--navlift)!important;z-index:300!important}
+ #fab{bottom:calc(84px + var(--navlift) + env(safe-area-inset-bottom))!important}
+ .toast{bottom:calc(96px + var(--navlift) + env(safe-area-inset-bottom))!important}
+ #installBtn{bottom:calc(84px + var(--navlift) + env(safe-area-inset-bottom))!important}
+ body{padding-bottom:calc(110px + var(--navlift))!important}
+}
+</style>
+<script>
+(function(){var vv=window.visualViewport;if(!vv)return;var raf=0;
+function upd(){raf=0;var gap=window.innerHeight-(vv.height+vv.offsetTop);
+ if(!(gap>0))gap=0;if(gap>96)gap=96;
+ document.documentElement.style.setProperty('--navlift',Math.round(gap)+'px');}
+function req(){if(!raf)raf=requestAnimationFrame(upd);}
+vv.addEventListener('resize',req);vv.addEventListener('scroll',req);
+window.addEventListener('resize',req);window.addEventListener('orientationchange',req);
+upd();setTimeout(upd,300);setTimeout(upd,1000);})();
+</script>
 </body>
 </html>
