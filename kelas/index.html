@@ -919,11 +919,15 @@ $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
 const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▤","Materi"],["kelas","◉","Kelas"],["chat","✦","Chat AI"]];
 $("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
-function keTab(id,push){if(!TAB.some(t=>t[0]===id))id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{if(push===false)history.replaceState(null,"","#"+id);else if(location.hash!=="#"+id)history.pushState(null,"","#"+id)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
+/* routing path: fluentf.cv/jadwal dst (GitHub Pages: /kelas/jadwal), bukan #hash */
+const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
+function urlTab(id){return BASE+(id==="beranda"?"/":"/"+id)}
+function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(TAB.some(t=>t[0]===last))return last;const h=location.hash.slice(1);return TAB.some(t=>t[0]===h)?h:"beranda"}
+function keTab(id,push){if(!TAB.some(t=>t[0]===id))id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Kelas F — Fantastic Class 2026":TAB.find(t=>t[0]===id)[2]+" — Kelas F");try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
-addEventListener("popstate",()=>keTab(location.hash.slice(1)||"beranda",false));
-if(location.hash&&TAB.some(t=>t[0]===location.hash.slice(1))&&location.hash!=="#beranda")keTab(location.hash.slice(1),false);else{const b=$("#navBawah button");if(b)b.setAttribute("aria-current","page")}
+addEventListener("popstate",()=>keTab(tabDariURL(),false));
+keTab(tabDariURL(),false);
 /* beranda */
 const hariIni=HARI[new Date().getDay()];
 $("#hariIniJudul").textContent=CONFIG.libur?"Status: LIBUR":"Kuliah "+hariIni;
@@ -1568,11 +1572,11 @@ addEventListener('scroll',function(){
 /* service worker (hanya https, subfolder aman) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  addEventListener('load',function(){
-  navigator.serviceWorker.register('sw.js?v=3',{updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
+  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=4',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
  var swReloaded=false,hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){
-  if(!hadController||swReloaded||sessionStorage.getItem('swv3'))return;
-  swReloaded=true;try{sessionStorage.setItem('swv3','1')}catch(e){}
+  if(!hadController||swReloaded||sessionStorage.getItem('swv4'))return;
+  swReloaded=true;try{sessionStorage.setItem('swv4','1')}catch(e){}
   location.reload();
  });
  });

@@ -1,0 +1,6 @@
+{
+  "routes": [
+    { "src": "/(beranda|jadwal|materi|kelas|chat)/?", "dest": "/index.html" },
+    { "handle": "filesystem" }
+  ]
+}

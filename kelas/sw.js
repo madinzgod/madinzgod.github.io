@@ -1,5 +1,5 @@
-/* Service worker PWA v3: HTML selalu ambil versi terbaru (no-store, lewati cache HTTP GitHub Pages max-age=600), cache hanya cadangan offline */
-const CACHE='kelas-f-v3';
+/* Service worker PWA v4: HTML selalu ambil versi terbaru (no-store, lewati cache HTTP GitHub Pages max-age=600), cache hanya cadangan offline */
+const CACHE='kelas-f-v4';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(
  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
@@ -16,5 +16,5 @@ self.addEventListener('fetch',e=>{
      caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});
    }
    return res;
- }).catch(()=>caches.match(e.request).then(r=>r||caches.match('./'))));
+ }).catch(()=>caches.match(e.request).then(r=>r||caches.match(new URL('./',self.registration.scope)))));
 });
