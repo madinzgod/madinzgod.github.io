@@ -929,7 +929,7 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
    <div class="book-shadow"></div>
   </div></div>
  </div>
- <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ GALERI ★ UTS ★ UAS ★ CLASS F ★ JADWAL ★ GALERI ★ UTS ★ UAS ★&nbsp;</span></div>
+ <div class="marquee" aria-hidden="true"><span>CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ CHAT AI ★ CLASS F ★ JADWAL ★ GALERI ★ KALENDER ★ CHAT AI ★&nbsp;</span></div>
  <div class="grid">
   <div class="kartu w-kuning"><h2 id="hariIniJudul">Kuliah hari ini</h2><div id="hariIni"></div><div id="kuliahBerikutnya"></div></div>
   <div class="kartu w-pink"><h2>Pengumuman</h2><div id="pengumuman"></div></div>
@@ -1122,7 +1122,7 @@ renderNav();
 /* routing path: fluentf.cv/jadwal dst (GitHub Pages: /kelas/jadwal), bukan #hash */
 const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
 function urlTab(id){return BASE+(id==="beranda"?"/":"/"+id)}
-function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0]==="kelas")return"beranda";const last=seg[seg.length-1];if(last==="materi")return"beranda";if(last==="edit")return"edit";if(last==="analytics")return"analytics";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1);return semuaTab().some(t=>t[0]===h)?h:"beranda"}
+function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0].toLowerCase()==="kelas")return"beranda";const last=(seg[seg.length-1]||"").toLowerCase();if(last==="materi")return"beranda";if(last==="edit")return"edit";if(last==="analytics")return"analytics";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1).toLowerCase();return semuaTab().some(t=>t[0]===h)?h:"beranda"}
 function keTab(id,push){const dikenal=id==="edit"||id==="analytics"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic":id==="edit"?"Edit — Class F":id==="analytics"?"Class F — Fantastic":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"});catatKunjungan(id)}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
@@ -1132,22 +1132,22 @@ function renderSemua(){
 /* beranda */
 const hariIni=HARI[new Date().getDay()];
 $("#hariIniJudul").textContent=CONFIG.libur?"Status: LIBUR":"Kuliah "+hariIni;
-function kartuMatkul(m){return `<div class="item"><div class="atas"><span class="judul">${esc(m.matkul)}</span><span class="badge">${m.sks} SKS</span></div><div class="meta">${esc(m.mulai)}–${esc(m.selesai)} • ${esc(m.ruang)}<br>Dosen: ${esc(m.dosen)}</div></div>`}
+function kartuMatkul(m){return `<div class="item"><div class="atas"><span class="judul">${esc(m.matkul)}</span><span class="badge">${esc(m.sks)} SKS</span></div><div class="meta">${esc(m.mulai)}–${esc(m.selesai)} • ${esc(m.ruang)}<br>Dosen: ${esc(m.dosen)}</div></div>`}
 const kuliahHariIni=CONFIG.jadwal[hariIni]||[];
 $("#hariIni").innerHTML=CONFIG.libur?`<div class="kosong" style="font-size:20px;font-weight:900">LIBUR<br><span style="font-size:15px">${esc(CONFIG.libur)}. Tidak ada kuliah masuk. Jadwal reguler tetap bisa dilihat di menu Jadwal.</span></div>`:(kuliahHariIni.length?kuliahHariIni.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada kuliah ${esc(hariIni)}. Istirahat yang cukup.</div>`);
 /* kuliah berikutnya / sedang berlangsung */
-(function(){if(CONFIG.libur)return;const now=new Date(),menit=now.getHours()*60+now.getMinutes();
+(function(){const el0=$("#kuliahBerikutnya");if(CONFIG.libur){el0.innerHTML="";return}const now=new Date(),menit=now.getHours()*60+now.getMinutes();
  const keMenit=t=>{const[a,b]=String(t).split(":").map(Number);return a*60+(b||0)};
  let sedang=null,berikut=null;
  for(let d=0;d<7&&!berikut;d++){const hari=HARI[(now.getDay()+d)%7];
   for(const m of (CONFIG.jadwal[hari]||[])){
    if(d===0&&keMenit(m.mulai)<=menit&&menit<keMenit(String(m.selesai).split(" ")[0]))sedang={...m,hari};
    if(d>0||keMenit(m.mulai)>menit){berikut={...m,hari,d};break}}}
- const el=$("#kuliahBerikutnya");
+ const el=el0;el.innerHTML="";
  if(sedang)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Sedang berlangsung</span><span class="badge hijau">sekarang</span></div><div class="meta">${esc(sedang.matkul)} • ${esc(sedang.mulai)}–${esc(sedang.selesai)} • ${esc(sedang.ruang)}</div></div>`;
  else if(berikut)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Kuliah berikutnya</span><span class="badge">${berikut.d===0?"hari ini":berikut.d===1?"besok":esc(berikut.hari)}</span></div><div class="meta">${esc(berikut.matkul)} • ${esc(berikut.hari)} ${esc(berikut.mulai)} • ${esc(berikut.ruang)}</div></div>`})();
 $("#pengumuman").innerHTML=CONFIG.pengumuman.map(p=>`<div class="item"><div class="atas"><span class="judul">${esc(p.judul)}</span><span class="badge">${esc(p.tag)}</span></div><div class="meta">${esc(p.isi)}</div></div>`).join("");
-$("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&l.url!=="#"?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
+$("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&/^https?:\/\//i.test(l.url)?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
 /* panel tambahan di beranda (dari panel edit) */
 const WARNA_PANEL={kuning:"w-kuning",pink:"w-pink",biru:"w-biru",mint:"w-mint",oranye:"w-oranye",ungu:"w-ungu"};
 $("#panelBaru").innerHTML=(CONFIG.panelBaru||[]).filter(x=>x&&x.judul).map((x,i)=>`<div class="kartu ${WARNA_PANEL[x.warna]||WARNA[i%6]}"><h2>${esc(x.judul)}</h2><div class="panel-isi">${esc(x.isi||"")}</div></div>`).join("");
@@ -1164,20 +1164,20 @@ function renderJadwal(){renderChipHari();const list=CONFIG.jadwal[hariDipilih]||
  $("#jadwalIsi").innerHTML=list.length?list.map(kartuMatkul).join(""):`<div class="kosong" style="font-size:20px;font-weight:900">${hariDipilih==="Rabu"?"Rabu LIBUR":"Tidak ada jadwal "+esc(hariDipilih)}<br><span style="font-size:15px">Tidak ada kuliah hari ${esc(hariDipilih)}. Kuliah Class F Senin–Jumat, Rabu libur.</span></div>`}
 if(!window.__chipOn){window.__chipOn=1;$("#chipHari").addEventListener("click",e=>{const b=e.target.closest("[data-hari]");if(b){hariDipilih=b.dataset.hari;renderJadwal()}})}
 const semuaMatkul=Object.entries(CONFIG.jadwal).flatMap(([h,arr])=>arr.map(m=>({...m,hari:h})));
-$("#tabelMatkul").innerHTML=semuaMatkul.map(m=>`<tr><td><b>${esc(m.matkul)}</b></td><td>${esc(m.dosen)}</td><td>${m.sks}</td><td>${esc(m.ruang)}</td><td>${esc(m.hari)} ${esc(m.mulai)}–${esc(m.selesai)}</td></tr>`).join("");
+$("#tabelMatkul").innerHTML=semuaMatkul.map(m=>`<tr><td><b>${esc(m.matkul)}</b></td><td>${esc(m.dosen)}</td><td>${esc(m.sks)}</td><td>${esc(m.ruang)}</td><td>${esc(m.hari)} ${esc(m.mulai)}–${esc(m.selesai)}</td></tr>`).join("");
 $("#totalSks").textContent="Total beban: "+semuaMatkul.reduce((a,m)=>a+(+m.sks||0),0)+" SKS per minggu.";
 /* kelas */
 $("#struktur").innerHTML=CONFIG.struktur.map((s,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(s.jabatan)}</div><div class="judul">${esc(s.nama)}</div></div>`).join("");
 $("#koordinator").innerHTML=CONFIG.koordinator.map((k,i)=>`<div class="item ${WARNA[i%6]}" style="margin:0"><div class="meta" style="opacity:1;font-weight:900">${esc(k.matkul)}</div><div class="judul">${esc(k.nama)}</div></div>`).join("");
 function renderAnggota(){const q=$("#cariAnggota").value.trim().toLowerCase();
  const qAngka=q.replace(/^(no\.?\s*)?(absen\s*)?/,"");
- const list=CONFIG.anggota.map((n,i)=>({n,no:i+1})).filter(a=>!q||a.n.toLowerCase().includes(q)||(/^[0-9]+$/.test(qAngka)&&a.no===Number(qAngka)));
+ const list=CONFIG.anggota.map((n,i)=>({n:String(n??""),no:i+1})).filter(a=>!q||a.n.toLowerCase().includes(q)||(/^[0-9]+$/.test(qAngka)&&a.no===Number(qAngka)));
  $("#anggotaCount").textContent=list.length+" dari "+CONFIG.anggota.length+" anggota";
  $("#daftarAnggota").innerHTML=list.length?list.map(a=>{const inisial=a.n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
   return `<div class="orang"><span class="badge no-absen">${a.no}</span><div class="avatar ${WARNA[(a.no-1)%6]}">${esc(inisial)}</div><b>${esc(a.n)}</b></div>`}).join("")
  :`<div class="kosong">Nama atau nomor absen tidak ketemu.</div>`}
 if(!window.__anggotaOn){window.__anggotaOn=1;$("#cariAnggota").addEventListener("input",renderAnggota)}
-$("#kalender").innerHTML=[...CONFIG.kalender].sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal)).map(k=>{
+$("#kalender").innerHTML=[...CONFIG.kalender].filter(k=>k&&!isNaN(new Date(k.tanggal))).sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal)).map(k=>{
  const hariIniMs=new Date().setHours(0,0,0,0),t=new Date(k.tanggal+"T00:00:00"),sisa=Math.ceil((t-hariIniMs)/864e5);
  const tSelesai=k.tanggalSelesai?new Date(k.tanggalSelesai+"T00:00:00"):null;
  const sedang=tSelesai&&hariIniMs>=t.getTime()&&hariIniMs<=tSelesai.getTime();
@@ -1194,9 +1194,10 @@ renderSemua();
 /* ===== data dari panel edit (backend) ===== */
 const DATA_KEYS=["libur","pengumuman","jadwal","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
 function gantiPJ(v){if(typeof v==="string")return v.replace(/\bKoordinator\b/g,"PJ").replace(/\bkoordinator\b/g,"PJ");if(Array.isArray(v))return v.map(gantiPJ);if(v&&typeof v==="object"){for(const k in v)v[k]=gantiPJ(v[k]);return v}return v}
-function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.pengumuman))d.pengumuman=d.pengumuman.map(p=>p&&typeof p.isi==="string"?{...p,isi:p.isi.replace(/,?\s*Rabu libur\./g,".").replace(/\.\./g,".")}:p);if(Array.isArray(d.linkPenting))d.linkPenting=d.linkPenting.filter(l=>!(l&&/whatsapp\.com\/channel/i.test(String(l.url||""))));if(Array.isArray(d.linkPenting)){const wajib=[{nama:"SIAKANG Untirta",url:"https://siakang.untirta.ac.id/",catatan:"Sistem Informasi Akademik Untirta"},{nama:"SPADA Untirta",url:"https://spada.untirta.ac.id/",catatan:"Sistem Pembelajaran Daring Untirta"}];for(const w of wajib.reverse())if(!d.linkPenting.some(l=>l&&String(l.url||"").includes(new URL(w.url).hostname)))d.linkPenting.unshift(w)}if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&String(m.nama||"").trim().toLowerCase()==="materi"));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
+function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.pengumuman))d.pengumuman=d.pengumuman.map(p=>p&&typeof p.isi==="string"?{...p,isi:p.isi.replace(/,?\s*Rabu libur\./g,".").replace(/\.\./g,".")}:p);if(Array.isArray(d.linkPenting))d.linkPenting=d.linkPenting.filter(l=>!(l&&/whatsapp\.com\/channel/i.test(String(l.url||""))));if(Array.isArray(d.linkPenting)){const wajib=[{nama:"SIAKANG Untirta",url:"https://siakang.untirta.ac.id/",catatan:"Sistem Informasi Akademik Untirta"},{nama:"SPADA Untirta",url:"https://spada.untirta.ac.id/",catatan:"Sistem Pembelajaran Daring Untirta"}];for(const w of wajib.reverse())if(!d.linkPenting.some(l=>l&&String(l.url||"").includes(new URL(w.url).hostname)))d.linkPenting.unshift(w)}if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&String(m.nama||"").trim().toLowerCase()==="materi"));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS){if(d[k]===undefined)continue;if(k==="jadwal"){if(d[k]&&typeof d[k]==="object"&&!Array.isArray(d[k]))CONFIG[k]=d[k]}else if(k==="libur"){CONFIG[k]=typeof d[k]==="string"?d[k]:""}else if(Array.isArray(d[k]))CONFIG[k]=d[k]}renderSemua()}
+function rapikanURL(){const t=tabDariURL();const dikenal=t==="edit"||t==="analytics"||semuaTab().some(x=>x[0]===t);if(!dikenal)keTab("beranda",false);else if(location.pathname!==urlTab(t)&&!(t==="beranda"&&location.pathname===BASE+"/beranda"))keTab(t,false)}
 if(!location.hostname.endsWith(".github.io")){
- fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data)}).catch(()=>{});
+ fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data);rapikanURL()}).catch(()=>rapikanURL());
 }
 /* ===== panel edit ===== */
 const HARI_EDIT=["Senin","Selasa","Rabu","Kamis","Jumat"];
@@ -1964,7 +1965,7 @@ async function kirim(){const msg=$m('#chatMsg').value.trim();
 $m('#chatKirim').onclick=kirim;
 $m('#chatMsg').addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();kirim()}});
-gambarChat();
+if(window.__chatRowHTML)gambarChat();else addEventListener('DOMContentLoaded',gambarChat);
 })();
 </script>
 
