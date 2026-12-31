@@ -996,7 +996,8 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
  <div class="hero"><div class="stiker">KEBERSAMAAN</div><h1 style="font-size:clamp(32px,8vw,56px)">Galeri</h1>
  <p>Foto kebersamaan Class F.</p></div>
  <div class="kartu"><h2>Galeri</h2>
-  <button type="button" class="btn" id="btnTambahFoto" style="margin-bottom:14px">＋ Tambah Foto</button>
+  <button type="button" class="btn" id="btnTambahFoto" style="margin-bottom:6px">＋ Tambah Foto</button>
+  <p style="margin:0 0 14px;font-weight:700;font-size:14px">Bisa pilih banyak foto sekaligus.</p>
   <input type="file" id="inputFoto" accept="image/*" multiple hidden>
   <div class="galeri" id="galeri"></div>
 </div>
@@ -2233,10 +2234,11 @@ function kompres(file){return new Promise((res,rej)=>{
  img.src=url})}
 btn.addEventListener('click',()=>inp.click());
 inp.addEventListener('change',async()=>{
- const files=[...inp.files].filter(f=>f.type.startsWith('image/')&&f.size<=25*1024*1024).slice(0,20);inp.value='';
- if(!files.length)return;btn.disabled=true;btn.textContent='Memasukkan foto…';
+ const files=[...inp.files].filter(f=>f.type.startsWith('image/')&&f.size<=25*1024*1024).slice(0,50);inp.value='';
+ if(!files.length)return;btn.disabled=true;
  let ok=0;
- for(const f of files){try{await simpanFoto({data:await kompres(f),nama:f.name,ts:Date.now()+ok});ok++}catch(e){}}
+ for(const f of files){btn.textContent='Memasukkan foto '+(ok+1)+' dari '+files.length+'…';
+  try{await simpanFoto({data:await kompres(f),nama:f.name,ts:Date.now()+ok});ok++}catch(e){}}
  btn.disabled=false;btn.textContent='＋ Tambah Foto';await render();
  if(typeof toast==='function')toast(ok?ok+' foto ditambahkan':'Foto gagal ditambahkan')});
 async function hapus(id){try{await hapusFoto(id)}catch(e){}
