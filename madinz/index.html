@@ -11,9 +11,8 @@
 :root{--red:#e60012;--black:#0a0a0a;--white:#fff}
 body{background:var(--black);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100svh;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.3px);background-size:14px 14px;pointer-events:none}
-.anime{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%;clip-path:polygon(52% 0,100% 0,100% 100%,32% 100%);filter:grayscale(.45) contrast(1.18) brightness(.82) saturate(1.25);pointer-events:none}
-.slash{position:fixed;inset:0;background:linear-gradient(105deg,transparent 46%,rgba(230,0,18,.52) 72%,rgba(230,0,18,.78));clip-path:polygon(58% 0,100% 0,100% 100%,38% 100%);mix-blend-mode:hard-light;pointer-events:none}
-.slash::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.28) 1.4px,transparent 1.5px);background-size:12px 12px}
+.anime{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%;clip-path:polygon(52% 0,100% 0,100% 100%,32% 100%);pointer-events:none}
+.slash{position:fixed;inset:0;background:linear-gradient(105deg,transparent 46%,rgba(230,0,18,.30) 72%,rgba(230,0,18,.48));clip-path:polygon(58% 0,100% 0,100% 100%,38% 100%);pointer-events:none}
 .shade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.88) 0,rgba(0,0,0,.55) 46%,transparent 78%);pointer-events:none}
 main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px 22px;max-width:1100px;margin:auto}
 .tag{display:inline-block;background:var(--white);color:var(--black);font-weight:900;letter-spacing:.22em;font-size:.72rem;padding:6px 14px 6px 10px;transform:rotate(-2deg);clip-path:polygon(0 0,100% 0,96% 100%,0 100%);animation:slashin .5s both}
@@ -77,9 +76,9 @@ if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigato
 (function(){
   var v=document.getElementById('anime');
   if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
-  function b64(parts,type){return Promise.all(parts.map(function(p){return fetch(p).then(function(r){if(!r.ok)throw 0;return r.text()})})).then(function(ts){var s=atob(ts.join('').replace(/\s/g,''));var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:type}))})}
-  b64(['anime-poster.b64'],'image/jpeg').then(function(u){v.poster=u}).catch(function(){});
-  b64(['anime-00.b64','anime-01.b64'],'video/mp4').then(function(u){v.src=u;v.play().catch(function(){})}).catch(function(){});
+  function load(){fetch('anime-poster-light.b64').then(function(r){return r.text()}).then(function(t){v.poster='data:image/jpeg;base64,'+t.trim()}).catch(function(){});
+  fetch('anime-light.b64').then(function(r){return r.text()}).then(function(t){v.src='data:video/mp4;base64,'+t.trim();v.play().catch(function(){})}).catch(function(){})}
+  if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,600);
   document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();else if(v.src)v.play().catch(function(){})});
 })();
 </script>
