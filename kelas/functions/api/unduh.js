@@ -270,6 +270,8 @@ function ekstrakUmum(html, platform, base) {
   const versiUnik = versi.filter((v, i) => versi.findIndex(x => x.w === v.w && x.h === v.h) === i);
   versiUnik.slice(0, 3).forEach((v, i) => tambah(
     'Video MP4' + (i === 0 ? ' · kualitas tertinggi' : '') + ' · ' + v.w + 'x' + v.h, v.url));
+  const sudahTertinggi = media.some(m => /kualitas tertinggi/.test(m.label));
+  if (!sudahTertinggi) {
   // 1) Metadata standar (og:video, twitter:player) — dipakai hampir semua sosmed
   for (const nama of ['og:video:secure_url', 'og:video:url', 'og:video', 'twitter:player:stream'])
     tambah(null, meta(html, nama));
@@ -295,6 +297,7 @@ function ekstrakUmum(html, platform, base) {
       tambah(null, u);
       if (media.length >= 8) break;
     }
+  }
   }
   // Audio hanya kalau belum ada video, atau memang ada kunci audio eksplisit
   if (!media.some(m => m.jenis === 'audio'))
@@ -370,6 +373,38 @@ async function dariEmbed(html, platform, base) {
 // --- Instagram: banyak jalur, karena IG sering memberi login wall acak ---
 // Bentuk URL (reel/reels/p/tv) x UA pratinjau (bot WA/Telegram/Discord/FB
 // biasanya diberi og:video), halaman embed, lalu API media publik.
+async function dariInstagramApi(kode) {
+  const abjad = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  let id = 0n;
+  for (const c of kode) { const i = abjad.indexOf(c); if (i < 0) return null; id = id * 64n + BigInt(i); }
+  const r = await fetch('https://www.instagram.com/api/v1/media/' + id.toString() + '/info/', {
+    headers: { 'User-Agent': UA_MOBILE, 'X-IG-App-ID': '936619743392459' }
+  }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const d = await r.json().catch(() => ({}));
+  const item = (d.items || [])[0] || {};
+  const versi = (item.video_versions || []).filter(v => v.url)
+    .sort((a, b) => ((b.width||0)*(b.height||0)) - ((a.width||0)*(a.height||0)));
+  if (versi.length) {
+    const kandidat = ((item.image_versions2 || {}).candidates || []);
+    return {
+      judul: ((item.caption || {}).text || 'Video Instagram').slice(0, 140),
+      thumbnail: (kandidat[0] || {}).url || '',
+      media: versi.slice(0, 4).map((v, i) => ({
+        label: 'Video MP4' + (i === 0 ? ' · kualitas tertinggi' : '') + (v.width ? ' · ' + v.width + 'x' + v.height : ''),
+        url: v.url, jenis: 'video'
+      }))
+    };
+  }
+  for (const anak of (item.carousel_media || [])) {
+    const v = (anak.video_versions || []).filter(x => x.url)
+      .sort((a, b) => ((b.width||0)*(b.height||0)) - ((a.width||0)*(a.height||0)))[0];
+    if (v) return { judul: 'Video Instagram', thumbnail: '',
+      media: [{ label: 'Video MP4 · kualitas tertinggi' + (v.width ? ' · ' + v.width + 'x' + v.height : ''), url: v.url, jenis: 'video' }] };
+  }
+  return null;
+}
+
 async function dariInstagram(url) {
   const m = url.pathname.match(/\/(?:p|reel|reels|tv)\/([\w-]+)/);
   if (!m) return null;
@@ -391,6 +426,9 @@ async function dariInstagram(url) {
     if (jt.thumbnail && !thumbnail) thumbnail = jt.thumbnail;
     return media.length ? { judul: jt.judul || judul, thumbnail: jt.thumbnail || thumbnail, media } : null;
   };
+  // 0) API media dulu: video_versions = resolusi asli tertinggi, og:video sering burik
+  const apiDulu = await dariInstagramApi(kode).catch(() => null);
+  if (apiDulu) return apiDulu;
   // 1) URL asli + bentuk lain, UA pratinjau dulu (paling sering diberi og:video)
   const bentuk = [url.href,
     'https://www.instagram.com/reel/' + kode + '/',
@@ -411,8 +449,10 @@ async function dariInstagram(url) {
     const h = await cobaHtml(u, UA) || await cobaHtml(u, UA_MOBILE);
     if (h) return h;
   }
-  // 3) API media publik (shortcode -> media id)
-  try {
+  // 3) API media publik (sudah dicoba di awal, coba lagi)
+  const apiLagi = await dariInstagramApi(kode).catch(() => null);
+  if (apiLagi) return apiLagi;
+  if (false) try {
     const abjad = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
     let id = 0n;
     for (const c of kode) id = id * 64n + BigInt(abjad.indexOf(c));
@@ -423,14 +463,14 @@ async function dariInstagram(url) {
       const d = await r.json().catch(() => ({}));
       const item = (d.items || [])[0] || {};
       const versi = (item.video_versions || []).filter(v => v.url)
-        .sort((a, b) => (b.width || 0) - (a.width || 0));
+        .sort((a, b) => ((b.width||0)*(b.height||0)) - ((a.width||0)*(a.height||0)));
       if (versi.length) {
         const kandidat = ((item.image_versions2 || {}).candidates || []);
         return {
           judul: ((item.caption || {}).text || judul || 'Video Instagram').slice(0, 140),
           thumbnail: thumbnail || (kandidat[0] || {}).url || '',
-          media: versi.slice(0, 4).map(v => ({
-            label: 'Video MP4' + (v.width ? ' · ' + v.width + 'x' + v.height : ''),
+          media: versi.slice(0, 4).map((v, i) => ({
+            label: 'Video MP4' + (i === 0 ? ' · kualitas tertinggi' : '') + (v.width ? ' · ' + v.width + 'x' + v.height : ''),
             url: v.url, jenis: 'video'
           }))
         };
