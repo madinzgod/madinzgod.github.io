@@ -997,7 +997,6 @@ html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;
  <p>Foto kebersamaan Class F.</p></div>
  <div class="kartu"><h2>Galeri</h2>
   <button type="button" class="btn" id="btnTambahFoto" style="margin-bottom:6px">＋ Tambah Foto</button>
-  <p style="margin:0 0 14px;font-weight:700;font-size:14px">Bisa pilih banyak foto sekaligus.</p>
   <input type="file" id="inputFoto" accept="image/*" multiple hidden>
   <div class="galeri" id="galeri"></div>
 </div>
@@ -2192,12 +2191,15 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
 .sheet-foto{width:100%;max-height:52dvh;object-fit:contain;border:3px solid #141414;background:#141414;display:block}
 </style>
 <script>
-/* Galeri: tambah foto sendiri, tersimpan di IndexedDB browser ini */
+/* Galeri shared: foto di server (Cloudflare KV) tampil di semua HP.
+   Foto lama di IndexedDB perangkat ini otomatis diunggah ke server. */
 (function(){
 'use strict';
 const grid=document.querySelector('#galeri'),btn=document.querySelector('#btnTambahFoto'),
  inp=document.querySelector('#inputFoto');
 if(!grid||!btn||!inp)return;
+const API=(location.hostname.endsWith('github.io')?'/kelas':'')+'/api/galeri';
+let serverFoto=[],lokalFoto=[],serverAktif=false;
 let dbP=null;
 function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{
  const r=indexedDB.open('fluentf-galeri',1);
@@ -2208,20 +2210,51 @@ async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{
  try{out=fn(st)}catch(e){rej(e);return}
  t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);
  t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
-const ambilSemua=()=>tx('readonly',st=>st.getAll());
-const simpanFoto=f=>tx('readwrite',st=>st.add(f));
-const hapusFoto=id=>tx('readwrite',st=>st.delete(id));
+const ambilLokal=()=>tx('readonly',st=>st.getAll());
+const simpanLokal=f=>tx('readwrite',st=>st.add(f));
+const hapusLokal=id=>tx('readwrite',st=>st.delete(id));
 function escG(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-async function render(){
- let list=[];try{list=(await ambilSemua())||[]}catch(e){}
- list.sort((a,b)=>b.ts-a.ts);
- list=list.filter(f=>f&&typeof f.data==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.data));
- grid.innerHTML=list.length?list.map(f=>
-  '<div class="foto" data-foto-id="'+f.id+'" role="button" tabindex="0" aria-label="Lihat foto">'+
-  '<img src="'+escG(f.data)+'" alt="Foto galeri Class F" loading="lazy">'+
-  '<button type="button" class="hapusFoto" data-hapus-foto="'+f.id+'" aria-label="Hapus foto">×</button></div>').join('')
-  :'<div class="galeri-kosong">Belum ada foto di perangkat ini.<br>Ketuk “＋ Tambah Foto” untuk memasukkan foto kebersamaan Class F.</div>';
- return list}
+function render(){
+ const items=[
+  ...serverFoto.map(f=>({kunci:'s:'+f.id,src:API+'?id='+encodeURIComponent(f.id),ts:f.ts||0})),
+  ...lokalFoto.map(f=>({kunci:'l:'+f.id,src:f.data,ts:f.ts||0}))
+ ].sort((a,b)=>b.ts-a.ts);
+ grid.innerHTML=items.length?items.map(f=>
+  '<div class="foto" data-foto-kunci="'+escG(f.kunci)+'" role="button" tabindex="0" aria-label="Lihat foto">'+
+  '<img src="'+escG(f.src)+'" alt="Foto galeri Class F" loading="lazy">'+
+  '<button type="button" class="hapusFoto" data-hapus-foto="'+escG(f.kunci)+'" aria-label="Hapus foto">×</button></div>').join('')
+  :'<div class="galeri-kosong">Belum ada foto.<br>Ketuk “＋ Tambah Foto” untuk memasukkan foto kebersamaan Class F.</div>';
+}
+async function muatLokal(){
+ try{lokalFoto=((await ambilLokal())||[]).filter(f=>f&&typeof f.data==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.data))}catch(e){lokalFoto=[]}
+}
+async function unggah(data,nama){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({data:data,nama:nama||''})});
+ if(!r.ok)throw new Error('unggah '+r.status);
+ return r.json();
+}
+async function muatServer(){
+ const r=await fetch(API,{cache:'no-store'});
+ if(!r.ok)throw new Error('muat '+r.status);
+ const j=await r.json();
+ serverAktif=!!j.configured;
+ serverFoto=Array.isArray(j.photos)?j.photos.filter(f=>f&&typeof f.id==='string'):[];
+ return serverAktif;
+}
+async function muat(){
+ await muatLokal();render();
+ try{
+  if(await muatServer()){
+   /* pindahkan foto lama perangkat ini ke server supaya tampil di HP lain */
+   for(const f of [...lokalFoto]){
+    try{await unggah(f.data,f.nama);await hapusLokal(f.id)}catch(e){break}
+   }
+   await muatLokal();await muatServer();
+  }
+ }catch(e){serverAktif=false}
+ render();
+}
 function kompres(file){return new Promise((res,rej)=>{
  const url=URL.createObjectURL(file),img=new Image();
  img.onload=()=>{try{
@@ -2236,29 +2269,35 @@ btn.addEventListener('click',()=>inp.click());
 inp.addEventListener('change',async()=>{
  const files=[...inp.files].filter(f=>f.type.startsWith('image/')&&f.size<=25*1024*1024).slice(0,50);inp.value='';
  if(!files.length)return;btn.disabled=true;
- let ok=0;
- for(const f of files){btn.textContent='Memasukkan foto '+(ok+1)+' dari '+files.length+'…';
-  try{await simpanFoto({data:await kompres(f),nama:f.name,ts:Date.now()+ok});ok++}catch(e){}}
- btn.disabled=false;btn.textContent='＋ Tambah Foto';await render();
- if(typeof toast==='function')toast(ok?ok+' foto ditambahkan':'Foto gagal ditambahkan')});
-async function hapus(id){try{await hapusFoto(id)}catch(e){}
- if(window.__closeSheet)window.__closeSheet();await render();
+ let ok=0,keServer=0;
+ for(const f of files){btn.textContent='Mengunggah foto '+(ok+1)+' dari '+files.length+'…';
+  try{const data=await kompres(f);
+   try{await unggah(data,f.name);keServer++}
+   catch(e){await simpanLokal({data:data,nama:f.name,ts:Date.now()+ok})}
+   ok++}catch(e){}}
+ btn.disabled=false;btn.textContent='＋ Tambah Foto';await muat();
+ if(typeof toast==='function')toast(ok?(keServer===ok?ok+' foto ditambahkan, tampil di semua HP':ok+' foto ditambahkan di perangkat ini'):'Foto gagal ditambahkan')});
+async function hapus(kunci){
+ try{
+  if(kunci.startsWith('s:'))await fetch(API+'?id='+encodeURIComponent(kunci.slice(2)),{method:'DELETE'});
+  else await hapusLokal(+kunci.slice(2));
+ }catch(e){}
+ if(window.__closeSheet)window.__closeSheet();await muat();
  if(typeof toast==='function')toast('Foto dihapus')}
-document.addEventListener('click',async e=>{
+document.addEventListener('click',e=>{
  const del=e.target.closest('[data-hapus-foto]');
- if(del){e.stopPropagation();hapus(+del.dataset.hapusFoto);return}
+ if(del){e.stopPropagation();hapus(del.dataset.hapusFoto);return}
  if(e.target.closest('[data-sheet-tambah-foto]')){
   if(window.__closeSheet)window.__closeSheet();setTimeout(()=>inp.click(),80);return}
- const el=e.target.closest('#galeri .foto[data-foto-id]');if(!el)return;
- const list=await ambilSemua().catch(()=>[]),f=(list||[]).find(x=>x.id===+el.dataset.fotoId);
- if(!f||!window.__openSheet)return;
- window.__openSheet('<h3>Foto Class F</h3><img class="sheet-foto" src="'+escG(f.data)+'" alt="Foto galeri Class F">'+
+ const el=e.target.closest('#galeri .foto[data-foto-kunci]');if(!el||!window.__openSheet)return;
+ const img=el.querySelector('img');if(!img)return;
+ window.__openSheet('<h3>Foto Class F</h3><img class="sheet-foto" src="'+escG(img.getAttribute('src'))+'" alt="Foto galeri Class F">'+
   '<div class="sheet-btns"><button type="button" data-sheet-tambah-foto>＋ Tambah Foto</button>'+
-  '<button type="button" class="alt" data-hapus-foto="'+f.id+'">Hapus Foto</button>'+
+  '<button type="button" class="alt" data-hapus-foto="'+escG(el.dataset.fotoKunci)+'">Hapus Foto</button>'+
   '<button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
 grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){
- const el=e.target.closest('.foto[data-foto-id]');if(el){e.preventDefault();el.click()}}});
-render();
+ const el=e.target.closest('.foto[data-foto-kunci]');if(el){e.preventDefault();el.click()}}});
+muat();
 })();
 </script>
 <!-- Vercel Web Analytics: cookieless, tanpa data pribadi. Hanya dimuat di domain Vercel (fluentf.cv), bukan GitHub Pages. -->
