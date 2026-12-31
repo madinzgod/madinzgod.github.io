@@ -345,8 +345,13 @@ export async function onRequestPost({ request, env }) {
       const reply = await callLLM(env, messages);
       const tool = i < MAX_STEPS ? parseTool(reply) : null;
       if (!tool) {
-        const bersih = String(reply || "").replace(/<tool>[\s\S]*?<\/tool>/g, "").trim();
-        return json({ reply: bersih || "(jawaban kosong)", steps });
+        let bersih = String(reply || "").replace(/<tool>[\s\S]*?<\/tool>/g, "").trim();
+        if (!bersih) {
+          messages.push({ role: "user", content: "Berikan jawaban final sekarang berdasarkan hasil tool di atas. Jangan panggil tool lagi." });
+          bersih = String(await callLLM(env, messages) || "")
+            .replace(/<tool>[\s\S]*?<\/tool>/g, "").trim();
+        }
+        return json({ reply: bersih || "Maaf, saya belum bisa menjawab itu. Coba tanya dengan cara lain ya.", steps });
       }
       const hasil =
         tool.name === "web_search" ? await webSearch(tool.query)
