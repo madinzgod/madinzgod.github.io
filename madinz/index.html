@@ -722,6 +722,24 @@ body{padding-bottom:96px!important}
 @media(max-width:360px){nav.bottom button{font-size:9.5px}nav.bottom button .d{font-size:12px;padding:1px 5px}}
 @media(min-width:900px){nav.bottom .in{max-width:760px}nav.bottom button{font-size:13px;min-height:66px}#fab{bottom:calc(90px + env(safe-area-inset-bottom))!important}}
 </style>
+<style id="fix-0723">
+/* FIX 07:23: sisa cascade premium (gradien emas) bocor ke hero; marquee mati; tema gelap tertimpa krem */
+.hero h1 em{line-height:1.12;padding-bottom:5px}
+.hero h1 em span{color:#141414!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important}
+.marquee{overflow:hidden;white-space:nowrap}
+.marquee .track{display:inline-block;animation:mq 30s linear infinite!important;will-change:transform}
+@media(prefers-reduced-motion:reduce){.marquee .track{animation:none!important}}
+html[data-theme=gelap] body{background:#16151a!important;background-image:radial-gradient(rgba(255,246,229,.22) 1.6px,transparent 1.7px)!important;background-size:22px 22px!important;color:#fff6e5!important}
+html[data-theme=gelap] h1,html[data-theme=gelap] h2,html[data-theme=gelap] h3{color:#fff6e5!important}
+html[data-theme=gelap] .hero h1,html[data-theme=gelap] .card h3,html[data-theme=gelap] #toolBody h2,html[data-theme=gelap] .chat-head h2{color:#141414!important}
+html[data-theme=gelap] .search label,html[data-theme=gelap] footer{color:#fff6e5!important}
+html[data-theme=gelap] nav.bottom{background:#1d1c24!important;border-top-color:#fff6e5}
+html[data-theme=gelap] nav.bottom button{color:#fff6e5!important;border-right-color:#fff6e5}
+html[data-theme=gelap] nav.bottom button .d{background:#1d1c24;color:#fff6e5;border-color:#fff6e5}
+html[data-theme=gelap] nav.bottom button[aria-current=page]{background:#ffd23f!important;color:#141414!important}
+html[data-theme=gelap] nav.bottom button[aria-current=page] .d{background:#ff8fab;color:#141414;border-color:#141414}
+html[data-theme=gelap] .chat-shell,html[data-theme=gelap] .chat-log{background:#16151a!important}
+</style>
 </head>
 <body>
 <div class="float-controls"><button class="iconbtn" id="musicBtn" aria-label="Musik latar nyala mati">Musik</button><button class="iconbtn" id="muteBtn" aria-label="Suara nyala mati">Suara</button><button class="iconbtn" id="themeBtn" aria-label="Ganti tema terang gelap">Tema</button></div>
