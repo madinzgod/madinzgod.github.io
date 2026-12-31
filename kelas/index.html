@@ -2164,9 +2164,9 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
 #viewerGaleri .v-bar a,#viewerGaleri .v-bar button{flex:1;min-height:52px;display:grid;place-items:center;text-align:center;text-decoration:none;border:3px solid #fff;background:#ffd60a;color:#141414;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;padding:10px 8px}
 #viewerGaleri .v-bar .v-hapus{background:#ff8fab}
 #viewerGaleri .v-bar .v-tutup{background:#fff;flex:0 0 64px;font-size:24px}
-#viewerGaleri .v-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:64px;border:3px solid #fff;background:rgba(20,20,20,.55);color:#fff;font-size:30px;font-weight:900;cursor:pointer;display:grid;place-items:center}
-#viewerGaleri .v-prev{left:8px}#viewerGaleri .v-next{right:8px}
-#viewerGaleri .v-hint{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;background:rgba(20,20,20,.6);color:#fff;font-size:13px;font-weight:800;padding:6px 12px;border:2px solid #fff;white-space:nowrap;pointer-events:none}
+#viewerGaleri .v-stage{cursor:grab}
+#viewerGaleri .v-hint{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;background:rgba(20,20,20,.6);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border:2px solid #fff;white-space:nowrap;pointer-events:none}
+#viewerGaleri .v-pos{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:3;background:rgba(20,20,20,.6);color:#fff;font-size:12px;font-weight:900;padding:5px 8px;border:2px solid #fff;pointer-events:none}
 video.sheet-foto{max-height:62dvh}
 </style>
 <script>
@@ -2369,32 +2369,30 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('#galeri .foto[data-foto-kunci]');if(!el)return;
  bukaViewer(el)});
 
-/* Viewer fullscreen: pinch/double-tap/wheel zoom, geser saat zoom,
-   swipe bawah untuk tutup, panah untuk foto/video berikutnya. */
+/* Viewer fullscreen tanpa tombol panah (tidak menghalangi foto):
+   swipe kiri/kanan untuk foto/video lain, swipe bawah untuk tutup,
+   pinch/double-tap/wheel zoom, geser saat zoom, keyboard ←/→ di desktop. */
 let viewer=null,vEl=null,vScale=1,vX=0,vY=0;
 function buatViewer(){
  if(viewer)return viewer;
  viewer=document.createElement('div');viewer.id='viewerGaleri';
  viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');
  viewer.setAttribute('aria-label','Lihat foto atau video layar penuh');
- viewer.innerHTML='<div class="v-stage"><span class="v-hint">Cubit atau ketuk 2× untuk zoom</span>'+
-  '<button type="button" class="v-nav v-prev" aria-label="Sebelumnya">‹</button>'+
-  '<div class="v-media"></div>'+
-  '<button type="button" class="v-nav v-next" aria-label="Berikutnya">›</button></div>'+
+ viewer.innerHTML='<div class="v-stage"><span class="v-hint">Geser · Cubit/ketuk 2× zoom</span>'+
+  '<span class="v-pos" aria-hidden="true"></span>'+
+  '<div class="v-media"></div></div>'+
   '<div class="v-bar"><a class="v-unduh" data-unduh-sheet href="#" download>⬇ Download</a>'+
   '<button type="button" class="v-hapus">Hapus</button>'+
   '<button type="button" class="v-tutup" aria-label="Tutup">×</button></div>';
  document.body.appendChild(viewer);
  viewer.querySelector('.v-tutup').addEventListener('click',tutupViewer);
- viewer.querySelector('.v-prev').addEventListener('click',()=>geserViewer(-1));
- viewer.querySelector('.v-next').addEventListener('click',()=>geserViewer(1));
  viewer.querySelector('.v-hapus').addEventListener('click',()=>{
   if(vEl)hapus(vEl.dataset.fotoKunci,vEl.dataset.jenis)});
  const stage=viewer.querySelector('.v-stage');
  const pointers=new Map();let jarakAwal=0,scaleAwal=1,mulaiX=0,mulaiY=0,awalX=0,awalY=0,ketukTerakhir=0;
  const img=()=>stage.querySelector('img');
- function terapkan(){const i=img();if(i)i.style.transform=
-  'translate('+vX+'px,'+vY+'px) scale('+vScale+')'}
+ function terapkan(){const m=stage.querySelector('.v-media img,.v-media video');
+  if(m)m.style.transform='translate('+vX+'px,'+vY+'px) scale('+vScale+')'}
  function batasi(){const i=img();if(!i)return;
   const r=i.getBoundingClientRect(),lebar=r.width,tinggi=r.height;
   const maksX=Math.max(0,(lebar-innerWidth)/2),maksY=Math.max(0,(tinggi-stage.clientHeight)/2);
@@ -2408,7 +2406,6 @@ function buatViewer(){
   vX=px-(px-vX)*(skala/vScale);vY=py-(py-vY)*(skala/vScale);
   vScale=skala;terapkan();batasi();terapkan()}
  stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.v-nav'))return;
   try{stage.setPointerCapture(e.pointerId)}catch(err){}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===2){const [a,b]=[...pointers.values()];
@@ -2420,13 +2417,21 @@ function buatViewer(){
   if(pointers.size===2&&jarakAwal>0){const [a,b]=[...pointers.values()];
    zoomKe(scaleAwal*Math.hypot(a.x-b.x,a.y-b.y)/jarakAwal,(a.x+b.x)/2,(a.y+b.y)/2);return}
   if(pointers.size===1&&vScale>1){
-   vX=awalX+(e.clientX-mulaiX);vY=awalY+(e.clientY-mulaiY);batasi();terapkan()}});
+   vX=awalX+(e.clientX-mulaiX);vY=awalY+(e.clientY-mulaiY);batasi();terapkan()}
+  else if(pointers.size===1&&vScale===1){
+   /* foto mengikuti jari saat swipe, supaya terasa bisa digeser */
+   const dx=e.clientX-mulaiX,dy=e.clientY-mulaiY;
+   if(Math.abs(dx)>=Math.abs(dy)){vX=dx*0.7;vY=0}
+   else{vX=0;vY=Math.max(0,dy)*0.7}
+   terapkan()}});
  function lepas(e){
   const wasSatu=pointers.size===1;
   pointers.delete(e.pointerId);
   if(pointers.size<2)jarakAwal=0;
   if(!wasSatu||e.type==='pointercancel')return;
   const dx=e.clientX-mulaiX,dy=e.clientY-mulaiY;
+  if(vScale===1&&(Math.abs(dx)>=50||dy>90)){/* swipe diputuskan di bawah */}
+  else if(vScale===1){vX=0;vY=0;terapkan()}
   if(vScale===1&&Math.abs(dx)<12&&Math.abs(dy)<12){
    const kini=Date.now();
    if(kini-ketukTerakhir<320){zoomKe(2.5,e.clientX,e.clientY);ketukTerakhir=0}
@@ -2436,8 +2441,10 @@ function buatViewer(){
    if(kini-ketukTerakhir<320){zoomKe(1);ketukTerakhir=0}
    else ketukTerakhir=kini;return}
   if(vScale===1&&dy>90&&Math.abs(dy)>Math.abs(dx)){tutupViewer();return}
-  if(vScale===1&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy))
-   geserViewer(dx<0?1:-1)}
+  if(vScale===1&&Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)){
+   const sebelum=vEl;geserViewer(dx<0?1:-1);
+   if(vEl===sebelum){vX=0;vY=0;terapkan()}return}
+  if(vScale===1){vX=0;vY=0;terapkan()}}
  stage.addEventListener('pointerup',lepas);
  stage.addEventListener('pointercancel',lepas);
  stage.addEventListener('wheel',e=>{if(!img())return;e.preventDefault();
@@ -2456,7 +2463,8 @@ function bukaViewer(el){
  v.querySelector('.v-media').innerHTML=video
   ?'<video src="'+escG(src)+'" controls autoplay playsinline></video>'
   :'<img src="'+escG(src)+'" alt="Foto galeri Class F layar penuh">';
- v.querySelector('.v-hint').style.display=video?'none':'';
+ v.querySelector('.v-hint').textContent=video
+  ?'Geser untuk lainnya':'Geser · Cubit/ketuk 2× zoom';
  const unduh=v.querySelector('.v-unduh');
  unduh.href=el.dataset.unduh||src;
  unduh.setAttribute('download',el.dataset.namaUnduh||'');
@@ -2464,8 +2472,8 @@ function bukaViewer(el){
  unduh.textContent='⬇ Download '+(video?'Video':'Foto');
  v.querySelector('.v-hapus').textContent='Hapus '+(video?'Video':'Foto');
  const daftar=daftarViewer(),i=daftar.indexOf(el);
- v.querySelector('.v-prev').style.display=i>0?'':'none';
- v.querySelector('.v-next').style.display=i<daftar.length-1?'':'none';
+ v.querySelector('.v-pos').textContent=(i+1)+'/'+daftar.length;
+ v.querySelector('.v-pos').style.display=daftar.length>1?'':'none';
  v.classList.add('on');document.body.style.overflow='hidden';
  if(v._terapkan)v._terapkan()}
 function tutupViewer(){if(!viewer||!viewer.classList.contains('on'))return;
