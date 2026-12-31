@@ -225,14 +225,28 @@ function ekstrakUmum(html, platform, base) {
     media.push({ label: label || labelMedia(url, jenis), url, jenis: jenis || (EKST_AUDIO.test(url) ? 'audio' : 'video') });
   };
   if (platform === 'TikTok') {
+    // Kualitas asli tertinggi: urutkan bitrateInfo dari bitrate terbesar.
+    const varian = [];
+    for (const m of html.matchAll(/"Bitrate"\s*:\s*(\d+)[\s\S]{0,600}?"UrlList"\s*:\s*\[([^\]]+)\]/g)) {
+      const urls = [...m[2].matchAll(/"([^"]+)"/g)].map(x => bersihUrl(x[1], base)).filter(Boolean);
+      const dekat = html.slice(m.index, m.index + 900);
+      const w = Number((dekat.match(/"Width"\s*:\s*(\d+)/) || [])[1] || 0);
+      const h = Number((dekat.match(/"Height"\s*:\s*(\d+)/) || [])[1] || 0);
+      if (urls.length) varian.push({ bitrate: Number(m[1]), url: urls[0], w, h });
+    }
+    varian.sort((a, b) => b.bitrate - a.bitrate || (b.w * b.h) - (a.w * a.h));
+    const unik = varian.filter((v, i) => varian.findIndex(x => x.url.split('file_id=')[1] === v.url.split('file_id=')[1]) === i);
+    unik.slice(0, 3).forEach((v, i) => tambah(
+      'Video MP4 tanpa watermark' + (i === 0 ? ' · kualitas tertinggi' : ' · kualitas ' + (i + 1)) +
+      (v.w ? ' · ' + v.w + 'x' + v.h : '') + ' · ' + Math.round(v.bitrate / 1000) + ' kbps', v.url));
     const aweme = [];
     for (const blok of html.matchAll(/"UrlList"\s*:\s*\[([^\]]+)\]/g))
       for (const m of blok[1].matchAll(/"([^"]+)"/g)) {
         const u = bersihUrl(m[1], base);
         if (u && u.includes('/aweme/v1/play/') && !aweme.some(x => x.split('file_id=')[1] === u.split('file_id=')[1])) aweme.push(u);
       }
-    aweme.slice(0, 3).forEach((u, i) => tambah('Video MP4 tanpa watermark' + (aweme.length > 1 ? ' · kualitas ' + (i + 1) : ''), u));
-    if (!aweme.length)
+    if (!unik.length) aweme.slice(0, 3).forEach((u, i) => tambah('Video MP4 tanpa watermark' + (aweme.length > 1 ? ' · kualitas ' + (i + 1) : ''), u));
+    if (!aweme.length && !unik.length)
       for (const u of ambilSemua(html, /"playAddr"\s*:\s*"([^"]+)"/, base).slice(0, 1)) tambah('Video MP4 (tanpa watermark)', u);
     for (const u of ambilSemua(html, /"playUrl"\s*:\s*"([^"]+)"/, base).slice(0, 1)) tambah('Audio saja (MP3)', u, 'audio');
   }
@@ -241,6 +255,21 @@ function ekstrakUmum(html, platform, base) {
     for (const u of ambilSemua(html, /"playable_url_quality_hd"\s*:\s*"([^"]+)"/, base)) tambah('Video MP4 · HD', u);
     for (const u of ambilSemua(html, /"browser_native_sd_url"\s*:\s*"([^"]+)"/, base)) tambah('Video MP4 · SD', u);
   }
+  // 0) video_versions (Instagram/Threads): ambil resolusi asli terbesar,
+  // og:video sering versi burik/kompres.
+  const versi = [];
+  for (const m of html.matchAll(/\{[^{}]*"width"\s*:\s*(\d+)[^{}]*"height"\s*:\s*(\d+)[^{}]*"url"\s*:\s*"([^"]+)"[^{}]*\}/g)) {
+    const u = bersihUrl(m[3], base);
+    if (u && (EKST_VIDEO.test(u) || /\.mp4|video/i.test(u))) versi.push({ w: +m[1], h: +m[2], url: u });
+  }
+  for (const m of html.matchAll(/\{[^{}]*"url"\s*:\s*"([^"]+)"[^{}]*"width"\s*:\s*(\d+)[^{}]*"height"\s*:\s*(\d+)[^{}]*\}/g)) {
+    const u = bersihUrl(m[1], base);
+    if (u && (EKST_VIDEO.test(u) || /\.mp4|video/i.test(u))) versi.push({ w: +m[2], h: +m[3], url: u });
+  }
+  versi.sort((a, b) => (b.w * b.h) - (a.w * a.h));
+  const versiUnik = versi.filter((v, i) => versi.findIndex(x => x.w === v.w && x.h === v.h) === i);
+  versiUnik.slice(0, 3).forEach((v, i) => tambah(
+    'Video MP4' + (i === 0 ? ' · kualitas tertinggi' : '') + ' · ' + v.w + 'x' + v.h, v.url));
   // 1) Metadata standar (og:video, twitter:player) — dipakai hampir semua sosmed
   for (const nama of ['og:video:secure_url', 'og:video:url', 'og:video', 'twitter:player:stream'])
     tambah(null, meta(html, nama));
@@ -273,7 +302,18 @@ function ekstrakUmum(html, platform, base) {
       tambah('Audio saja', u, 'audio');
   // Video dulu, streaming belakangan, audio terakhir
   const skor = m => EKST_STREAM.test(m.url) ? 1 : (m.jenis === 'audio' ? 2 : 0);
-  return media.sort((a, b) => skor(a) - skor(b)).slice(0, 8);
+  const mutu = m => {
+    const teks = m.label + ' ' + m.url;
+    const dim = teks.match(/(\d{3,4})x(\d{3,4})/);
+    if (dim) return Number(dim[1]) * Number(dim[2]);
+    const res = teks.match(/(2160|1440|1080|720|540|480|360|240)p?\b/i);
+    if (res) return Number(res[1]) * Number(res[1]);
+    if (/kualitas tertinggi|\bHD\b/i.test(teks)) return 1080 * 1080;
+    if (/\bSD\b/i.test(teks)) return 480 * 480;
+    const kbps = teks.match(/(\d+)\s*kbps/i);
+    return kbps ? Number(kbps[1]) * 100 : 0;
+  };
+  return media.sort((a, b) => skor(a) - skor(b) || mutu(b) - mutu(a)).slice(0, 8);
 }
 
 function judulThumb(html, platform, base) {
