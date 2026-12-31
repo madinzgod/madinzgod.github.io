@@ -770,7 +770,7 @@ nav#navBawah::-webkit-scrollbar{display:none}
 /* TEMA GELAP neubrutal + tombol kanan atas, transisi melingkar dari tombol */
 #btnTema{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:95;width:48px;height:48px;border-radius:50%!important;border:3px solid #141414!important;background:#141414!important;color:#ffd23f!important;box-shadow:3px 3px 0 rgba(20,20,20,.55)!important;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #btnTema:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(20,20,20,.55)!important}
-html[data-tema=gelap] #btnTema{background:#ffd23f!important;color:#141414!important;border-color:#ffd23f!important}
+html[data-tema=gelap] #btnTema{background:#ffd23f!important;color:#141414!important;border-color:#fff!important;box-shadow:3px 3px 0 #fff!important}
 main{padding-top:70px!important}
 @media(min-width:900px){main{padding-top:76px!important}}
 ::view-transition-old(root),::view-transition-new(root){animation:none!important;mix-blend-mode:normal}
@@ -778,7 +778,7 @@ main{padding-top:70px!important}
 html[data-tema=gelap] body{background:#12121c!important;background-image:radial-gradient(#ffffff26 1.6px,transparent 1.7px)!important;background-size:22px 22px!important;color:#f5f0e6!important}
 html[data-tema=gelap] h1,html[data-tema=gelap] h2,html[data-tema=gelap] h3{color:#f5f0e6!important}
 html[data-tema=gelap] .hero h1,html[data-tema=gelap] .hero h2,html[data-tema=gelap] .hero p,html[data-tema=gelap] .hero .eyebrow,html[data-tema=gelap] .hero-meta{color:#141414!important}
-html[data-tema=gelap] .kartu,html[data-tema=gelap] .card,html[data-tema=gelap] .item,html[data-tema=gelap] .orang,html[data-tema=gelap] .foto,html[data-tema=gelap] .sheet,html[data-tema=gelap] .bungkus-tabel,html[data-tema=gelap] .edit-row,html[data-tema=gelap] .edit-preview{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:6px 6px 0 #000!important}
+html[data-tema=gelap] .kartu,html[data-tema=gelap] .card,html[data-tema=gelap] .item,html[data-tema=gelap] .orang,html[data-tema=gelap] .foto,html[data-tema=gelap] .sheet,html[data-tema=gelap] .bungkus-tabel,html[data-tema=gelap] .edit-row,html[data-tema=gelap] .edit-preview{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#fff!important;box-shadow:6px 6px 0 #fff!important}
 html[data-tema=gelap] .kartu.w-kuning{background:#ffd23f!important;color:#141414!important}
 html[data-tema=gelap] .kartu.w-pink{background:#ff8fab!important;color:#141414!important}
 html[data-tema=gelap] .kartu.w-biru{background:#7cc7ff!important;color:#141414!important}
@@ -788,20 +788,132 @@ html[data-tema=gelap] .kartu.w-ungu{background:#c9a7ff!important;color:#141414!i
 html[data-tema=gelap] .kartu[class*=w-] h2,html[data-tema=gelap] .kartu[class*=w-] h3,html[data-tema=gelap] .kartu[class*=w-] .item{background:transparent!important;color:#141414!important;box-shadow:none!important}
 html[data-tema=gelap] .meta,html[data-tema=gelap] .orang .meta{color:#cfc9ba!important}
 html[data-tema=gelap] .kartu[class*=w-] .meta{color:#141414!important}
-html[data-tema=gelap] .btn-back,html[data-tema=gelap] .btn.putih,html[data-tema=gelap] .chip,html[data-tema=gelap] .chips button,html[data-tema=gelap] .chat-copy{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:4px 4px 0 #000!important}
+html[data-tema=gelap] .btn-back,html[data-tema=gelap] .btn.putih,html[data-tema=gelap] .chip,html[data-tema=gelap] .chips button,html[data-tema=gelap] .chat-copy{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
 html[data-tema=gelap] .chips button.on{background:#ffd23f!important;color:#141414!important}
-html[data-tema=gelap] input,html[data-tema=gelap] select,html[data-tema=gelap] textarea{background:#12121c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:4px 4px 0 #000!important}
-html[data-tema=gelap] nav#navBawah{background:#1e1e2c!important;border-color:#000!important}
-html[data-tema=gelap] nav#navBawah button{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important}
+html[data-tema=gelap] input,html[data-tema=gelap] select,html[data-tema=gelap] textarea{background:#12121c!important;color:#f5f0e6!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] nav#navBawah{background:#1e1e2c!important;border-color:#fff!important}
+html[data-tema=gelap] nav#navBawah button{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#fff!important}
 html[data-tema=gelap] nav#navBawah button.on{background:#ffd23f!important;color:#141414!important}
 @media(min-width:900px){html[data-tema=gelap] nav#navBawah{background:#ffd23f!important}html[data-tema=gelap] nav#navBawah::before{color:#141414}}
 html[data-tema=gelap] .chat-shell,html[data-tema=gelap] .chat-log{background:#12121c!important;color:#f5f0e6!important}
-html[data-tema=gelap] .chat-bubble{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important;box-shadow:4px 4px 0 #000!important}
+html[data-tema=gelap] .chat-bubble{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
 html[data-tema=gelap] .msg-row.me .chat-bubble,html[data-tema=gelap] .msg-row.user .chat-bubble{background:#ffd23f!important;color:#141414!important}
-html[data-tema=gelap] .chat-inputbar{background:#1e1e2c!important;border-color:#000!important;box-shadow:5px 5px 0 #000!important}
-html[data-tema=gelap] td{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#000!important}
+html[data-tema=gelap] .chat-inputbar{background:#1e1e2c!important;border-color:#fff!important;box-shadow:5px 5px 0 #fff!important}
+html[data-tema=gelap] td{background:#1e1e2c!important;color:#f5f0e6!important;border-color:#fff!important}
 html[data-tema=gelap] #kaki,html[data-tema=gelap] footer{color:#cfc9ba!important}
-html[data-tema=gelap] .kosong{color:#f5f0e6!important}
+html[data-tema=gelap] .kosong{color:#ffffff!important;background:rgba(255,255,255,.12)!important;border-color:#fff!important}
+
+/* Tema malam: SEMUA warna hitam jadi putih (border, teks, shadow, tombol hitam).
+   Aksen cerah digelapkan supaya teks putih di atasnya tetap kontras terbaca. */
+html[data-tema=gelap]{--tinta:#ffffff;--putih:#1e1e2c;--krem:#12121c}
+html[data-tema=gelap] .hero{border-color:#fff!important;box-shadow:7px 7px 0 #fff!important}
+html[data-tema=gelap] .hero h1 .hl,html[data-tema=gelap] .hero h1 em{border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .stiker,html[data-tema=gelap] .sticker{border-color:#fff!important;box-shadow:3px 3px 0 #fff!important}
+html[data-tema=gelap] .stiker::before{border-color:#fff!important}
+html[data-tema=gelap] .hero::after{color:rgba(255,255,255,.14)!important}
+html[data-tema=gelap] .marquee{background:#ffffff!important;color:#141414!important;border-color:#fff!important;box-shadow:5px 5px 0 #fff!important}
+html[data-tema=gelap] .btn,html[data-tema=gelap] .cta,html[data-tema=gelap] .chip,html[data-tema=gelap] .iconbtn,html[data-tema=gelap] .chat-new,html[data-tema=gelap] .prompt-chip,html[data-tema=gelap] .menu-grid button,html[data-tema=gelap] .back{border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .btn:active,html[data-tema=gelap] .cta:active,html[data-tema=gelap] .chip:active{box-shadow:1px 1px 0 #fff!important}
+html[data-tema=gelap] .chips button{border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .chip[aria-pressed="true"]{background:#ffffff!important;color:#141414!important}
+html[data-tema=gelap] th{border-color:#fff!important}
+html[data-tema=gelap] .avatar,html[data-tema=gelap] .msg-ava{border-color:#fff!important;box-shadow:3px 3px 0 #fff!important}
+html[data-tema=gelap] #fab{border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .toast{background:#ffffff!important;color:#141414!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .chat-head{border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .chat-send{border-color:#fff!important;box-shadow:3px 3px 0 #fff!important}
+html[data-tema=gelap] .anggota .no-absen{border-color:#fff!important;box-shadow:2px 2px 0 #fff!important}
+html[data-tema=gelap] #sheetX{border-color:#fff!important;box-shadow:3px 3px 0 #fff!important}
+html[data-tema=gelap] #sheetX:active{box-shadow:1px 1px 0 #fff!important}
+html[data-tema=gelap] .galeri .foto .hapusFoto{border-color:#fff!important;box-shadow:2px 2px 0 #fff!important}
+html[data-tema=gelap] .galeri-kosong{background:#1e1e2c!important;color:#ffffff!important;border-color:#fff!important}
+html[data-tema=gelap] .sheet-foto{border-color:#fff!important}
+html[data-tema=gelap] .edit-preview .pv-hero{border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .edit-preview .pv-tab{border-color:#fff!important}
+html[data-tema=gelap] nav#navBawah .navbadge{border-color:#fff!important}
+html[data-tema=gelap] input[type=checkbox]{accent-color:#ffffff}
+html[data-tema=gelap] a{color:inherit}
+html[data-tema=gelap] .lamp-btn,html[data-tema=gelap] .lamp-item{background:#1e1e2c!important;color:#ffffff!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] .lamp-item img,html[data-tema=gelap] .lamp-item .ic,html[data-tema=gelap] .lamp-item .x{border-color:#fff!important}
+@media(min-width:900px){
+ html[data-tema=gelap] nav#navBawah{background:#12121c!important;border-right-color:#fff!important}
+ html[data-tema=gelap] nav#navBawah::before{color:#ffffff!important}
+ html[data-tema=gelap] nav#navBawah button{border-bottom-color:#fff!important}
+ html[data-tema=gelap] nav#navBawah button.on{background:#ff8fab!important;color:#141414!important}
+ html[data-tema=gelap] nav#navBawah::after{background:#1e1e2c!important;color:#ffffff!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+}
+
+/* aksen malam gelap + teks putih di mana-mana */
+.hero.w-kuning,.edit-preview .pv-hero.w-kuning{background:#ffd23f!important}
+.hero.w-pink,.edit-preview .pv-hero.w-pink{background:#ff8fab!important}
+.hero.w-biru,.edit-preview .pv-hero.w-biru{background:#7cc7ff!important}
+.hero.w-mint,.edit-preview .pv-hero.w-mint{background:#8ff0c8!important}
+.hero.w-oranye,.edit-preview .pv-hero.w-oranye{background:#ffb35c!important}
+.hero.w-ungu,.edit-preview .pv-hero.w-ungu{background:#c9a7ff!important}
+html[data-tema=gelap]{--kuning:#755700;--pink:#a4133c;--biru:#0b4f71;--mint:#065f46;--oranye:#8a3a12;--ungu:#5b21b6}
+html[data-tema=gelap] .hero{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] #v-jadwal .hero,html[data-tema=gelap] #v-chat .hero,html[data-tema=gelap] #v-kalender .hero{background:#0b4f71!important}
+html[data-tema=gelap] #v-materi .hero{background:#065f46!important}
+html[data-tema=gelap] #v-kelas .hero{background:#8a3a12!important}
+html[data-tema=gelap] .hero.w-kuning,html[data-tema=gelap] .edit-preview .pv-hero.w-kuning{background:#755700!important}
+html[data-tema=gelap] .hero.w-pink,html[data-tema=gelap] .edit-preview .pv-hero.w-pink{background:#a4133c!important}
+html[data-tema=gelap] .hero.w-biru,html[data-tema=gelap] .edit-preview .pv-hero.w-biru{background:#0b4f71!important}
+html[data-tema=gelap] .hero.w-mint,html[data-tema=gelap] .edit-preview .pv-hero.w-mint{background:#065f46!important}
+html[data-tema=gelap] .hero.w-oranye,html[data-tema=gelap] .edit-preview .pv-hero.w-oranye{background:#8a3a12!important}
+html[data-tema=gelap] .hero.w-ungu,html[data-tema=gelap] .edit-preview .pv-hero.w-ungu{background:#5b21b6!important}
+html[data-tema=gelap] .hero h1,html[data-tema=gelap] .hero h2,html[data-tema=gelap] .hero p,html[data-tema=gelap] .hero .eyebrow,html[data-tema=gelap] .hero-meta,html[data-tema=gelap] .edit-preview .pv-hero h2{color:#ffffff!important}
+html[data-tema=gelap] .hero h1 .hl,html[data-tema=gelap] .hero h1 em{background:#a4133c!important;color:#ffffff!important}
+html[data-tema=gelap] .stiker,html[data-tema=gelap] .sticker{background:#065f46!important;color:#ffffff!important}
+html[data-tema=gelap] #v-jadwal .hero .stiker{background:#755700!important}
+html[data-tema=gelap] #v-materi .hero .stiker{background:#a4133c!important}
+html[data-tema=gelap] #v-kelas .hero .stiker{background:#065f46!important}
+html[data-tema=gelap] .stiker::before{background:#a4133c!important;color:#ffffff!important}
+html[data-tema=gelap] .kartu.w-kuning,html[data-tema=gelap] .item.w-kuning,html[data-tema=gelap] .badge.w-kuning,html[data-tema=gelap] .avatar.w-kuning{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .kartu.w-pink,html[data-tema=gelap] .item.w-pink,html[data-tema=gelap] .badge.w-pink,html[data-tema=gelap] .avatar.w-pink{background:#a4133c!important;color:#ffffff!important}
+html[data-tema=gelap] .kartu.w-biru,html[data-tema=gelap] .item.w-biru,html[data-tema=gelap] .badge.w-biru,html[data-tema=gelap] .avatar.w-biru{background:#0b4f71!important;color:#ffffff!important}
+html[data-tema=gelap] .kartu.w-mint,html[data-tema=gelap] .item.w-mint,html[data-tema=gelap] .badge.w-mint,html[data-tema=gelap] .avatar.w-mint{background:#065f46!important;color:#ffffff!important}
+html[data-tema=gelap] .kartu.w-oranye,html[data-tema=gelap] .item.w-oranye,html[data-tema=gelap] .badge.w-oranye,html[data-tema=gelap] .avatar.w-oranye{background:#8a3a12!important;color:#ffffff!important}
+html[data-tema=gelap] .kartu.w-ungu,html[data-tema=gelap] .item.w-ungu,html[data-tema=gelap] .badge.w-ungu,html[data-tema=gelap] .avatar.w-ungu{background:#5b21b6!important;color:#ffffff!important}
+html[data-tema=gelap] .kartu[class*=w-] h2,html[data-tema=gelap] .kartu[class*=w-] h3,html[data-tema=gelap] .kartu[class*=w-] .item,html[data-tema=gelap] .kartu[class*=w-] .meta{color:#ffffff!important}
+html[data-tema=gelap] .stats .card:nth-child(1),html[data-tema=gelap] .grid .card:nth-child(4n+1){background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .stats .card:nth-child(2),html[data-tema=gelap] .grid .card:nth-child(4n+2){background:#a4133c!important;color:#ffffff!important}
+html[data-tema=gelap] .grid .card:nth-child(4n+3){background:#0b4f71!important;color:#ffffff!important}
+html[data-tema=gelap] .stats .card:nth-child(3),html[data-tema=gelap] .grid .card:nth-child(4n){background:#065f46!important;color:#ffffff!important}
+html[data-tema=gelap] .badge{background:#1e1e2c!important;color:#ffffff!important;border-color:#fff!important}
+html[data-tema=gelap] .badge.merah{background:#b91c1c!important;color:#ffffff!important}
+html[data-tema=gelap] .badge.hijau{background:#065f46!important;color:#ffffff!important}
+html[data-tema=gelap] .btn,html[data-tema=gelap] .cta{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .btn.biru{background:#0b4f71!important;color:#ffffff!important}
+html[data-tema=gelap] .btn.pink{background:#a4133c!important;color:#ffffff!important}
+html[data-tema=gelap] .btn.mint{background:#065f46!important;color:#ffffff!important}
+html[data-tema=gelap] .btn.putih,html[data-tema=gelap] .cta.ghost,html[data-tema=gelap] .iconbtn,html[data-tema=gelap] .chat-new,html[data-tema=gelap] .prompt-chip,html[data-tema=gelap] .menu-grid button,html[data-tema=gelap] .back{background:#1e1e2c!important;color:#ffffff!important}
+html[data-tema=gelap] .chips button.on,html[data-tema=gelap] .chip[aria-pressed="true"]{background:#ffffff!important;color:#755700!important}
+html[data-tema=gelap] th{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .avatar,html[data-tema=gelap] .msg-ava{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .anggota .no-absen{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] #fab{background:#a4133c!important;color:#ffffff!important}
+html[data-tema=gelap] .marquee{background:#ffffff!important;color:#755700!important}
+html[data-tema=gelap] .toast{background:#ffffff!important;color:#755700!important}
+html[data-tema=gelap] #btnTema{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] nav#navBawah button.on{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .chat-head{background:#0b4f71!important;color:#ffffff!important}
+html[data-tema=gelap] .chat-send{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .msg-row.me .chat-bubble,html[data-tema=gelap] .msg-row.user .chat-bubble{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] #sheetX,html[data-tema=gelap] .galeri .foto .hapusFoto{background:#a4133c!important;color:#ffffff!important}
+html[data-tema=gelap] .edit-preview .pv-tab{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .galeri .foto.placeholder{color:#ffffff!important}
+html[data-tema=gelap] .galeri .foto.placeholder.w-pink{background:#a4133c!important}
+html[data-tema=gelap] .galeri .foto.placeholder.w-biru{background:#0b4f71!important}
+html[data-tema=gelap] .galeri .foto.placeholder.w-mint{background:#065f46!important}
+html[data-tema=gelap] .galeri .foto.placeholder.w-oranye{background:#8a3a12!important}
+html[data-tema=gelap] #sheet{box-shadow:0 -7px 0 #fff!important}
+html[data-tema=gelap] #sheet .sheet-ic,html[data-tema=gelap] #sheet .sheet-btns button,html[data-tema=gelap] #sheet .sheet-btns a{background:#755700!important;color:#ffffff!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] #sheet .sheet-btns .alt{background:#a4133c!important}
+html[data-tema=gelap] #sheet .grab{background:#755700!important;border-color:#fff!important}
+html[data-tema=gelap] .lamp-item .ic{background:#755700!important;color:#ffffff!important}
+html[data-tema=gelap] .chat-empty .emblem{background:#755700!important;color:#ffffff!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+html[data-tema=gelap] #ptr{background:#ffffff!important;color:#755700!important;border-color:#fff!important;box-shadow:4px 4px 0 #fff!important}
+@media(min-width:900px){html[data-tema=gelap] nav#navBawah button.on{background:#a4133c!important;color:#ffffff!important}}
 </style>
 </head>
 <body>
@@ -1055,7 +1167,7 @@ $("#panelBaru").innerHTML=(CONFIG.panelBaru||[]).filter(x=>x&&x.judul).map((x,i)
 /* menu tambahan (dari panel edit) */
 const menuAktifId=((document.querySelector(".view.on")||{}).id||"").replace(/^v-/,"");
 $("#menuBaruViews").innerHTML=menuTabs().map(([id,,nama],i)=>{const m=(CONFIG.menuBaru||[]).filter(x=>x&&x.nama)[i]||{};
- return `<section class="view${id===menuAktifId?" on":""}" id="v-${id}"><button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button><div class="hero" style="background:${["#ffd23f","#ff8fab","#7cc7ff","#8ff0c8","#ffb35c","#c9a7ff"][i%6]}!important"><h1 style="font-size:clamp(32px,8vw,56px)">${esc(nama)}</h1></div><div class="kartu"><div class="menu-isi">${esc(m.isi||"")}</div></div></section>`}).join("");
+ return `<section class="view${id===menuAktifId?" on":""}" id="v-${id}"><button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button><div class="hero ${WARNA[i%6]}"><h1 style="font-size:clamp(32px,8vw,56px)">${esc(nama)}</h1></div><div class="kartu"><div class="menu-isi">${esc(m.isi||"")}</div></div></section>`}).join("");
 renderNav();
 const tabURL=tabDariURL();if(tabURL!==menuAktifId&&semuaTab().some(t=>t[0]===tabURL))keTab(tabURL,false);
 /* jadwal */
@@ -1124,7 +1236,7 @@ function fieldHTML(sek,i,f,val){
 const PILIH_WARNA=[["kuning","Kuning"],["pink","Pink"],["biru","Biru"],["mint","Mint"],["oranye","Oranye"],["ungu","Ungu"]];
 const WARNA_HEX=["#ffd23f","#ff8fab","#7cc7ff","#8ff0c8","#ffb35c","#c9a7ff"];
 function previewPanelHTML(x){x=x||{};return `<div class="kartu ${{kuning:"w-kuning",pink:"w-pink",biru:"w-biru",mint:"w-mint",oranye:"w-oranye",ungu:"w-ungu"}[x.warna]||"w-kuning"}"><h2>${esc(x.judul||"Judul panel")}</h2><div class="panel-isi">${esc(x.isi||"Isi panel tampil di sini.")}</div></div>`}
-function previewMenuHTML(x,i){x=x||{};return `<span class="pv-tab">✚ ${esc(x.nama||"Menu Baru")}</span><div class="pv-hero" style="background:${WARNA_HEX[(i||0)%6]}"><h2>${esc(x.nama||"Menu Baru")}</h2></div><div class="kartu"><div class="menu-isi">${esc(x.isi||"Isi menu tampil di sini.")}</div></div>`}
+function previewMenuHTML(x,i){x=x||{};return `<span class="pv-tab">✚ ${esc(x.nama||"Menu Baru")}</span><div class="pv-hero ${WARNA[(i||0)%6]}"><h2>${esc(x.nama||"Menu Baru")}</h2></div><div class="kartu"><div class="menu-isi">${esc(x.isi||"Isi menu tampil di sini.")}</div></div>`}
 function segarkanPreview(row){
  if(!row)return;const pv=row.querySelector(".edit-preview-inner");if(!pv)return;
  const ambil=k=>{const el=row.querySelector(`[data-k="${k}"]`);return el?el.value:""};
