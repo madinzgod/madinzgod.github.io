@@ -821,8 +821,11 @@ main{padding-top:16px!important}
  <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
  <div class="hero"><div class="stiker">KEBERSAMAAN</div><h1 style="font-size:clamp(32px,8vw,56px)">Galeri</h1>
  <p>Foto kebersamaan Class F — Fantastic Class 2026.</p></div>
- <div class="kartu"><h2>Galeri</h2><div class="galeri" id="galeri"></div>
-  <p class="meta">Foto kebersamaan ada di Instagram kelas: <a href="https://www.instagram.com/fantasticclass2026" target="_blank" rel="noopener"><b>@fantasticclass2026</b></a>. Placeholder ini diganti foto asli setelah IG terhubung.</p></div>
+ <div class="kartu"><h2>Galeri</h2>
+  <button type="button" class="btn" id="btnTambahFoto" style="margin-bottom:14px">＋ Tambah Foto</button>
+  <input type="file" id="inputFoto" accept="image/*" multiple hidden>
+  <div class="galeri" id="galeri"></div>
+  <p class="meta" id="galeriInfo">Foto tersimpan di HP/browser ini.</p></div>
 </section>
 
 <!-- CHAT AI -->
@@ -912,8 +915,7 @@ const CONFIG={
  linkPenting:[
   {nama:"Assignment Channel WhatsApp",url:"https://whatsapp.com/channel/0029VbDPwHnJENyB2pvh913P",catatan:"info tugas Class F"},
   {nama:"Instagram Fantastic Class 2026",url:"https://www.instagram.com/fantasticclass2026",catatan:"@fantasticclass2026"}
- ],
- galeri:["Foto kelas pertama","Presentasi kelompok","Praktikum lab","Buka bersama","Study tour","Wisuda nanti"]
+ ]
 };
 /* ================= AKHIR CONFIG ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -989,7 +991,6 @@ $("#kalender").innerHTML=[...CONFIG.kalender].sort((a,b)=>new Date(a.tanggal)-ne
  return `<div class="item"><div class="atas"><span class="judul">${esc(k.acara)}</span><span class="badge">${esc(k.jenis)}</span>
  <span class="badge ${sisa<0?"":sisa<=14?"merah":"hijau"}">${sisa<0?"sudah lewat":sisa===0?"hari ini":sisa+" hari lagi"}</span></div>
  <div class="meta">${t.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div></div>`}).join("");
-$("#galeri").innerHTML=CONFIG.galeri.map((g,i)=>`<div class="foto ${WARNA[i%6]}">${esc(g)}</div>`).join("");
 </script>
 
 <div id="sprog" aria-hidden="true"></div>
@@ -1082,18 +1083,15 @@ document.body.classList.add('kelas');
 const escFx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* bottom sheet detail: ketuk kartu jadwal/materi/anggota/galeri/pengumuman */
 document.addEventListener('click',e=>{
- const el=e.target.closest('.item,.orang,.foto');
+ const el=e.target.closest('.item,.orang');
  if(!el||e.target.closest('a,button,input,select,textarea,label'))return;
  const title=(el.querySelector('.judul')||el.querySelector('b')||el).textContent.trim();
  const meta=[...el.querySelectorAll('.meta')].map(m=>m.textContent.trim()).join('\n');
  const badges=[...el.querySelectorAll('.badge')].map(b=>b.textContent.trim()).join(' • ');
- const isFoto=el.classList.contains('foto');
  window.__openSheet('<h3>'+escFx(title)+'</h3><p class="sheet-meta">'+
   escFx([badges,meta].filter(Boolean).join('\n')||CONFIG.namaKelas+' — '+CONFIG.prodi)+
   '</p>'+
-  '<div class="sheet-btns">'+(isFoto?
-   '<a href="https://www.instagram.com/fantasticclass2026" target="_blank" rel="noopener">Lihat di Instagram</a>':'')+
-  '<button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
+  '<div class="sheet-btns"><button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
 /* skeleton saat pindah tab */
 document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go]'))window.__skel(320)},true);
@@ -1106,6 +1104,7 @@ const AKSI={beranda:['● Jadwal Hari Ini',()=>keTab('jadwal')],
  materi:['⌕ Cari Materi',()=>document.querySelector('#cariMateri').focus()],
  kelas:['⌕ Cari Anggota',()=>{document.querySelector('#cariAnggota').focus();
    document.querySelector('#daftarAnggota').scrollIntoView({behavior:'smooth'})}],
+ galeri:['＋ Tambah Foto',()=>{const b=document.querySelector('#btnTambahFoto');if(b)b.click()}],
  chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
 function syncFab(){const on=document.querySelector('.view.on');
  const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
@@ -1777,6 +1776,98 @@ body.masuk #v-beranda.on .grid>.kartu:nth-child(3),body.masuk #v-beranda.on>.kar
   v.src=blobUrl;
   var p=v.play();if(p&&p.catch)p.catch(function(){});
  }).catch(function(){/* poster tetap tampil, tulisan tetap muncul di 3 detik */});
+})();
+</script>
+
+<style id="galeri-upload">
+#sheetBack{z-index:390!important}
+#sheet{z-index:400!important;bottom:var(--navlift,0px)!important;max-height:calc(86dvh - var(--navlift,0px));padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+#sheet .sheet-btns{margin-top:14px}
+.galeri{display:grid!important;grid-template-columns:repeat(2,1fr);grid-auto-rows:auto!important;gap:12px;overflow:visible!important}
+.galeri .foto{grid-row:auto!important;transform:none!important}
+@media(min-width:700px){.galeri{grid-template-columns:repeat(3,1fr)}}
+.galeri .foto{position:relative;padding:0!important;overflow:hidden;aspect-ratio:1/1;height:auto!important;cursor:pointer;background:#fffdf7}
+.galeri .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.galeri .foto .hapusFoto{position:absolute;top:6px;right:6px;width:38px;height:38px;border:3px solid #141414;background:#ff8fab;color:#141414;font-size:22px;font-weight:900;line-height:1;cursor:pointer;box-shadow:2px 2px 0 #141414;display:grid;place-items:center;z-index:2}
+.galeri-kosong{grid-column:1/-1;border:3px dashed #141414;padding:28px 16px;text-align:center;font-weight:800;background:#fff8dc}
+.galeri .foto.placeholder{display:grid;place-items:center;text-align:center;padding:14px!important;font-weight:900;font-size:17px}
+.galeri .foto.placeholder.w-pink{background:#ffb3c7}.galeri .foto.placeholder.w-biru{background:#a8d8ff}
+.galeri .foto.placeholder.w-mint{background:#8ff0c8}.galeri .foto.placeholder.w-oranye{background:#ffc38a}
+.sheet-foto{width:100%;max-height:52dvh;object-fit:contain;border:3px solid #141414;background:#141414;display:block}
+</style>
+<script>
+/* Galeri: tambah foto sendiri, tersimpan di IndexedDB browser ini */
+(function(){
+'use strict';
+const grid=document.querySelector('#galeri'),btn=document.querySelector('#btnTambahFoto'),
+ inp=document.querySelector('#inputFoto'),info=document.querySelector('#galeriInfo');
+if(!grid||!btn||!inp)return;
+let dbP=null;
+function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{
+ const r=indexedDB.open('fluentf-galeri',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('foto',{keyPath:'id',autoIncrement:true});
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
+async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{
+ const t=d.transaction('foto',mode),st=t.objectStore('foto');let out;
+ try{out=fn(st)}catch(e){rej(e);return}
+ t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);
+ t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const ambilSemua=()=>tx('readonly',st=>st.getAll());
+const simpanFoto=f=>tx('readwrite',st=>st.add(f));
+const hapusFoto=id=>tx('readwrite',st=>st.delete(id));
+function escG(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function render(){
+ let list=[];try{list=(await ambilSemua())||[]}catch(e){}
+ list.sort((a,b)=>b.ts-a.ts);
+ const placeholder=[['Praktikum lab','w-biru'],['Buka bersama','w-mint'],['Study tour','w-oranye'],['Wisuda nanti','w-pink']];
+ grid.innerHTML=list.map(f=>
+  '<div class="foto" data-foto-id="'+f.id+'" role="button" tabindex="0" aria-label="Lihat foto">'+
+  '<img src="'+f.data+'" alt="Foto galeri Class F" loading="lazy">'+
+  '<button type="button" class="hapusFoto" data-hapus-foto="'+f.id+'" aria-label="Hapus foto">×</button></div>').join('')
+  +placeholder.map(([t,w])=>'<div class="foto placeholder '+w+'" data-placeholder="'+t+'" role="button" tabindex="0">'+t+'</div>').join('');
+ if(info)info.textContent=list.length?list.length+' foto tersimpan di HP/browser ini.':'Foto tersimpan di HP/browser ini.';
+ return list}
+function kompres(file){return new Promise((res,rej)=>{
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{try{
+  const maks=1280,sk=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.max(1,Math.round(img.naturalWidth*sk)),h=Math.max(1,Math.round(img.naturalHeight*sk));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+  res(cv.toDataURL('image/jpeg',.82))}catch(e){rej(e)}finally{URL.revokeObjectURL(url)}};
+ img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('gambar tidak bisa dibaca'))};
+ img.src=url})}
+btn.addEventListener('click',()=>inp.click());
+inp.addEventListener('change',async()=>{
+ const files=[...inp.files].filter(f=>f.type.startsWith('image/'));inp.value='';
+ if(!files.length)return;btn.disabled=true;btn.textContent='Memasukkan foto…';
+ let ok=0;
+ for(const f of files){try{await simpanFoto({data:await kompres(f),nama:f.name,ts:Date.now()+ok});ok++}catch(e){}}
+ btn.disabled=false;btn.textContent='＋ Tambah Foto';await render();
+ if(typeof toast==='function')toast(ok?ok+' foto ditambahkan':'Foto gagal ditambahkan')});
+async function hapus(id){try{await hapusFoto(id)}catch(e){}
+ if(window.__closeSheet)window.__closeSheet();await render();
+ if(typeof toast==='function')toast('Foto dihapus')}
+document.addEventListener('click',async e=>{
+ const del=e.target.closest('[data-hapus-foto]');
+ if(del){e.stopPropagation();hapus(+del.dataset.hapusFoto);return}
+ if(e.target.closest('[data-sheet-tambah-foto]')){
+  if(window.__closeSheet)window.__closeSheet();setTimeout(()=>inp.click(),80);return}
+ const ph=e.target.closest('#galeri .foto[data-placeholder]');
+ if(ph&&window.__openSheet){window.__openSheet('<h3>'+escG(ph.dataset.placeholder)+'</h3>'+
+  '<p class="sheet-meta">Class F — S1 Pendidikan Bahasa Inggris</p>'+
+  '<div class="sheet-btns"><button type="button" data-sheet-tambah-foto>＋ Tambah Foto</button>'+
+  '<button type="button" class="alt" data-sheet-close>Tutup</button></div>');return}
+ const el=e.target.closest('#galeri .foto[data-foto-id]');if(!el)return;
+ const list=await ambilSemua().catch(()=>[]),f=(list||[]).find(x=>x.id===+el.dataset.fotoId);
+ if(!f||!window.__openSheet)return;
+ window.__openSheet('<h3>Foto Class F</h3><img class="sheet-foto" src="'+f.data+'" alt="Foto galeri Class F">'+
+  '<div class="sheet-btns"><button type="button" data-sheet-tambah-foto>＋ Tambah Foto</button>'+
+  '<button type="button" class="alt" data-hapus-foto="'+f.id+'">Hapus Foto</button>'+
+  '<button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
+grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){
+ const el=e.target.closest('.foto[data-foto-id]');if(el){e.preventDefault();el.click()}}});
+render();
 })();
 </script>
 </body>
