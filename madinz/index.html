@@ -33,12 +33,13 @@ nav a i{font-style:normal;color:var(--red);margin-right:10px}
 nav a:hover i{color:var(--red)}
 .bio{margin-top:18px;font-size:1.05rem;font-weight:700;letter-spacing:.04em;background:rgba(0,0,0,.55);display:inline-block;padding:6px 18px 6px 12px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);animation:slashin .6s .2s both}
 .socials{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px;animation:slashin .6s .25s both}
-.socials a{color:var(--white);text-decoration:none;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;padding:9px 22px 9px 14px;background:rgba(0,0,0,.65);border:2px solid var(--white);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);transform:rotate(-1deg);transition:transform .18s,background .18s,color .18s}
+.socials a,.socials button{color:var(--white);text-decoration:none;font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;padding:9px 22px 9px 14px;background:rgba(0,0,0,.65);border:2px solid var(--white);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);transform:rotate(-1deg);transition:transform .18s,background .18s,color .18s;cursor:pointer}
 .socials a:nth-child(2){transform:rotate(.8deg)}
 .socials a:nth-child(3){transform:rotate(-.6deg)}
-.socials a b{color:var(--red);margin-right:8px}
-.socials a:hover,.socials a:focus-visible{background:var(--red);color:var(--white);transform:rotate(0) translateX(6px)}
-.socials a:hover b{color:var(--white)}
+.socials button{transform:rotate(.7deg)}
+.socials a b,.socials button b{color:var(--red);margin-right:8px}
+.socials a:hover,.socials a:focus-visible,.socials button:hover,.socials button:focus-visible{background:var(--red);color:var(--white);transform:rotate(0) translateX(6px)}
+.socials a:hover b,.socials button:hover b{color:var(--white)}
 footer{margin-top:36px;font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;opacity:.75;animation:slashin .6s .3s both}
 @keyframes slashin{from{opacity:0;transform:translateX(-46px) skewX(-12deg)}to{opacity:1}}
 h1 span{animation-name:pop}
@@ -66,10 +67,12 @@ h1 span{animation-name:pop}
     <a href="https://www.instagram.com/madinah.al_3" target="_blank" rel="noopener noreferrer"><b>▶</b>Instagram · @madinah.al_3</a>
     <a href="https://x.com/madin4131" target="_blank" rel="noopener noreferrer"><b>▶</b>X · @madin4131</a>
     <a href="https://t.me/Madindin12" target="_blank" rel="noopener noreferrer"><b>▶</b>Telegram · @Madindin12</a>
+    <button type="button" id="discord" aria-label="Salin nama pengguna Discord ussmadin"><b>▶</b><span>Discord · ussmadin</span></button>
   </div>
   <footer>madinzgod.cv</footer>
 </main>
 <script>
+(function(){var d=document.getElementById('discord');if(!d)return;var s=d.querySelector('span'),t;d.addEventListener('click',function(){function ok(){s.textContent='Discord · ussmadin — Tersalin';clearTimeout(t);t=setTimeout(function(){s.textContent='Discord · ussmadin'},2200)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('ussmadin').then(ok).catch(function(){})}else{var i=document.createElement('textarea');i.value='ussmadin';document.body.appendChild(i);i.select();try{document.execCommand('copy');ok()}catch(e){}i.remove()}})})();
 if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
 (function(){
   var v=document.getElementById('anime');
