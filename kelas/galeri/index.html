@@ -1307,7 +1307,7 @@ $("#editPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#editMasuk").c
 /* ===== analytics pengunjung (IP, lokasi kota/wilayah, perangkat) ===== */
 let kunjunganTerakhir={path:"",ts:0};
 let bateraiInfo="";
-try{if(navigator.getBattery)navigator.getBattery().then(b=>{const upd=()=>{bateraiInfo=Math.round(b.level*100)+"%"+(b.charging?" (mengisi)":"")};upd();b.addEventListener("levelchange",upd);b.addEventListener("chargingchange",upd)}).catch(()=>{})}catch(e){}
+try{if(!navigator.getBattery)bateraiInfo="tidak didukung browser";else navigator.getBattery().then(b=>{const upd=()=>{bateraiInfo=Math.round(b.level*100)+"%"+(b.charging?" (mengisi)":"")};upd();b.addEventListener("levelchange",upd);b.addEventListener("chargingchange",upd)}).catch(()=>{})}catch(e){}
 let sinyalTambahan={};
 try{
  const buatId=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}};
@@ -1317,15 +1317,15 @@ try{
   const ke=(Number(localStorage.getItem("classf-sesi-ke"))||0)+1;localStorage.setItem("classf-sesi-ke",String(ke));sessionStorage.setItem("classf-sesi-ke",String(ke));}
  sinyalTambahan.vid=vid;sinyalTambahan.sid=sid;sinyalTambahan.sesiKe=sessionStorage.getItem("classf-sesi-ke")||"";
  const nav=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{};
- sinyalTambahan.navJenis=nav.type||"";sinyalTambahan.muatMs=nav.duration?String(Math.round(nav.duration)):"";
+ sinyalTambahan.navJenis=nav.type||"navigate";sinyalTambahan.muatMs=nav.duration?String(Math.round(nav.duration)):"";
  sinyalTambahan.ttfbMs=nav.responseStart?String(Math.round(nav.responseStart)):"";
  sinyalTambahan.domMs=nav.domContentLoadedEventEnd?String(Math.round(nav.domContentLoadedEventEnd)):"";
  sinyalTambahan.transferKB=nav.transferSize?String(Math.round(nav.transferSize/102.4)/10):"";
  try{const gl=document.createElement("canvas").getContext("webgl");const ext=gl&&gl.getExtension("WEBGL_debug_renderer_info");
-  if(ext)sinyalTambahan.gpu=String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||"").slice(0,100)}catch(e){}
+  sinyalTambahan.gpu=String((ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))||gl.getParameter(gl.RENDERER)||"").slice(0,100)}catch(e){}
  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC();sinyalTambahan.audio=ac.sampleRate+" Hz • "+(ac.destination.maxChannelCount||"?")+" kanal";ac.close()}}catch(e){}
  try{let n=0,t0=performance.now();const ukur=t=>{n++;if(n<25)requestAnimationFrame(ukur);else sinyalTambahan.refreshHz=String(Math.round(1000/((t-t0)/24)))};requestAnimationFrame(ukur)}catch(e){}
- try{sinyalTambahan.izinNotif=("Notification" in window)?Notification.permission:""}catch(e){}
+ try{sinyalTambahan.izinNotif=("Notification" in window)?Notification.permission:"tidak didukung browser"}catch(e){}
  try{if(navigator.permissions)for(const [nama,kunci] of [["geolocation","izinLokasi"],["camera","izinKamera"],["microphone","izinMikrofon"]])
   navigator.permissions.query({name:nama}).then(r=>{sinyalTambahan[kunci]=r.state}).catch(()=>{})}catch(e){}
  try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)
@@ -1391,10 +1391,10 @@ function catatKunjungan(id){
   try{sessionStorage.setItem("classf-path-terakhir",path)}catch(e){}
   const intl=Intl.DateTimeFormat().resolvedOptions();
   const bisaCodec=t=>{try{return document.createElement("video").canPlayType(t)?"ya":"tidak"}catch(e){return ""}};
-  kirimAnalytics({path,ref:document.referrer||"",layar:screen.width+"x"+screen.height,
+  const kirimKunjungan=()=>kirimAnalytics({path,ref:document.referrer||"",layar:screen.width+"x"+screen.height,
    vid:sinyalTambahan.vid,sid:sinyalTambahan.sid,sesiKe:sinyalTambahan.sesiKe,halamanKe:String(halamanKe),
    dariHalaman:dariHalaman&&dariHalaman!==path?dariHalaman:"",
-   navJenis:sinyalTambahan.navJenis,muatMs:sinyalTambahan.muatMs,ttfbMs:sinyalTambahan.ttfbMs,
+   navJenis:sinyalTambahan.navJenis,muatMs:sinyalTambahan.muatMs||String(Math.round(performance.now())),ttfbMs:sinyalTambahan.ttfbMs,
    domMs:sinyalTambahan.domMs,transferKB:sinyalTambahan.transferKB,
    gpu:sinyalTambahan.gpu||"",audio:sinyalTambahan.audio||"",refreshHz:sinyalTambahan.refreshHz||"",
    izinNotif:sinyalTambahan.izinNotif||"",izinLokasi:sinyalTambahan.izinLokasi||"",
@@ -1407,7 +1407,7 @@ function catatKunjungan(id){
    hdr:matchMedia("(dynamic-range: high)").matches?"HDR":"SDR",
    kalender:intl.calendar||"",siklusJam:intl.hourCycle||"",
    offsetZona:String(-new Date().getTimezoneOffset()),
-   koneksiJenis:[c.type||"",c.downlinkMax?c.downlinkMax+" Mbps maks":""].filter(Boolean).join(" • "),
+   koneksiJenis:[c.type||"",c.effectiveType||"",c.downlinkMax?c.downlinkMax+" Mbps maks":""].filter(Boolean).join(" • ")||"tidak didukung browser",
    online:navigator.onLine?"online":"offline",
    codec:["AV1 "+bisaCodec('video/mp4; codecs="av01.0.05M.08"'),"HEVC "+bisaCodec('video/mp4; codecs="hvc1"'),"VP9 "+bisaCodec('video/webm; codecs="vp9"')].join(" • "),
    penyimpananPakai:sinyalTambahan.penyimpananPakai||"",
@@ -1415,14 +1415,14 @@ function catatKunjungan(id){
    sentuh:String(navigator.maxTouchPoints||0),bahasa:navigator.language||"",
    zona:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),
    tema:document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"terang"),
-   koneksi:[c.effectiveType,c.downlink?c.downlink+" Mbps":"",c.rtt?"RTT "+c.rtt+"ms":"",c.saveData?"hemat data":""].filter(Boolean).join(" • "),
+   koneksi:[c.effectiveType,c.downlink?c.downlink+" Mbps":"",c.rtt?"RTT "+c.rtt+"ms":"",c.saveData?"hemat data":""].filter(Boolean).join(" • ")||"tidak didukung browser",
    inti:String(navigator.hardwareConcurrency||""),ram:String(navigator.deviceMemory||""),
    baterai:bateraiInfo,utm,
    orientasi:(screen.orientation&&screen.orientation.type)||(innerWidth>innerHeight?"landscape":"portrait"),
    warna:String(screen.colorDepth||""),cookie:navigator.cookieEnabled?"ya":"tidak",
    bahasaSemua:(navigator.languages||[]).join(", ").slice(0,80),
    vendor:(navigator.vendor||"").slice(0,40),
-   pointer:matchMedia("(pointer: coarse)").matches?"sentuh (coarse)":matchMedia("(pointer: fine)").matches?"mouse (fine)":"",
+   pointer:matchMedia("(pointer: coarse)").matches?"sentuh (coarse)":matchMedia("(pointer: fine)").matches?"mouse (fine)":(navigator.maxTouchPoints>0?"sentuh":"mouse"),
    hover:matchMedia("(hover: hover)").matches?"bisa hover":"tanpa hover",
    gerak:matchMedia("(prefers-reduced-motion: reduce)").matches?"kurangi gerak":"normal",
    gamut:matchMedia("(color-gamut: rec2020)").matches?"rec2020":matchMedia("(color-gamut: p3)").matches?"p3":"srgb",
@@ -1434,11 +1434,14 @@ function catatKunjungan(id){
    webdriver:navigator.webdriver?"ya":"tidak",
    suara:String((window.speechSynthesis?speechSynthesis.getVoices().length:0)||""),
    penyimpanan:window.__kuotaStorage||""});
+  if(sinyalTambahan.__siap)kirimKunjungan();
+  else setTimeout(()=>{sinyalTambahan.__siap=1;kirimKunjungan()},900);
   try{if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{window.__kuotaStorage=e.quota?Math.round(e.quota/1073741824*10)/10+" GB":""}).catch(()=>{})}catch(e){}
  }catch(e){}
 }
 function barisHitung(judul,daftar,satuan){
- if(!daftar||!daftar.length)return "";
+ daftar=(daftar||[]).filter(x=>x&&x.nama&&x.nama!=="Tidak diketahui");
+ if(!daftar.length)return "";
  const maks=Math.max(...daftar.map(x=>x.jumlah),1);
  return `<h3 style="margin:16px 0 6px">${judul}</h3>`+daftar.slice(0,10).map(x=>
   `<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nama)}</span><b>${x.jumlah}${satuan||""}</b></div>
@@ -1507,11 +1510,11 @@ async function muatAnalytics(){
    const daftar=analyticsTerbaru.filter(v=>!q||JSON.stringify(v).toLowerCase().includes(q));
    $("#analyticsDaftar").innerHTML=daftar.length?daftar.map(v=>{
     const waktu=new Date(v.ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-    const lokasi=[v.kota,v.wilayah,v.negara].filter(Boolean).join(", ")||"Lokasi tidak diketahui";
+    const lokasi=[v.kota,v.wilayah,v.negara].filter(Boolean).join(", ");
     const baris=(k,val)=>val?`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(0,0,0,.15);padding:3px 0"><span class="meta">${k}</span><b style="text-align:right;word-break:break-word">${esc(String(val))}</b></div>`:"";
     return `<div style="border:3px solid #141414;background:#fff;padding:10px;margin-bottom:8px">
      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(v.ip||"-")}</b><span>${esc(waktu)} WIB</span></div>
-     <div>${esc(lokasi)}${v.kodePos?" "+esc(v.kodePos):""}</div>
+     ${lokasi?`<div>${esc(lokasi)}${v.kodePos?" "+esc(v.kodePos):""}</div>`:""}
      <div class="meta">${esc(v.jenis||"")} • ${esc(v.os||"")} • ${esc(v.browser||"")} • halaman ${esc(v.path||"/")}${v.kunjunganKe?" • kunjungan ke-"+v.kunjunganKe:""}</div>
      <details style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Detail lengkap</summary><div style="margin-top:6px">
      ${baris("IP",v.ip)}${baris("Kota",v.kota)}${baris("Wilayah",v.wilayah)}${baris("Kode wilayah",v.kodeWilayah)}

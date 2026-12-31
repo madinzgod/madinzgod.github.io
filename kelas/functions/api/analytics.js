@@ -101,7 +101,7 @@ export async function onRequest(context) {
         vid: potong(body.vid || '', 40), sid: potong(body.sid || '', 40),
         tujuan: potong(body.tujuan || '', 80), pesan: potong(body.pesan || '', 160) };
       const acakE = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('');
-      await kv.put(PREFIX_EVENT + ev.ts + ':' + acakE, JSON.stringify(ev), { expirationTtl: TTL, metadata: ev });
+      await kv.put(PREFIX_EVENT + ev.ts + ':' + acakE, JSON.stringify(ev), { expirationTtl: TTL, metadata: { ts: ev.ts, jenisEvent: ev.jenisEvent } });
       return json(200, { ok: true });
     }
     const cf = request.cf || {};
@@ -186,9 +186,12 @@ export async function onRequest(context) {
     };
     const acak = [...crypto.getRandomValues(new Uint8Array(6))]
       .map(b => b.toString(36).padStart(2, '0')).join('');
-    // Metadata ikut di list() jadi dashboard tidak perlu get satu-satu
+    // PENTING: metadata KV maks 1024 byte — data detail penuh jauh lebih besar,
+    // jadi metadata hanya penanda kecil dan data penuh disimpan sebagai value.
+    // (Sebelumnya metadata=data membuat kunjungan detail gagal tercatat.)
+    for (const k of Object.keys(data)) if (data[k] === '' || data[k] == null) delete data[k];
     await kv.put(PREFIX + ts + ':' + acak, JSON.stringify(data), {
-      expirationTtl: TTL, metadata: data
+      expirationTtl: TTL, metadata: { ts, path }
     });
     return json(200, { ok: true });
   }
@@ -212,10 +215,20 @@ export async function onRequest(context) {
     const kunciEvent = [];
     { let cur; do { const r = await kv.list({ prefix: PREFIX_EVENT, cursor: cur, limit: 1000 }); for (const k of r.keys) kunciEvent.push(k); cur = r.list_complete ? undefined : r.cursor; } while (cur && kunciEvent.length < 5000); }
     if (request.method === 'DELETE') { for (const k of kunci) await kv.delete(k.name); for (const k of kunciEvent) await kv.delete(k.name); return json(200, { ok: true, dihapus: kunci.length + kunciEvent.length }); }
-    const event = kunciEvent.map(k => k.metadata).filter(Boolean);
-    const kunjungan = kunci
-      .map(k => k.metadata)
-      .filter(Boolean)
+    const ambilNilai = async (daftar) => {
+      const hasil = [];
+      for (let i = 0; i < daftar.length; i += 50) {
+        const potongDaftar = daftar.slice(i, i + 50);
+        const nilai = await Promise.all(potongDaftar.map(async k => {
+          try { const v = await kv.get(k.name); if (v) return JSON.parse(v); } catch (e) {}
+          return k.metadata || null; // data lama: metadata = data kunjungan
+        }));
+        hasil.push(...nilai.filter(Boolean));
+      }
+      return hasil;
+    };
+    const event = await ambilNilai(kunciEvent.slice(-2000));
+    const kunjungan = (await ambilNilai(kunci.slice(-MAKS_DAFTAR)))
       .sort((a, b) => b.ts - a.ts)
       .slice(0, MAKS_DAFTAR);
 
@@ -223,7 +236,7 @@ export async function onRequest(context) {
     const hariIni = tglWIB(Date.now());
     const hitung = (fn) => {
       const m = {};
-      for (const v of kunjungan) { const k = fn(v) || 'Tidak diketahui'; m[k] = (m[k] || 0) + 1; }
+      for (const v of kunjungan) { const k = fn(v); if (!k) continue; m[k] = (m[k] || 0) + 1; }
       return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah }));
     };
     return json(200, {
@@ -257,7 +270,7 @@ export async function onRequest(context) {
         durasiRataRata: (() => { const d = event.filter(e => e.jenisEvent === 'durasi' && e.durasiDetik > 0); return d.length ? Math.round(d.reduce((a, e) => a + e.durasiDetik, 0) / d.length) : 0; })(),
         durasiTotal: event.filter(e => e.jenisEvent === 'durasi').reduce((a, e) => a + (e.durasiDetik || 0), 0),
         durasiPerHalaman: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'durasi') { m[e.path] = m[e.path] || { total: 0, n: 0 }; m[e.path].total += e.durasiDetik || 0; m[e.path].n++; } return Object.entries(m).map(([nama, x]) => ({ nama, jumlah: Math.round(x.total / x.n) })).sort((a, b) => b.jumlah - a.jumlah); })(),
-        klikMenu: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'klik') { const k = e.menu || e.label || '?'; m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        klikMenu: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'klik') { const k = e.menu || e.label; if (!k) continue; m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
         klikLabel: (() => { const m = {}; for (const e of event) if (e.jenisEvent === 'klik' && e.label) m[e.label] = (m[e.label] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
         totalKlik: event.filter(e => e.jenisEvent === 'klik').length,
         scrollRataRata: (() => { const d = event.filter(e => e.jenisEvent === 'durasi'); return d.length ? Math.round(d.reduce((a, e) => a + (e.scrollPersen || 0), 0) / d.length) : 0; })(),
@@ -267,7 +280,7 @@ export async function onRequest(context) {
         bounce: (() => { const m = {}; for (const v of kunjungan) if (v.sid) m[v.sid] = (m[v.sid] || 0) + 1; const a = Object.values(m); return a.length ? Math.round(a.filter(x => x === 1).length / a.length * 100) : 0; })(),
         masukHalaman: (() => { const per = {}; for (const v of [...kunjungan].reverse()) if (v.sid && !per[v.sid]) per[v.sid] = v.path; const m = {}; for (const p of Object.values(per)) m[p] = (m[p] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
         keluarHalaman: (() => { const per = {}; for (const v of kunjungan) if (v.sid && !per[v.sid]) per[v.sid] = v.path; const m = {}; for (const p of Object.values(per)) m[p] = (m[p] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
-        rute: hitung(v => v.dariHalaman ? v.dariHalaman + ' → ' + v.path : ''),
+        rute: hitung(v => v.dariHalaman ? v.dariHalaman + ' → ' + v.path : 'Masuk langsung → ' + (v.path || '/')),
         muatRataRata: (() => { const a = kunjungan.map(v => Number(v.muatMs)).filter(x => x > 0); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0; })(),
         ttfbRataRata: (() => { const a = kunjungan.map(v => Number(v.ttfbMs)).filter(x => x > 0); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0; })(),
         gpu: hitung(v => v.gpu), navJenis: hitung(v => v.navJenis),
@@ -283,7 +296,7 @@ export async function onRequest(context) {
         totalUnduh: event.filter(e => e.jenisEvent === 'klik' && /^Unduh:/.test(e.label || '')).length,
         totalSalin: event.filter(e => e.jenisEvent === 'salin').length,
         totalKlikKanan: event.filter(e => e.jenisEvent === 'klikKanan').length,
-        splash: (() => { const a = event.filter(e => e.jenisEvent === 'splash'); const m = {}; for (const e of a) m[e.label || '?'] = (m[e.label || '?'] || 0) + 1; return Object.entries(m).sort((x, y) => y[1] - x[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
+        splash: (() => { const a = event.filter(e => e.jenisEvent === 'splash'); const m = {}; for (const e of a) if (e.label) m[e.label] = (m[e.label] || 0) + 1; return Object.entries(m).sort((x, y) => y[1] - x[1]).map(([nama, jumlah]) => ({ nama, jumlah })); })(),
         splashSkip: (() => { const a = event.filter(e => e.jenisEvent === 'splash'); return a.length ? Math.round(a.filter(e => e.label !== 'otomatis').length / a.length * 100) : 0; })(),
         orientasi: hitung(v => v.orientasi),
         pointer: hitung(v => v.pointer), modeTampil: hitung(v => v.modeTampil),
