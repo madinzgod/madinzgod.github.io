@@ -2160,7 +2160,7 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
 #viewerGaleri .v-bar{display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#000}
 #viewerGaleri .v-bar a,#viewerGaleri .v-bar button{flex:1;min-height:52px;display:grid;place-items:center;text-align:center;text-decoration:none;border:3px solid #fff;background:#ffd60a;color:#141414;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;padding:10px 8px}
 #viewerGaleri .v-bar .v-hapus{background:#ff8fab}
-#viewerGaleri .v-bar .v-tutup{background:#fff;flex:0 0 64px;font-size:24px}
+#viewerGaleri .v-bar .v-tutup{background:#fff;flex:0 0 84px;font-size:16px}
 #viewerGaleri .v-stage{cursor:grab}
 #viewerGaleri .v-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:26px;height:42px;border:none;background:rgba(0,0,0,.28);color:rgba(255,255,255,.9);font-size:20px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #viewerGaleri .v-prev{left:0;border-radius:0 8px 8px 0}#viewerGaleri .v-next{right:0;border-radius:8px 0 0 8px}
@@ -2381,7 +2381,7 @@ function buatViewer(){
   '<button type="button" class="v-nav v-next" aria-label="Berikutnya">›</button></div>'+
   '<div class="v-bar"><a class="v-unduh" data-unduh-sheet href="#" download>⬇ Download</a>'+
   '<button type="button" class="v-hapus">Hapus</button>'+
-  '<button type="button" class="v-tutup" aria-label="Tutup">×</button></div>';
+  '<button type="button" class="v-tutup" aria-label="Back">Back</button></div>';
  document.body.appendChild(viewer);
  viewer.querySelector('.v-tutup').addEventListener('click',tutupViewer);
  viewer.querySelector('.v-prev').addEventListener('click',()=>geserViewer(-1));
