@@ -31,7 +31,14 @@ nav a:nth-child(3){transform:rotate(-.6deg);margin-left:10px;animation-delay:.2s
 nav a:hover,nav a:focus-visible{background:var(--white);color:var(--black);transform:rotate(0) translateX(10px)}
 nav a i{font-style:normal;color:var(--red);margin-right:10px}
 nav a:hover i{color:var(--red)}
-footer{margin-top:52px;font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;opacity:.75;animation:slashin .6s .3s both}
+.socials{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px;animation:slashin .6s .25s both}
+.socials a{color:var(--white);text-decoration:none;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;padding:9px 22px 9px 14px;background:rgba(0,0,0,.65);border:2px solid var(--white);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);transform:rotate(-1deg);transition:transform .18s,background .18s,color .18s}
+.socials a:nth-child(2){transform:rotate(.8deg)}
+.socials a:nth-child(3){transform:rotate(-.6deg)}
+.socials a b{color:var(--red);margin-right:8px}
+.socials a:hover,.socials a:focus-visible{background:var(--red);color:var(--white);transform:rotate(0) translateX(6px)}
+.socials a:hover b{color:var(--white)}
+footer{margin-top:36px;font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;opacity:.75;animation:slashin .6s .3s both}
 @keyframes slashin{from{opacity:0;transform:translateX(-46px) skewX(-12deg)}to{opacity:1}}
 h1 span{animation-name:pop}
 @keyframes pop{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
@@ -46,12 +53,17 @@ h1 span{animation-name:pop}
 <main>
   <div><span class="tag">PORTOFOLIO</span></div>
   <h1 aria-label="madinzgod"><span>M</span><span>A</span><span>D</span><span>I</span><span>N</span><span>Z</span><span>G</span><span>O</span><span>D</span></h1>
-  <p class="sub"><b>Take your time</b></p>
+  <p class="sub"><b>Selamat Datang</b></p>
   <nav aria-label="Menu">
-    <a href="#tentang"><i>▶</i>Tentang</a>
+    <a href="#tentang"><i>▶</i>Tentang Saya</a>
     <a href="#karya"><i>▶</i>Karya</a>
     <a href="#kontak"><i>▶</i>Kontak</a>
   </nav>
+  <div class="socials" aria-label="Akun Resmi">
+    <a href="https://github.com/madinzgod" target="_blank" rel="noopener noreferrer"><b>▶</b>GitHub · madinzgod</a>
+    <a href="https://www.instagram.com/madinah.al_3" target="_blank" rel="noopener noreferrer"><b>▶</b>Instagram · @madinah.al_3</a>
+    <a href="https://x.com/madin4131" target="_blank" rel="noopener noreferrer"><b>▶</b>X · @madin4131</a>
+  </div>
   <footer>madinzgod.cv</footer>
 </main>
 <script>
