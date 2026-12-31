@@ -943,9 +943,9 @@ button:disabled,.btn:disabled{opacity:.55;cursor:wait;transform:none!important;b
 html[data-tema=gelap] :focus-visible{outline-color:#fff}
 .chat-inputbar:focus-within{outline:3px solid #141414;outline-offset:2px}
 html[data-tema=gelap] .chat-inputbar:focus-within{outline-color:#fff}
-nav#navBawah button{font-size:11px;line-height:1.2;min-height:54px;padding:7px 1px 6px;letter-spacing:0}
+nav#navBawah button{font-size:12px;line-height:1.2;min-height:56px;padding:7px 1px 6px;letter-spacing:0}
 nav#navBawah button .ikon{font-size:19px;line-height:1.1}
-@media(max-width:360px){nav#navBawah button{font-size:10.5px;min-height:52px;padding:6px 0 5px;letter-spacing:-.2px}
+@media(max-width:360px){nav#navBawah button{font-size:11px;min-height:54px;letter-spacing:-.3px;padding:6px 0 5px;letter-spacing:-.2px}
  nav#navBawah button .ikon{font-size:17px}}
 @media(min-width:900px){nav#navBawah button{font-size:16px;min-height:56px}}
 body{padding-bottom:118px!important}
@@ -1003,7 +1003,23 @@ html[data-tema=gelap] .an-track{background:#12121c;border-color:#fff}
 @media(forced-colors:active){.btn,.btn-back,nav#navBawah button,.chips button{forced-color-adjust:none}}
 html[data-tema=gelap] #v-edit .hero,html[data-tema=gelap] #v-analytics .hero,html[data-tema=gelap] #v-galeri .hero{background:#755700!important}
 .hero h1{line-height:1.06!important}
-.chat-inputbar{bottom:calc(68px + var(--navlift,0px) + env(safe-area-inset-bottom))!important;z-index:30}
+.chat-inputbar{bottom:calc(72px + var(--navlift,0px) + env(safe-area-inset-bottom))!important;z-index:30;box-sizing:border-box}
+.chat-log{padding-bottom:28px!important}
+/* fill both + transform di ancestor bikin position:fixed composer nyangkut di atas */
+body.masuk #v-chat .chat-shell,body.masuk #v-chat .chat-inputbar{animation-fill-mode:backwards!important}
+.chat-empty{padding-bottom:10px!important}
+.prompt-chip{scroll-margin-bottom:190px}
+@media(max-width:899px){
+ /* fixed, bukan sticky: sticky-bottom menggeser bar naik menutupi chip & tombol kepotong nav */
+ .chat-inputbar{position:fixed!important;left:8px;right:8px;bottom:calc(70px + var(--navlift,0px) + env(safe-area-inset-bottom))!important;padding:8px 10px!important;margin:0!important;z-index:290!important}
+ .chat-inputbar .lamp-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px!important}
+ .chat-inputbar .lamp-hint{margin:0!important;font-size:12px;line-height:1.35;flex:1;min-width:150px}
+ .chat-inputbar textarea{padding:10px 6px!important;line-height:1.4;min-height:48px}
+ .chat-send{width:52px!important;height:52px!important;flex:none}
+ @media(max-width:340px){.chat-inputbar .lamp-btn{padding:10px 12px!important;font-size:14px}.chat-inputbar .lamp-hint{display:none}nav#navBawah{grid-auto-columns:minmax(0,1fr)!important;overflow-x:hidden!important}nav#navBawah button{font-size:10px;padding:6px 0 5px}}
+ #v-chat{padding-bottom:200px}
+}
+@media(min-width:600px) and (max-width:899px){nav#navBawah button{font-size:13.5px;min-height:60px}nav#navBawah button .ikon{font-size:21px}}
 @media(min-width:900px){.chat-inputbar{bottom:14px!important}}
 </style>
 </head>
@@ -1099,7 +1115,7 @@ html[data-tema=gelap] #v-edit .hero,html[data-tema=gelap] #v-analytics .hero,htm
    <div id="chatLampiran"></div>
    <div class="chat-inputrow">
     <label for="chatMsg" class="sr-only" style="position:absolute;left:-9999px">Pesan</label>
-    <textarea id="chatMsg" rows="2" placeholder="Tulis pertanyaanmu…"></textarea>
+    <textarea id="chatMsg" rows="1" placeholder="Tulis pertanyaanmu…"></textarea>
     <button class="chat-send" type="button" id="chatKirim" aria-label="Kirim pesan">↑</button>
    </div>
   </div>
@@ -1257,7 +1273,7 @@ renderNav();
 const tabURL=tabDariURL();if(tabURL!==menuAktifId&&semuaTab().some(t=>t[0]===tabURL))keTab(tabURL,false);
 /* jadwal */
 let hariDipilih=CONFIG.jadwal[hariIni]?hariIni:"Senin";
-function renderChipHari(){$("#chipHari").innerHTML=["Senin","Selasa","Rabu","Kamis","Jumat"].map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}" aria-pressed="${h===hariDipilih}">${h}${h===hariIni?" •":""}</button>`).join("")}
+function renderChipHari(){const fokus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.hari:null;$("#chipHari").innerHTML=["Senin","Selasa","Rabu","Kamis","Jumat"].map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}" aria-pressed="${h===hariDipilih}">${h}${h===hariIni?" •":""}</button>`).join("");if(fokus){const b=document.querySelector('#chipHari [data-hari="'+fokus+'"]');if(b)b.focus({preventScroll:true})}}
 function renderJadwal(){renderChipHari();const list=CONFIG.jadwal[hariDipilih]||[];
  $("#jadwalIsi").innerHTML=list.length?list.map(kartuMatkul).join(""):`<div class="kosong" style="font-size:20px;font-weight:900">${hariDipilih==="Rabu"?"Rabu LIBUR":"Tidak ada jadwal "+esc(hariDipilih)}<br><span style="font-size:15px">Tidak ada kuliah hari ${esc(hariDipilih)}. Kuliah Class F Senin–Jumat, Rabu libur.</span></div>`}
 if(!window.__chipOn){window.__chipOn=1;$("#chipHari").addEventListener("click",e=>{const b=e.target.closest("[data-hari]");if(b){hariDipilih=b.dataset.hari;renderJadwal()}})}
@@ -1272,7 +1288,7 @@ function renderAnggota(){const q=$("#cariAnggota").value.trim().toLowerCase();
  const list=CONFIG.anggota.map((n,i)=>({n:String(n??""),no:i+1})).filter(a=>!q||a.n.toLowerCase().includes(q)||(/^[0-9]+$/.test(qAngka)&&a.no===Number(qAngka)));
  $("#anggotaCount").textContent=list.length+" dari "+CONFIG.anggota.length+" anggota";
  $("#daftarAnggota").innerHTML=list.length?list.map(a=>{const inisial=a.n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
-  return `<div class="orang"><span class="badge no-absen">${a.no}</span><div class="avatar ${WARNA[(a.no-1)%6]}">${esc(inisial)}</div><b>${esc(a.n)}</b></div>`}).join("")
+  return `<div class="orang" role="button" tabindex="0" aria-label="Lihat detail ${esc(a.n)}"><span class="badge no-absen">${a.no}</span><div class="avatar ${WARNA[(a.no-1)%6]}">${esc(inisial)}</div><b>${esc(a.n)}</b></div>`}).join("")
  :`<div class="kosong">Nama atau nomor absen tidak ketemu.</div>`}
 if(!window.__anggotaOn){window.__anggotaOn=1;$("#cariAnggota").addEventListener("input",renderAnggota)}
 $("#kalender").innerHTML=[...CONFIG.kalender].filter(k=>k&&!isNaN(new Date(k.tanggal))).sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal)).map(k=>{
@@ -1514,7 +1530,7 @@ function catatKunjungan(id){
    viewport:innerWidth+"x"+innerHeight,dpr:String(devicePixelRatio||1),
    sentuh:String(navigator.maxTouchPoints||0),bahasa:navigator.language||"",
    zona:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),
-   tema:document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"terang"),
+   tema:document.documentElement.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"terang"),
    koneksi:[c.effectiveType,c.downlink?c.downlink+" Mbps":"",c.rtt?"RTT "+c.rtt+"ms":"",c.saveData?"hemat data":""].filter(Boolean).join(" • ")||"tidak didukung browser",
    inti:String(navigator.hardwareConcurrency||""),ram:String(navigator.deviceMemory||""),
    baterai:bateraiInfo,utm,
@@ -1697,11 +1713,14 @@ if(/(^|\/)edit\/?$/.test(location.pathname)){
  }).catch(()=>{$("#editLoginMsg").textContent=""});
 }
 $("#editKeluar").addEventListener("click",async()=>{try{await apiEdit({action:"logout"})}catch(e){}
- $("#editPanel").hidden=true;$("#editLogin").hidden=false;$("#editPw").value=""});
+ $("#editPanel").hidden=true;$("#editLogin").hidden=false;$("#editPw").value="";
+ $("#editIsi").innerHTML="";$("#editMsg").textContent=""});
 document.querySelectorAll(".edit-save").forEach(btn=>btn.addEventListener("click",async()=>{
  const semua=[...document.querySelectorAll(".edit-save")];
  semua.forEach(b=>b.disabled=true);$("#editMsg").textContent="Menyimpan…";
- try{const d=kumpulData();await apiEdit({action:"save",data:d});terapkanData(d);
+ try{const d=kumpulData();
+  if(!Array.isArray(d.anggota)||!d.anggota.length)throw new Error("Daftar anggota tidak boleh kosong.");
+  await apiEdit({action:"save",data:d});terapkanData(d);
   $("#editMsg").textContent="Tersimpan! Semua pengunjung sekarang melihat data baru.";toast("Tersimpan!");
  }catch(err){$("#editMsg").textContent=err.message;toast(err.message)}
  semua.forEach(b=>b.disabled=false);
@@ -1738,7 +1757,13 @@ window.__closeSheet=function(){sheet.classList.remove('on');back.classList.remov
  fab.classList.remove('hide');sheet.style.transform='';
  if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})};
 back.addEventListener('click',window.__closeSheet);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))window.__closeSheet()});
+document.addEventListener('keydown',e=>{
+ if(!sheet.classList.contains('on'))return;
+ if(e.key==='Escape')window.__closeSheet();
+ else if(e.key==='Tab'){const f=[...sheet.querySelectorAll('button,a[href],input,select,textarea')]
+  .filter(el=>el.offsetParent!==null);
+  if(f.length){const i=f.indexOf(document.activeElement);e.preventDefault();
+   f[e.shiftKey?(i<=0?f.length-1:i-1):(i===f.length-1?0:i+1)].focus()}}});
 sheet.addEventListener('click',e=>{if(e.target.closest('[data-sheet-close]'))window.__closeSheet()});
 (function(){let y0=null,dy=0,t0=0;
  const down=e=>{if(e.target.closest('button,a,input,select,textarea'))return;
@@ -1772,7 +1797,7 @@ window.__ptrRefresh=function(){location.reload()};
 (function(){let y0=null,x0=null,dy=0,active=false;
  addEventListener('touchstart',e=>{const t=e.touches[0];
   if(window.scrollY>0||sheet.classList.contains('on')||
-     e.target.closest('input,textarea,select,canvas.game,#navBawah')){y0=null;return}
+     e.target.closest('input,textarea,select,canvas.game,#navBawah,#viewerGaleri,#v-chat,#splash3d')){y0=null;return}
   y0=t.clientY;x0=t.clientX;dy=0;active=false},{passive:true});
  addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0];
   dy=t.clientY-y0;const dx=Math.abs(t.clientX-x0);
@@ -1797,6 +1822,9 @@ window.__ptrRefresh=function(){location.reload()};
 document.body.classList.add('kelas');
 const escFx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* bottom sheet detail: ketuk kartu jadwal/anggota/galeri/pengumuman */
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('orang')){
+  e.preventDefault();e.target.click()}});
 document.addEventListener('click',e=>{
  const el=e.target.closest('.item,.orang');
  if(!el||e.target.closest('a,button,input,select,textarea,label'))return;
@@ -1839,7 +1867,7 @@ syncFab();
    Gambar PNG/JPEG/WebP -> image_url data URI (kompres maks 1600px).
    PDF/Word/teks/Markdown/CSV/TSV/JSON/XML -> file part file_data raw base64.
    Video -> 6 frame tersebar sebagai gambar. Audio/format lain -> teks bila bisa,
-   kalau tidak pesan jelas belum didukung. Total payload dijaga di bawah batas proxy 4 MB. */
+   kalau tidak pesan jelas belum didukung. File >2,5 MB diunggah per potongan ke server (maks 32 MB/file). */
 (function(){
 'use strict';
 const DOC_EXT=['pdf','doc','docx','txt','md','markdown','csv','tsv','json','xml'];
@@ -1850,7 +1878,7 @@ function readAsDataURL(file){return new Promise((res,rej)=>{const r=new FileRead
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();
  i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function imagePart(file){
- if(file.size>20*1048576)throw new Error('gambar lebih dari 20 MB');
+ if(file.size>64*1048576)throw new Error('gambar lebih dari 64 MB');
  const url=URL.createObjectURL(file);
  try{const img=await loadImg(url);
   const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
@@ -1865,7 +1893,7 @@ async function imagePart(file){
          note:w+'×'+h};
  }finally{URL.revokeObjectURL(url)}}
 async function videoParts(file){
- if(file.size>100*1048576)throw new Error('video lebih dari 100 MB');
+ if(file.size>256*1048576)throw new Error('video lebih dari 256 MB');
  const url=URL.createObjectURL(file);
  const v=document.createElement('video');
  v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
@@ -1891,24 +1919,44 @@ async function videoParts(file){
    parts.push({type:'image_url',image_url:{url:data}})}
   return{parts:parts,thumb:thumb,note:N+' frame • '+Math.round(dur)+' dtk'};
  }finally{URL.revokeObjectURL(url);v.removeAttribute('src')}}
-async function filePart(file){
- if(file.size>2.8*1048576)throw new Error('file lebih dari 2,8 MB (batas kirim Chat AI 4 MB)');
+const UPLOAD_URL=(location.hostname.endsWith('fluentf.cv')||location.hostname.endsWith('pages.dev'))?'/api/chat-upload':'https://fluentf.cv/api/chat-upload';
+async function unggahBesar(file,onProgress){
+ const CH=4*1048576,bagian=Math.ceil(file.size/CH);
+ const q=new URLSearchParams({aksi:'mulai',nama:file.name,mime:file.type||'application/octet-stream',ukuran:String(file.size),bagian:String(bagian)});
+ const r0=await fetch(UPLOAD_URL+'?'+q,{method:'POST'});
+ const d0=await r0.json().catch(()=>null);
+ if(!r0.ok||!d0||!d0.id)throw new Error((d0&&d0.error)||'unggahan lampiran besar gagal');
+ for(let i=0;i<bagian;i++){
+  if(onProgress)onProgress('mengunggah '+Math.round(i/bagian*100)+'%');
+  const r=await fetch(UPLOAD_URL+'?aksi=bagian&id='+d0.id+'&n='+i,
+   {method:'POST',body:file.slice(i*CH,(i+1)*CH)});
+  if(!r.ok){const d=await r.json().catch(()=>null);throw new Error((d&&d.error)||'unggahan potongan gagal')}}
+ if(onProgress)onProgress('mengunggah 100%');
+ const r2=await fetch(UPLOAD_URL+'?aksi=selesai&id='+d0.id,{method:'POST'});
+ if(!r2.ok){const d=await r2.json().catch(()=>null);throw new Error((d&&d.error)||'unggahan lampiran gagal diselesaikan')}
+ return d0.id}
+async function filePart(file,onProgress){
+ if(file.size>32*1048576)throw new Error('file lebih dari 32 MB');
+ if(file.size>2.5*1048576){
+  const id=await unggahBesar(file,onProgress);
+  return{parts:[{type:'file_ref',id:id,filename:file.name}],
+         thumb:null,note:extOf(file.name).toUpperCase()}}
  const data=await readAsDataURL(file);
  return{parts:[{type:'file',filename:file.name,file_data:String(data).split(',')[1]||''}],
         thumb:null,note:extOf(file.name).toUpperCase()}}
 async function textPart(file){
- if(file.size>2*1048576)throw new Error('format belum didukung dan file terlalu besar untuk dibaca sebagai teks');
+ if(file.size>32*1048576)throw new Error('format belum didukung dan file lebih dari 32 MB');
  const txt=await file.text();
  const printable=(txt.match(/[\x09\x0a\x0d\x20-\x7e\u00a0-\uffff]/g)||[]).length;
  if(!txt.length||printable/txt.length<.9)
   throw new Error('format "'+(extOf(file.name)||file.type||'ini')+'" belum didukung. Coba gambar, video, PDF, Word, atau file teks.');
- return{parts:[{type:'text',text:'Isi file "'+file.name+'":\n'+txt.slice(0,100000)}],
+ return{parts:[{type:'text',text:'Isi file "'+file.name+'":\n'+txt.slice(0,500000)}],
         thumb:null,note:'dibaca sebagai teks'}}
-async function process(file){
+async function process(file,onProgress){
  const type=file.type||'',ext=extOf(file.name);
  if(type.startsWith('image/'))return imagePart(file);
  if(type.startsWith('video/'))return videoParts(file);
- if(DOC_EXT.includes(ext))return filePart(file);
+ if(DOC_EXT.includes(ext))return filePart(file,onProgress);
  if(type.startsWith('audio/'))
   throw new Error('audio belum didukung model. Kirim transkrip teksnya, atau screenshot/foto terkait.');
  return textPart(file)}
@@ -1939,7 +1987,7 @@ window.__lampiran=function(el,opts){
   document.head.appendChild(st)}
  el.innerHTML='<div class="lamp-wrap"><button type="button" class="lamp-btn">📎 Lampiran</button>'+
   '<input type="file" multiple hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.tsv,.json,.xml">'+
-  '<p class="lamp-hint">Gambar, video, PDF, Word, atau file teks (total maks 4 MB). Bisa juga drag-drop / paste gambar. Video dikirim sebagai beberapa frame.</p>'+
+  '<p class="lamp-hint">Gambar, video, PDF, Word, file teks — maks 32 MB.</p>'+
   '<div class="lamp-list" aria-live="polite"></div></div>';
  const btn=el.querySelector('.lamp-btn'),input=el.querySelector('input'),
        list=el.querySelector('.lamp-list');
@@ -1955,13 +2003,13 @@ window.__lampiran=function(el,opts){
    items.splice(+b.dataset.x,1);draw()})}
  async function add(files){
   for(const file of files){
-   if(items.filter(i=>!i.error).length>=8){toast('Maksimal 8 lampiran');break}
+   if(items.filter(i=>!i.error).length>=16){toast('Maksimal 16 lampiran');break}
    const it={name:file.name||'lampiran',size:file.size,busy:true,parts:[]};
    items.push(it);draw();
-   try{const r=await process(file);
+   try{const r=await process(file,t=>{it.note=t;draw()});
     it.parts=r.parts;it.thumb=r.thumb;it.note=r.note;it.busy=false;
-    const total=items.reduce((a,x)=>a+JSON.stringify(x.parts).length,0);
-    if(total>3.6*1048576){it.error='total lampiran terlalu besar (batas kirim Chat AI 4 MB), kurangi lampirannya';it.parts=[]}
+    const total=items.filter(x=>!x.error).reduce((a,x)=>a+(x.size||0),0);
+    if(total>64*1048576){it.error='total lampiran lebih dari 64 MB, kurangi lampirannya';it.parts=[]}
    }catch(e){it.busy=false;it.error=e.message;toast(it.name+': '+e.message)}
    draw()}}
  btn.onclick=()=>input.click();
@@ -2010,7 +2058,7 @@ document.addEventListener('kelas-tab',()=>setTimeout(()=>{
  if(document.querySelector('#v-chat').classList.contains('on')){
   const fab=$m('#fab');fab.classList.add('hide');fab.textContent='＋ Chat Baru';
   fab.setAttribute('aria-label','Aksi utama: Chat Baru');
-  fab.onclick=()=>{localStorage.removeItem('fluentf_chat_hist');gambarChat();toast('Obrolan baru dimulai')}}},60));
+  fab.onclick=()=>{chatGen++;hist=[];chatTyping=false;localStorage.removeItem('fluentf_chat_hist');gambarChat();toast('Obrolan baru dimulai')}}},60));
 /* --- Chat AI umum via proxy Vercel: pengunjung langsung chat, tanpa API key --- */
 const CHAT_PROXY=(location.hostname.endsWith('fluentf.cv')||location.hostname.endsWith('pages.dev'))?'/api/chat':'https://madinzgodgithubio-fluentf-chat-verc.vercel.app/api/chat';
 try{localStorage.removeItem('fluentf_chat_key')}catch(e){}
@@ -2021,12 +2069,12 @@ const lamp=window.__lampiran($m('#chatLampiran'),{toast:toast,dropEl:$m('#v-chat
 function teksPesan(m){if(!Array.isArray(m.content))return m.content;
  const t=m.content.filter(x=>x.type==='text').map(x=>x.text).join(' ');
  return t+(m.lampiran&&m.lampiran.length?'\n📎 '+m.lampiran.join(', '):'')}
-let chatTyping=false;
+let chatTyping=false,chatGen=0,chatKirimAktif=false,chatGagalBody=null;
 const CONTOH_PROMPT=['Jadwal kuliah hari Kamis apa saja?','Jelaskan present perfect tense dengan contoh','Jelaskan Intensive Reading dengan contoh','Kasih ide topik presentasi Bahasa Inggris'];
 function gambarChat(){const log=$m('#chatLog');
  if(!hist.length&&!chatTyping){
   log.innerHTML='<div class="chat-empty"><div class="emblem" aria-hidden="true">✦</div>'+
-   '<h3>Mau tanya apa hari ini?</h3><p>Agent berinternet: bisa mencari web, membaca URL, bantu pelajaran, atau lampirkan foto soal dan file.</p>'+
+   '<h3>Mau tanya apa hari ini?</h3><p>Hi, aku asistenmu. Aku adalah <b>Savant 1.5</b>, AI terbaru dan tercanggih dari Subquadratic — ingatanku ±6.400 halaman, aku berpikir dulu sebelum menjawab, bisa melihat gambar, membaca file, dan mencari di internet.</p>'+
    '<div class="prompt-grid">'+CONTOH_PROMPT.map(p=>'<button type="button" class="prompt-chip">'+esc(p)+'</button>').join('')+'</div></div>';
   log.querySelectorAll('.prompt-chip').forEach(c=>c.onclick=()=>{$m('#chatMsg').value=c.textContent;kirim()});
   return}
@@ -2034,11 +2082,13 @@ function gambarChat(){const log=$m('#chatLog');
   m.role!=='user'&&String(m.content).startsWith('Gagal:'))).join('')+
   (chatTyping?window.__typingHTML():'');
  log.lastElementChild&&log.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})}
-$m('#chatBaru').onclick=()=>{hist=[];lamp.clear();localStorage.removeItem('fluentf_chat_hist');
- gambarChat();toast('Obrolan baru dimulai')};
-async function kirim(){const msg=$m('#chatMsg').value.trim();
+function chatBaru(){chatGen++;hist=[];lamp.clear();chatTyping=false;chatGagalBody=null;
+ localStorage.removeItem('fluentf_chat_hist');gambarChat();toast('Obrolan baru dimulai')}
+$m('#chatBaru').onclick=chatBaru;
+async function kirim(ulangBody){if(chatKirimAktif)return;const msg=$m('#chatMsg').value.trim();
  if(lamp.busy()){toast('Lampiran masih diproses, tunggu sebentar');return}
- if(!msg&&!lamp.count())return;
+ if(!ulangBody&&!msg&&!lamp.count())return;
+ const gen=chatGen;
  const parts=lamp.parts(),labels=lamp.labels();
  const userMsg={role:'user',lampiran:labels,content:parts.length?
   [{type:'text',text:msg||'Tolong lihat lampiran ini dan jelaskan isinya.'}].concat(parts):msg};
@@ -2046,24 +2096,34 @@ async function kirim(){const msg=$m('#chatMsg').value.trim();
   .concat(hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:')))
   .slice(-19).map(m=>({role:m.role,content:m.content})),[userMsg]
   .map(m=>({role:m.role,content:m.content})));
- const body=JSON.stringify({messages:messages});
- if(new Blob([body]).size>3.9*1048576){
-  toast('Lampiran kegedean, total kiriman maks 4 MB. Kurangi lampirannya ya');return}
+ const body=ulangBody||JSON.stringify({messages:messages});
+ if(new Blob([body]).size>48*1048576){
+  toast('Lampiran kegedean, total kiriman maks 64 MB. Kurangi lampirannya ya');return}
  const btn=$m('#chatKirim');btn.disabled=true;btn.classList.add('is-loading');btn.textContent='…';
- userMsg.ts=Date.now();hist.push(userMsg);lamp.clear();$m('#chatMsg').value='';chatTyping=true;gambarChat();
+ chatKirimAktif=true;
+ if(!ulangBody){userMsg.ts=Date.now();hist.push(userMsg);lamp.clear();$m('#chatMsg').value=''}
+ else{hist=hist.filter(m=>!(typeof m.content==='string'&&m.content.startsWith('Gagal:')))}
+ chatTyping=true;gambarChat();
  try{const res=await fetch(CHAT_PROXY,{method:'POST',
    headers:{'Content-Type':'application/json'},body:body});
   let d=null;try{d=await res.json()}catch(e){}
   if(!res.ok)throw new Error((d&&(d.error||d.message))||
-   (res.status===413?'Lampiran kegedean, total kiriman maks 4 MB':'Chat AI lagi bermasalah ('+res.status+')'));
+   (res.status===413?'Lampiran kegedean, maks 32 MB per file':'Chat AI lagi bermasalah ('+res.status+')'));
+  if(gen!==chatGen)return;
+  chatGagalBody=null;
   hist.push({role:'assistant',ts:Date.now(),steps:(d&&d.steps)||[],content:(d&&d.reply)||'(jawaban kosong)'});
- }catch(e){hist.push({role:'assistant',ts:Date.now(),
+ }catch(e){if(gen!==chatGen)return;
+  chatGagalBody=body;
+  hist.push({role:'assistant',ts:Date.now(),
   content:'Gagal: '+e.message+'. Cek koneksi, lalu coba lagi.'})}
+ finally{chatKirimAktif=false}
+ if(gen!==chatGen)return;
  try{localStorage.setItem('fluentf_chat_hist',JSON.stringify(window.__sanitizeHist(hist)))}catch(e){}
  chatTyping=false;gambarChat();btn.disabled=false;btn.classList.remove('is-loading');btn.textContent='↑'}
-$m('#chatKirim').onclick=kirim;
+$m('#chatKirim').onclick=()=>kirim();
+$m('#chatLog').addEventListener('click',e=>{if(e.target.closest('.chat-retry')&&chatGagalBody)kirim(chatGagalBody)});
 $m('#chatMsg').addEventListener('keydown',e=>{
- if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();kirim()}});
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();kirim()}});
 if(window.__chatRowHTML)gambarChat();else addEventListener('DOMContentLoaded',gambarChat);
 })();
 </script>
@@ -2160,7 +2220,7 @@ window.__chatRowHTML=function(role,text,ts,steps,err){
   (ts?'<time>'+jam(ts)+'</time>':'')+'</div>'+
   (steps&&steps.length?'<div class="agent-steps">'+steps.map(function(st){return '<div class="agent-step">'+({web_search:'🔍 ',fetch_url:'🌐 ',kalkulator:'🧮 ',waktu:'🕐 ',data_kelas:'🎓 '}[st.tool]||'⚙️ ')+esc(st.label)+'</div>'}).join('')+'</div>':'')+
   '<div class="chat-bubble">'+body+'</div>'+
-  (user||err?'':'<button type="button" class="chat-copy">⧉ Salin jawaban</button>')+
+  (err?'<button type="button" class="chat-copy chat-retry">↻ Coba lagi</button>':user?'':'<button type="button" class="chat-copy">⧉ Salin jawaban</button>')+
   '</div></div>';
 };
 window.__typingHTML=function(){
@@ -2301,11 +2361,11 @@ addEventListener('scroll',function(){
 /* service worker (hanya https, subfolder aman) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  addEventListener('load',function(){
-  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=11',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
+  var swBase=location.hostname.endsWith('.github.io')?'/kelas':'';var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href=swBase+'/manifest.webmanifest';var ai=document.querySelector('link[rel="apple-touch-icon"]');if(ai)ai.href=swBase+'/icon-192.png';navigator.serviceWorker.register(swBase+'/sw.js?v=12',{scope:swBase+'/',updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){});
  var swReloaded=false,hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){
-  if(!hadController||swReloaded||sessionStorage.getItem('swv4'))return;
-  swReloaded=true;try{sessionStorage.setItem('swv4','1')}catch(e){}
+  if(!hadController||swReloaded||sessionStorage.getItem('swv12'))return;
+  swReloaded=true;try{sessionStorage.setItem('swv12','1')}catch(e){}
   location.reload();
  });
  });
@@ -2468,6 +2528,9 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
  if(/(^|\/)edit\/?$/.test(location.pathname)||/(^|\/)analytics\/?$/.test(location.pathname)){s.remove();document.body.classList.add('masuk');return;}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();document.body.classList.add('masuk');return;}
  var v=document.getElementById('splashVideo');
+ var inertEls=[document.querySelector('main'),document.getElementById('navBawah'),
+  document.getElementById('btnTema'),document.getElementById('fab')].filter(Boolean);
+ inertEls.forEach(function(el){try{el.inert=true}catch(e){}});
  v.muted=true;v.defaultMuted=true;v.controls=false;
  try{v.disablePictureInPicture=true;}catch(e){}
  try{v.disableRemotePlayback=true;}catch(e){}
@@ -2478,6 +2541,7 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
   if(done)return;done=true;
   try{if(window.kirimAnalytics)kirimAnalytics({action:'splash',path:location.pathname,label:cara||'ketuk',durasi:Math.round((Date.now()-tSplash)/1000)})}catch(e){}
   clearTimeout(tSiap);clearTimeout(tAuto);
+  inertEls.forEach(function(el){try{el.inert=false}catch(e){}});
   document.removeEventListener('keydown',tombol);
   try{v.pause();v.removeAttribute('src');v.load();}catch(e){}
   document.body.classList.add('masuk');
@@ -2488,10 +2552,10 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
  function tombol(e){if(siap&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();masuk('tombol');}}
  document.addEventListener('keydown',tombol);
  /* base path: fluentf.cv/ -> / ; fluentf.cv/jadwal -> / ; github.io/kelas/jadwal -> /kelas/ */
- var path=location.pathname.replace(/\/(beranda|jadwal|kelas|kalender|galeri|chat)\/?$/,'/');
+ var path=location.hostname.endsWith('.github.io')?'/kelas/':'/';
  if(path.slice(-1)!=='/')path+='/';
  var dasar=(innerHeight>=innerWidth)?'splash-portrait':'splash-landscape';
- var bagian=[0,1,2,3].map(function(i){var url=path+dasar+'-'+i+'.b64';return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v11').then(function(c){return c.put(url,salinan)}).catch(function(){});}catch(e){}return r.text();});});
+ var bagian=[0,1,2,3].map(function(i){var url=path+dasar+'-'+i+'.b64';return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v12').then(function(c){return c.put(url,salinan)}).catch(function(){});}catch(e){}return r.text();});});
  Promise.all(bagian).then(function(teks){return teks.join('');})
  .then(function(b64){
   if(done)return;
@@ -2582,7 +2646,7 @@ function render(){
    ?'<video src="'+escG(f.src)+'" muted playsinline preload="metadata"></video><span class="tandaVideo">▶ Video</span>'
    :'<img src="'+escG(f.src)+'" alt="Foto galeri Class F" loading="lazy">';
   /* grid bersih tanpa tombol ×/unduh: download & hapus cukup di viewer */
-  return '<div class="foto" data-foto-kunci="'+escG(f.kunci)+'" data-jenis="'+label+'" data-unduh="'+escG(f.unduh)+'" data-nama-unduh="'+escG(f.nama)+'" role="button" tabindex="0" aria-label="Lihat '+label+'">'+media+'</div>'}).join('')
+  return '<div class="foto" data-foto-kunci="'+escG(f.kunci)+'" data-jenis="'+label+'" data-unduh="'+escG(f.unduh)+'" data-nama-unduh="'+escG(f.nama)+'" role="button" tabindex="0" aria-label="Lihat '+label+' '+escG(f.nama||'')+'">'+media+'</div>'}).join('')
   :'<div class="galeri-kosong">Belum ada foto atau video.<br>Ketuk “＋ Tambah Foto / Video” untuk memasukkan kebersamaan Class F.</div>';
 }
 async function muatLokal(){
@@ -2717,9 +2781,17 @@ inp.addEventListener('change',async()=>{
 async function hapus(kunci,jenis){
  if(!confirm(jenis==='video'?'Yakin ingin menghapus video?':'Yakin ingin menghapus foto?'))return;
  try{
-  if(kunci.startsWith('s:'))await fetch(API+'?id='+encodeURIComponent(kunci.slice(2)),{method:'DELETE'});
-  else await hapusLokal(+kunci.slice(2));
- }catch(e){}
+  if(kunci.startsWith('s:')){
+   const r=await fetch(API+'?id='+encodeURIComponent(kunci.slice(2)),{method:'DELETE'});
+   if(!r.ok)throw new Error('server '+r.status);
+   if(window.caches){const ks=await caches.keys();
+    await Promise.all(ks.map(async k=>{const c=await caches.open(k);
+     const reqs=await c.keys();
+     await Promise.all(reqs.filter(q=>q.url.includes('id='+encodeURIComponent(kunci.slice(2)))).map(q=>c.delete(q)))}))}
+  }else await hapusLokal(+kunci.slice(2));
+ }catch(e){
+  if(typeof toast==='function')toast('Gagal menghapus, coba lagi ya');
+  return}
  if(window.__closeSheet)window.__closeSheet();tutupViewer();await muat();
  if(typeof toast==='function')toast(jenis==='video'?'Video dihapus':'Foto dihapus')}
 document.addEventListener('click',e=>{
@@ -2843,7 +2915,8 @@ function bukaViewer(el){
  v.querySelector('.v-pos').style.display=daftar.length>1?'':'none';
  v.querySelector('.v-prev').style.display=i>0?'':'none';
  v.querySelector('.v-next').style.display=i<daftar.length-1?'':'none';
- v.classList.add('on');document.body.style.overflow='hidden';v._asal=document.activeElement;const bt=v.querySelector('.v-tutup');if(bt)bt.focus({preventScroll:true});
+ if(!v.classList.contains('on'))v._asal=document.activeElement;
+  v.classList.add('on');document.body.style.overflow='hidden';const bt=v.querySelector('.v-tutup');if(bt)bt.focus({preventScroll:true});
  if(v._terapkan)v._terapkan()}
 function tutupViewer(){if(!viewer||!viewer.classList.contains('on'))return;
  viewer.classList.remove('on');document.body.style.overflow='';if(viewer._asal&&viewer._asal.focus)viewer._asal.focus({preventScroll:true});
@@ -2851,6 +2924,11 @@ function tutupViewer(){if(!viewer||!viewer.classList.contains('on'))return;
  viewer.querySelector('.v-media').innerHTML='';vEl=null;vScale=1;vX=0;vY=0}
 document.addEventListener('keydown',e=>{
  if(!viewer||!viewer.classList.contains('on'))return;
+ if(e.key==='Tab'){const f=[...viewer.querySelectorAll('button,a[href],video[controls]')]
+   .filter(el=>el.offsetParent!==null);
+  if(f.length){const i=f.indexOf(document.activeElement);
+   e.preventDefault();
+   f[e.shiftKey?(i<=0?f.length-1:i-1):(i===f.length-1?0:i+1)].focus()}return}
  if(e.key==='Escape')tutupViewer();
  else if(e.key==='ArrowRight')geserViewer(1);
  else if(e.key==='ArrowLeft')geserViewer(-1)});
@@ -2880,6 +2958,201 @@ b.addEventListener("click",function(){var kurangGerak=matchMedia("(prefers-reduc
  vt.ready.then(function(){document.documentElement.animate(
   {clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+radius+"px at "+x+"px "+y+"px)"]},
   {duration:650,easing:"ease-in-out",pseudoElement:"::view-transition-new(root)"})}).catch(function(){})});
+})();
+</script>
+
+<style>
+/* ===== Pencarian Global (Ctrl+K) ===== */
+#btnCari{position:fixed;top:max(12px,env(safe-area-inset-top));right:68px;z-index:95;width:48px;height:48px;border-radius:50%;border:3px solid #141414;background:#ffd23f;color:#141414;box-shadow:3px 3px 0 rgba(20,20,20,.55);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#btnCari:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(20,20,20,.55)}
+#btnCari svg{width:22px;height:22px}
+html[data-tema=gelap] #btnCari{background:#755700;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff}
+#cariGlobal{position:fixed;inset:0;z-index:500;background:rgba(10,10,10,.55);display:none;padding:max(14px,env(safe-area-inset-top)) 12px 12px}
+#cariGlobal.on{display:block}
+.cg-panel{max-width:620px;margin:6vh auto 0;background:#fffdf7;color:#141414;border:3px solid #141414;box-shadow:6px 6px 0 #141414;max-height:82dvh;display:flex;flex-direction:column}
+.cg-atas{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:3px solid #141414;background:#ffd23f}
+.cg-atas svg{width:22px;height:22px;flex:none}
+#cgInput{flex:1;min-width:0;border:3px solid #141414;background:#fff;color:#141414;font:700 16px/1.3 inherit;padding:11px 12px;outline:none}
+#cgTutup{flex:none;width:48px;height:48px;border:3px solid #141414;background:#ff8fab;color:#141414;font-size:26px;font-weight:900;line-height:1;cursor:pointer;box-shadow:3px 3px 0 #141414}
+#cgHasil{overflow-y:auto;padding:8px;overscroll-behavior:contain}
+.cg-kat{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin:12px 4px 6px}
+.cg-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:3px solid #141414;background:#fff;color:#141414;padding:10px 12px;margin:0 0 8px;cursor:pointer;box-shadow:3px 3px 0 #141414;font:inherit;min-height:52px}
+.cg-item .cg-ic{flex:none;width:38px;height:38px;display:grid;place-items:center;border:2.5px solid #141414;font-weight:900;font-size:17px}
+.cg-item b{display:block;font-size:15.5px;line-height:1.25}
+.cg-item small{display:block;font-size:13px;font-weight:600;opacity:.82;line-height:1.35}
+.cg-item.aktif{background:#8ff0c8}
+.cg-kosong{padding:22px 12px;text-align:center;font-weight:800}
+.cg-petunjuk{padding:8px 12px;border-top:3px solid #141414;font-size:12.5px;font-weight:700;display:flex;gap:14px;flex-wrap:wrap}
+html[data-tema=gelap] .cg-panel{background:#1b1b28;color:#fff;border-color:#fff;box-shadow:6px 6px 0 #fff}
+html[data-tema=gelap] .cg-atas{background:#755700;border-bottom-color:#fff}
+html[data-tema=gelap] #cgTutup{border-color:#fff;box-shadow:3px 3px 0 #fff;background:#8a2f4b;color:#fff}
+html[data-tema=gelap] .cg-item{background:#23233a;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff}
+html[data-tema=gelap] .cg-item .cg-ic{border-color:#fff;color:#141414}
+html[data-tema=gelap] .cg-item.aktif{background:#0b4f71}
+html[data-tema=gelap] .cg-petunjuk{border-top-color:#fff}
+.cari-sorot{outline:5px solid #ff2e88!important;outline-offset:3px;transition:outline-color .3s}
+@media(max-width:520px){.cg-panel{margin-top:2vh;max-height:88dvh}.cg-petunjuk{display:none}}
+</style>
+<button type="button" id="btnCari" aria-label="Pencarian global (Ctrl+K)" title="Cari dosen, ruang, PJ, anggota (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+<div id="cariGlobal" role="dialog" aria-modal="true" aria-label="Pencarian global" hidden>
+ <div class="cg-panel">
+  <div class="cg-atas">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+   <input id="cgInput" type="search" placeholder="Cari dosen, ruang, PJ, anggota…" aria-label="Cari dosen, ruang kelas, PJ mata kuliah, atau anggota kelas" autocomplete="off" enterkeyhint="go">
+   <button type="button" id="cgTutup" aria-label="Tutup pencarian">×</button>
+  </div>
+  <div id="cgHasil" role="listbox" aria-label="Hasil pencarian"></div>
+  <div class="cg-petunjuk"><span>↑↓ pilih</span><span>Enter buka</span><span>Esc tutup</span><span>Ctrl+K pencarian</span></div>
+ </div>
+</div>
+<script>
+/* ===== Pencarian Global: dosen, ruang, PJ, anggota (Ctrl+K / tombol kaca pembesar) ===== */
+(function(){
+var kotak=document.getElementById('cariGlobal'),input=document.getElementById('cgInput'),
+    hasil=document.getElementById('cgHasil'),tombol=document.getElementById('btnCari');
+if(!kotak||!input||!tombol)return;
+var daftar=[],aktif=0,asalFokus=null;
+function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function indeks(){
+ var out=[];
+ try{
+  Object.keys(CONFIG.jadwal||{}).forEach(function(hari){
+   (CONFIG.jadwal[hari]||[]).forEach(function(m){
+    out.push({kat:'Mata kuliah · Dosen · Ruang',ic:'▦',warna:'#7cc7ff',
+     judul:m.matkul,sub:hari+' '+m.mulai+'–'+m.selesai+' · '+m.ruang+' · Dosen: '+m.dosen,
+     cari:norm([m.matkul,m.dosen,m.ruang,hari,'dosen ruang kelas'].join(' ')),
+     aksi:{tab:'jadwal',hari:hari,teks:m.matkul}});
+   });
+  });
+  (CONFIG.koordinator||[]).forEach(function(k){
+   out.push({kat:'PJ mata kuliah',ic:'★',warna:'#ffb35c',judul:k.nama+' — PJ '+k.matkul,
+    sub:'PJ mata kuliah '+k.matkul,cari:norm([k.nama,k.matkul,'pj koordinator'].join(' ')),
+    aksi:{tab:'kelas',wadah:'#koordinator',teks:k.nama}});
+  });
+  (CONFIG.struktur||[]).forEach(function(s){
+   out.push({kat:'Struktur kelas',ic:'◉',warna:'#c9a7ff',judul:s.nama,sub:s.jabatan,
+    cari:norm([s.nama,s.jabatan].join(' ')),aksi:{tab:'kelas',wadah:'#struktur',teks:s.nama}});
+  });
+  (CONFIG.anggota||[]).forEach(function(n,i){
+   out.push({kat:'Anggota kelas',ic:String(i+1),warna:'#8ff0c8',judul:String(n),
+    sub:'Anggota Class F · nomor absen '+(i+1),
+    cari:norm(n+' absen '+(i+1)+' anggota'),aksi:{tab:'kelas',anggota:String(n)}});
+  });
+  [['beranda','Beranda'],['jadwal','Jadwal Kuliah'],['kelas','Kelas'],['kalender','Kalender'],['galeri','Galeri'],['chat','Chat AI']].forEach(function(m){
+   out.push({kat:'Menu',ic:'➜',warna:'#ffd23f',judul:m[1],sub:'Buka menu '+m[1],
+    cari:norm('menu '+m[1]),aksi:{tab:m[0]}});
+  });
+ }catch(e){}
+ return out;
+}
+function skor(item,token){
+ var s=0;
+ for(var i=0;i<token.length;i++){
+  var t=token[i];
+  if(item.cari.indexOf(t)<0)return -1;
+  if(norm(item.judul).indexOf(t)===0)s+=4;
+  else if((' '+item.cari).indexOf(' '+t)>=0)s+=2;
+  else s+=1;
+ }
+ return s;
+}
+function gambar(){
+ var q=norm(input.value),token=q?q.split(' '):[];
+ var semua=indeks();
+ if(!token.length){
+  daftar=semua.filter(function(x){return x.kat==='Menu'});
+  hasil.innerHTML='<div class="cg-kat">Ketik nama dosen, ruang (mis. CC 306), PJ, atau anggota</div>'+baris(daftar);
+ }else{
+  daftar=semua.map(function(x){return{x:x,s:skor(x,token)}}).filter(function(r){return r.s>=0})
+   .sort(function(a,b){return b.s-a.s}).slice(0,30).map(function(r){return r.x});
+  hasil.innerHTML=daftar.length?kelompok(daftar)
+   :'<div class="cg-kosong">Tidak ketemu. Coba nama dosen, ruang, PJ, atau anggota lain.</div>';
+ }
+ aktif=0;tandai();
+}
+function baris(list){
+ return list.map(function(x){
+  var i=daftar.indexOf(x);
+  return '<button type="button" class="cg-item" role="option" data-cg="'+i+'">'
+   +'<span class="cg-ic" style="background:'+x.warna+'">'+esc(x.ic)+'</span>'
+   +'<span><b>'+esc(x.judul)+'</b><small>'+esc(x.sub)+'</small></span></button>';
+ }).join('');
+}
+function kelompok(list){
+ var urut=[],peta={};
+ list.forEach(function(x){if(!peta[x.kat]){peta[x.kat]=[];urut.push(x.kat)}peta[x.kat].push(x)});
+ return urut.map(function(k){return '<div class="cg-kat">'+esc(k)+'</div>'+baris(peta[k])}).join('');
+}
+function tandai(){
+ var els=hasil.querySelectorAll('.cg-item');
+ els.forEach(function(el){el.classList.toggle('aktif',Number(el.dataset.cg)===aktif)});
+ var el=hasil.querySelector('.cg-item.aktif');
+ if(el)el.scrollIntoView({block:'nearest'});
+}
+function sorot(el){
+ if(!el)return;
+ setTimeout(function(){
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.classList.add('cari-sorot');
+  setTimeout(function(){el.classList.remove('cari-sorot')},2400);
+ },90);
+}
+function cariEl(wadah,teks){
+ var els=document.querySelectorAll(wadah+' .item,'+wadah+' .orang');
+ for(var i=0;i<els.length;i++)if(els[i].textContent.indexOf(teks)>=0)return els[i];
+ return null;
+}
+function buka(item){
+ if(!item)return;
+ tutup();
+ var a=item.aksi;
+ keTab(a.tab);
+ if(a.hari){
+  var chip=document.querySelector('#chipHari [data-hari="'+a.hari+'"]');
+  if(chip)chip.click();
+  sorot(cariEl('#jadwalIsi',a.teks));
+ }else if(a.anggota){
+  var cari=document.getElementById('cariAnggota');
+  if(cari){cari.value=a.anggota;cari.dispatchEvent(new Event('input',{bubbles:true}))}
+  sorot(cariEl('#daftarAnggota',a.anggota));
+ }else if(a.wadah){
+  sorot(cariEl(a.wadah,a.teks));
+ }else{
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+}
+function bukaKotak(){
+ asalFokus=document.activeElement;
+ kotak.hidden=false;kotak.classList.add('on');
+ document.body.style.overflow='hidden';
+ input.value='';gambar();
+ setTimeout(function(){input.focus()},30);
+}
+function tutup(){
+ kotak.classList.remove('on');kotak.hidden=true;
+ document.body.style.overflow='';
+ if(asalFokus&&asalFokus.focus)asalFokus.focus({preventScroll:true});
+}
+tombol.addEventListener('click',bukaKotak);
+document.getElementById('cgTutup').addEventListener('click',tutup);
+kotak.addEventListener('click',function(e){if(e.target===kotak)tutup()});
+input.addEventListener('input',gambar);
+hasil.addEventListener('click',function(e){
+ var b=e.target.closest('[data-cg]');if(b)buka(daftar[Number(b.dataset.cg)]);
+});
+document.addEventListener('keydown',function(e){
+ if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'){
+  e.preventDefault();
+  if(kotak.classList.contains('on'))tutup();else bukaKotak();
+  return;
+ }
+ if(!kotak.classList.contains('on'))return;
+ if(e.key==='Escape'){e.preventDefault();tutup()}
+ else if(e.key==='ArrowDown'){e.preventDefault();aktif=Math.min(daftar.length-1,aktif+1);tandai()}
+ else if(e.key==='ArrowUp'){e.preventDefault();aktif=Math.max(0,aktif-1);tandai()}
+ else if(e.key==='Enter'){e.preventDefault();buka(daftar[aktif])}
+});
+window.__cariGlobal=bukaKotak;
 })();
 </script>
 </body>
