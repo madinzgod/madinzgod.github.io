@@ -29,14 +29,19 @@ module.exports = async (req,res)=>{
   body = body||{};
   const cookie = (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('classf_edit='));
   const authed = (body.password && eq(body.password,pw)) || (cookie && eq(cookie.slice(12), token(pw)));
+  const cookieSesi='classf_edit='+token(pw)+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000; Expires='+new Date(Date.now()+2592000*1000).toUTCString();
   if(body.action==='login'){
     if(!eq(body.password||'',pw)) return res.status(401).json({error:'Password salah.'});
-    res.setHeader('Set-Cookie','classf_edit='+token(pw)+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000');
+    res.setHeader('Set-Cookie',cookieSesi);
     return res.status(200).json({ok:true});
   }
   if(!authed) return res.status(401).json({error:'Login dulu.'});
+  if(body.action==='me'){ /* sesi masih valid: perpanjang 30 hari lagi */
+    res.setHeader('Set-Cookie',cookieSesi);
+    return res.status(200).json({ok:true,authed:true});
+  }
   if(body.action==='logout'){
-    res.setHeader('Set-Cookie','classf_edit=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0');
+    res.setHeader('Set-Cookie','classf_edit=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT');
     return res.status(200).json({ok:true});
   }
   if(body.action!=='save' || !body.data || typeof body.data!=='object')

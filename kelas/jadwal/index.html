@@ -751,7 +751,7 @@ main{padding-top:16px!important}
 .edit-row input,.edit-row textarea{margin:2px 0 8px;box-shadow:none}
 .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:560px){.edit-grid{grid-template-columns:1fr}}
-.edit-save{position:sticky;bottom:96px;z-index:75;width:100%;font-size:20px;font-weight:900;padding:18px}
+.edit-save{position:static;width:100%;font-size:20px;font-weight:900;padding:18px;margin:16px 0}
 #panelBaru{display:contents}.panel-isi,.menu-isi{white-space:pre-line;font-size:16px;line-height:1.6}
 .edit-besar{width:100%;font-size:18px;font-weight:900;padding:16px;margin-top:4px}
 .edit-row select{margin:2px 0 8px;box-shadow:none;width:100%;padding:10px;font:inherit}
@@ -882,6 +882,7 @@ nav#navBawah::-webkit-scrollbar{display:none}
    <label for="edLibur">Teks libur (kosongkan kalau sudah masuk kuliah)</label>
    <input id="edLibur" placeholder="mis. Libur tengah semester">
    <button type="button" class="btn putih kecil" id="editKeluar">Keluar</button></div>
+  <button type="button" class="btn pink edit-save">SIMPAN SEMUA</button>
   <div id="editIsi"></div>
   <button type="button" class="btn pink edit-save" id="editSimpan">SIMPAN SEMUA</button>
   <p class="meta" id="editMsg" aria-live="polite" style="text-align:center;font-weight:900"></p>
@@ -1140,7 +1141,7 @@ $("#editIsi").addEventListener("click",e=>{
   $("#ed-"+sek).appendChild(div)}
 });
 async function apiEdit(payload){
- const r=await fetch("/api/data",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const r=await fetch("/api/data",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
  return j;
@@ -1152,15 +1153,23 @@ $("#editMasuk").addEventListener("click",async()=>{
  }catch(err){$("#editLoginMsg").textContent=err.message}
 });
 $("#editPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#editMasuk").click()});
+/* sesi login awet 30 hari: refresh /edit langsung masuk tanpa password lagi */
+if(/(^|\/)edit\/?$/.test(location.pathname)){
+ $("#editLoginMsg").textContent="Memeriksa sesi…";
+ apiEdit({action:"me"}).then(()=>{
+  $("#editLogin").hidden=true;$("#editPanel").hidden=false;bangunPanel();$("#editLoginMsg").textContent="";
+ }).catch(()=>{$("#editLoginMsg").textContent=""});
+}
 $("#editKeluar").addEventListener("click",async()=>{try{await apiEdit({action:"logout"})}catch(e){}
  $("#editPanel").hidden=true;$("#editLogin").hidden=false;$("#editPw").value=""});
-$("#editSimpan").addEventListener("click",async()=>{
- const btn=$("#editSimpan");btn.disabled=true;$("#editMsg").textContent="Menyimpan…";
+document.querySelectorAll(".edit-save").forEach(btn=>btn.addEventListener("click",async()=>{
+ const semua=[...document.querySelectorAll(".edit-save")];
+ semua.forEach(b=>b.disabled=true);$("#editMsg").textContent="Menyimpan…";
  try{const d=kumpulData();await apiEdit({action:"save",data:d});terapkanData(d);
   $("#editMsg").textContent="Tersimpan! Semua pengunjung sekarang melihat data baru.";toast("Tersimpan!");
- }catch(err){$("#editMsg").textContent=err.message}
- btn.disabled=false;
-});
+ }catch(err){$("#editMsg").textContent=err.message;toast(err.message)}
+ semua.forEach(b=>b.disabled=false);
+}));
 </script>
 
 <div id="sprog" aria-hidden="true"></div>
@@ -1914,7 +1923,8 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
    Senyap total: file tanpa audio track, muted, tanpa controls/PiP/Media Session. */
 (function(){
  var s=document.getElementById('splash3d');if(!s)return;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return;}
+ if(/(^|\/)edit\/?$/.test(location.pathname)){s.remove();document.body.classList.add('masuk');return;}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();document.body.classList.add('masuk');return;}
  var v=document.getElementById('splashVideo');
  v.muted=true;v.defaultMuted=true;v.controls=false;
  try{v.disablePictureInPicture=true;}catch(e){}
