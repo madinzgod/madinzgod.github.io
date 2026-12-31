@@ -3318,13 +3318,10 @@ nav#navBawah button:active{transform:translateY(2px)!important;box-shadow:none!i
 #btnSuara.mati .nada{text-decoration:line-through;text-decoration-thickness:3px}
 html[data-tema=gelap] #btnSuara{background:#1e1e2c;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff}
 @media(max-width:340px){#btnSuara{right:176px}}
-/* bintang klik */
-.klik-bintang{position:fixed;z-index:999;pointer-events:none;font-size:19px;line-height:1;color:var(--aksen-kuat,#755700);text-shadow:1.5px 1.5px 0 #141414;transform:translate(-50%,-50%);animation:klikBintang .45s ease-out forwards}
-@keyframes klikBintang{0%{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(.5)}100%{opacity:0;transform:translate(-50%,-160%) rotate(70deg) scale(1.35)}}
-@media(prefers-reduced-motion:reduce){.stiker,.glass-chip{transition:none}.klik-bintang{display:none}}
+@media(prefers-reduced-motion:reduce){.stiker,.glass-chip{transition:none}}
 </style>
 <script>
-/* Suara klik opsional (aset CC0 kenney-interface-click-001 dari Robj1925/free-sfx-library) + bintang klik */
+/* Suara klik opsional (aset CC0 kenney-interface-click-001 dari Robj1925/free-sfx-library) */
 (function(){
  var nyala=true;
  try{nyala=localStorage.getItem('classf-suara')!=='mati'}catch(e){}
@@ -3349,17 +3346,11 @@ html[data-tema=gelap] #btnSuara{background:#1e1e2c;color:#fff;border-color:#fff;
   try{localStorage.setItem('classf-suara',nyala?'nyala':'mati')}catch(err){}
   sinkron();if(nyala)bunyi();
  });
- var kurangGerak=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.addEventListener('pointerdown',function(e){
   if(e.target===btn||btn.contains(e.target))return;
   var t=e.target.closest?e.target.closest('button,a,summary,.item,.orang,.galeri .foto,input[type=checkbox],[role=button]'):null;
   if(!t||t.disabled)return;
   if(nyala)bunyi();
-  if(!kurangGerak&&!e.target.closest('#splash3d')){
-   var b=document.createElement('span');b.className='klik-bintang';b.textContent='\u2605';
-   b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';
-   document.body.appendChild(b);setTimeout(function(){b.remove()},480);
-  }
  },true);
  sinkron();
 })();
