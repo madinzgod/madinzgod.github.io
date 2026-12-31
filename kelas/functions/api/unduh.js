@@ -13,7 +13,7 @@ const HOST_LINK = [
   'snapchat.com'
 ];
 const HOST_CDN = [
-  'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com', 'muscdn.com', 'tiktok.com',
+  'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'tiktokv.com', 'muscdn.com', 'tiktok.com',
   'byteoversea.com', 'akamaized.net', 'fbcdn.net', 'cdninstagram.com',
   'twimg.com', 'googlevideo.com', 'pinimg.com', 'redditmedia.com',
   'redd.it', 'snapchat.com', 'sc-cdn.net', 'ytimg.com', 'ggpht.com'
