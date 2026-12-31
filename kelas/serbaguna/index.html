@@ -3467,8 +3467,8 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
   'pdf-txt':{accept:'application/pdf,.pdf',multi:false},
   'word-pdf':{accept:'.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',multi:false},
   'txt-pdf':{accept:'.txt,.md,text/plain',multi:false},
-  'foto-pdf':{accept:'image/*',multi:true},
-  'gambar':{accept:'image/*',multi:true}
+  'foto-pdf':{accept:'image/*,.heic,.heif,image/heic,image/heif',multi:true},
+  'gambar':{accept:'image/*,.heic,.heif,image/heic,image/heif',multi:true}
  };
  modeBox.addEventListener('click',function(e){
   var b=e.target.closest('[data-mode]');if(!b)return;
@@ -4125,18 +4125,46 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
   return pdfBlob(objek);
  }
  /* --- gambar --- */
+ var heicDecoder=null;
+ function muatDecoderHeic(){
+  if(!heicDecoder){
+   var dasar=(typeof BASE!=='undefined')?BASE:'';
+   heicDecoder=import(dasar+'/heic-decoder.js').catch(function(e){heicDecoder=null;throw e;});
+  }
+  return heicDecoder;
+ }
+ var heicCache=(typeof WeakMap!=='undefined')?new WeakMap():null;
+ function bitmapHeic(file){
+  /* Foto iPhone sering HEIC walau namanya .jpg (mis. 198192.jpg) dan
+     Chrome Android tidak bisa decode HEIC — jangan ditolak, decode
+     pakai libheif (WASM) yang dimuat malas hanya saat dibutuhkan.
+     Hasil decode di-cache per file supaya kompres bertarget KB tidak
+     mengulang decode yang berat. */
+  if(heicCache&&heicCache.has(file))return heicCache.get(file);
+  status.textContent='Foto HEIC terdeteksi, lagi diubah jadi JPG…';
+  var janji=muatDecoderHeic().then(function(mod){
+   return mod.heicTo({blob:file,type:'bitmap'});
+  }).then(function(bmp){bmp.__heicCache=true;return bmp;},
+   function(e){if(heicCache)heicCache.delete(file);throw e;});
+  if(heicCache)heicCache.set(file,janji);
+  return janji;
+ }
  async function gambarKeCanvas(file,maksSisi){
   var bmp;
   try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}
   catch(e){
    try{bmp=await createImageBitmap(file);}
-   catch(e2){throw new Error('Gambar "'+file.name+'" tidak bisa dibaca browser. Kalau dari iPhone (HEIC), ubah dulu ke JPG.');}
+   catch(e2){
+    try{bmp=await bitmapHeic(file);}
+    catch(e3){throw new Error('Gambar "'+file.name+'" tidak bisa dibaca. Coba foto lain ya.');}
+   }
   }
   var skala=Math.min(1,maksSisi/Math.max(bmp.width,bmp.height));
   var c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(bmp.width*skala));c.height=Math.max(1,Math.round(bmp.height*skala));
   var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
   ctx.drawImage(bmp,0,0,c.width,c.height);
+  if(bmp.close&&!bmp.__heicCache)bmp.close();
   return c;
  }
  function canvasBlob(c,type,q){
