@@ -754,6 +754,12 @@ main{padding-top:16px!important}
 .edit-save{position:static;width:100%;font-size:20px;font-weight:900;padding:18px;margin:16px 0}
 #panelBaru{display:contents}.panel-isi,.menu-isi{white-space:pre-line;font-size:16px;line-height:1.6}
 .edit-besar{width:100%;font-size:18px;font-weight:900;padding:16px;margin-top:4px}
+.edit-preview{margin-top:12px;border:3px dashed #141414;padding:10px;background:#fffdf7}
+.edit-preview .pv-label{font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.edit-preview .kartu{margin:0}
+.edit-preview .pv-hero{border:3px solid #141414;box-shadow:4px 4px 0 #141414;padding:16px;margin-bottom:12px}
+.edit-preview .pv-hero h2{font-size:30px;margin:0;text-transform:uppercase}
+.edit-preview .pv-tab{display:inline-block;border:3px solid #141414;background:#ffd23f;font-weight:900;padding:6px 12px;margin-bottom:10px}
 .edit-row select{margin:2px 0 8px;box-shadow:none;width:100%;padding:10px;font:inherit}
 nav#navBawah{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);overflow-x:auto;scrollbar-width:none}
 nav#navBawah::-webkit-scrollbar{display:none}
@@ -1076,12 +1082,22 @@ function fieldHTML(sek,i,f,val){
  return `<label>${label}</label><input data-sek="${sek}" data-i="${i}" data-k="${k}" type="${tipe==="date"?"date":"text"}" value="${esc(val||"")}">`;
 }
 const PILIH_WARNA=[["kuning","Kuning"],["pink","Pink"],["biru","Biru"],["mint","Mint"],["oranye","Oranye"],["ungu","Ungu"]];
-function barisPanel(x){x=x||{};return `<div class="edit-row" data-row="panelBaru"><label>Judul panel</label><input data-k="judul" placeholder="mis. Info Praktikum" value="${esc(x.judul||"")}"><label>Isi panel</label><textarea data-k="isi" rows="3" placeholder="Tulis isinya di sini">${esc(x.isi||"")}</textarea><label>Warna</label><select data-k="warna">${PILIH_WARNA.map(([v,l])=>`<option value="${v}"${x.warna===v?" selected":""}>${l}</option>`).join("")}</select><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
-function barisMenu(x){x=x||{};return `<div class="edit-row" data-row="menuBaru"><label>Nama menu</label><input data-k="nama" placeholder="mis. Galeri Foto" value="${esc(x.nama||"")}"><label>Isi menu</label><textarea data-k="isi" rows="4" placeholder="Tulis isi menunya di sini">${esc(x.isi||"")}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
+const WARNA_HEX=["#ffd23f","#ff8fab","#7cc7ff","#8ff0c8","#ffb35c","#c9a7ff"];
+function previewPanelHTML(x){x=x||{};return `<div class="kartu ${{kuning:"w-kuning",pink:"w-pink",biru:"w-biru",mint:"w-mint",oranye:"w-oranye",ungu:"w-ungu"}[x.warna]||"w-kuning"}"><h2>${esc(x.judul||"Judul panel")}</h2><div class="panel-isi">${esc(x.isi||"Isi panel tampil di sini.")}</div></div>`}
+function previewMenuHTML(x,i){x=x||{};return `<span class="pv-tab">✚ ${esc(x.nama||"Menu Baru")}</span><div class="pv-hero" style="background:${WARNA_HEX[(i||0)%6]}"><h2>${esc(x.nama||"Menu Baru")}</h2></div><div class="kartu"><div class="menu-isi">${esc(x.isi||"Isi menu tampil di sini.")}</div></div>`}
+function segarkanPreview(row){
+ if(!row)return;const pv=row.querySelector(".edit-preview-inner");if(!pv)return;
+ const ambil=k=>{const el=row.querySelector(`[data-k="${k}"]`);return el?el.value:""};
+ if(row.dataset.row==="panelBaru")pv.innerHTML=previewPanelHTML({judul:ambil("judul"),isi:ambil("isi"),warna:ambil("warna")});
+ else if(row.dataset.row==="menuBaru"){const semua=[...document.querySelectorAll('#ed-menuBaru .edit-row')];pv.innerHTML=previewMenuHTML({nama:ambil("nama"),isi:ambil("isi")},Math.max(0,semua.indexOf(row)))}
+}
+function segarkanSemuaPreview(){document.querySelectorAll('#ed-panelBaru .edit-row,#ed-menuBaru .edit-row').forEach(segarkanPreview)}
+function barisPanel(x){x=x||{};return `<div class="edit-row" data-row="panelBaru"><label>Judul panel</label><input data-k="judul" placeholder="mis. Info Praktikum" value="${esc(x.judul||"")}"><label>Isi panel</label><textarea data-k="isi" rows="3" placeholder="Tulis isinya di sini">${esc(x.isi||"")}</textarea><label>Warna</label><select data-k="warna">${PILIH_WARNA.map(([v,l])=>`<option value="${v}"${x.warna===v?" selected":""}>${l}</option>`).join("")}</select><div class="edit-preview"><div class="pv-label">Preview — begini tampilnya</div><div class="edit-preview-inner">${previewPanelHTML(x)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
+function barisMenu(x){x=x||{};return `<div class="edit-row" data-row="menuBaru"><label>Nama menu</label><input data-k="nama" placeholder="mis. Galeri Foto" value="${esc(x.nama||"")}"><label>Isi menu</label><textarea data-k="isi" rows="4" placeholder="Tulis isi menunya di sini">${esc(x.isi||"")}</textarea><div class="edit-preview"><div class="pv-label">Preview — begini tampilnya</div><div class="edit-preview-inner">${previewMenuHTML(x,0)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn kecil putih" data-naik>↑ Naik</button><button type="button" class="btn kecil putih" data-turun>↓ Turun</button><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button></div></div>`}
 function bangunPanel(){
  $("#edLibur").value=CONFIG.libur||"";
- let h=`<div class="kartu w-pink" style="margin-bottom:16px"><h2>Tambah Panel di Beranda</h2><p style="font-weight:700">Isi judul dan isi, pilih warna, lalu tekan SIMPAN SEMUA di bawah. Panel langsung tampil di beranda untuk semua pengunjung.</p><div id="ed-panelBaru">${(CONFIG.panelBaru||[]).map(barisPanel).join("")}</div><button type="button" class="btn mint edit-besar" data-tambah-panel>＋ Panel Baru</button></div>`;
- h+=`<div class="kartu w-biru" style="margin-bottom:16px"><h2>Tambah Menu Baru</h2><p style="font-weight:700">Isi nama menu dan isinya, lalu tekan SIMPAN SEMUA di bawah. Menu langsung jadi tab baru untuk semua pengunjung.</p><div id="ed-menuBaru">${(CONFIG.menuBaru||[]).map(barisMenu).join("")}</div><button type="button" class="btn mint edit-besar" data-tambah-menu>＋ Menu Baru</button></div>`;
+ let h=`<div class="kartu w-pink" style="margin-bottom:16px"><h2>Tambah Panel di Beranda</h2><p style="font-weight:700">Isi judul dan isi, pilih warna — preview langsung berubah saat mengetik. Atur semaunya, lalu tekan SIMPAN SEMUA. Panel langsung tampil di beranda untuk semua pengunjung.</p><div id="ed-panelBaru">${(CONFIG.panelBaru||[]).map(barisPanel).join("")}</div><button type="button" class="btn mint edit-besar" data-tambah-panel>＋ Panel Baru</button></div>`;
+ h+=`<div class="kartu w-biru" style="margin-bottom:16px"><h2>Tambah Menu Baru</h2><p style="font-weight:700">Isi nama menu dan isinya — preview langsung berubah saat mengetik. Atur semaunya, lalu tekan SIMPAN SEMUA. Menu langsung jadi tab baru untuk semua pengunjung.</p><div id="ed-menuBaru">${(CONFIG.menuBaru||[]).map(barisMenu).join("")}</div><button type="button" class="btn mint edit-besar" data-tambah-menu>＋ Menu Baru</button></div>`;
  h+=`<div class="kartu w-biru" style="margin-bottom:16px"><h2>Jadwal Kuliah</h2>`;
  for(const hari of HARI_EDIT){
   h+=`<h3 style="margin:14px 0 8px;text-transform:uppercase">${hari}</h3><div id="ed-jadwal-${hari}">`;
@@ -1105,6 +1121,7 @@ function bangunPanel(){
  h+=`<div class="kartu w-mint" style="margin-bottom:16px"><h2>Anggota (satu nama per baris, urutan = nomor absen)</h2>
  <textarea id="edAnggota" rows="14">${esc(CONFIG.anggota.join("\n"))}</textarea></div>`;
  $("#editIsi").innerHTML=h;
+ segarkanSemuaPreview();
 }
 function kumpulData(){
  const d={libur:$("#edLibur").value.trim(),jadwal:{},anggota:$("#edAnggota").value.split("\n").map(x=>x.trim()).filter(Boolean)};
@@ -1125,12 +1142,14 @@ function kumpulData(){
  d.menuBaru=kumpulBaris("ed-menuBaru","nama");
  return d;
 }
+$("#editIsi").addEventListener("input",e=>{const r=e.target.closest(".edit-row");if(r)segarkanPreview(r)});
+$("#editIsi").addEventListener("change",e=>{const r=e.target.closest(".edit-row");if(r)segarkanPreview(r)});
 $("#editIsi").addEventListener("click",e=>{
- const hapus=e.target.closest("[data-hapus-row]");if(hapus){hapus.closest(".edit-row").remove();return}
- const naik=e.target.closest("[data-naik]");if(naik){const r=naik.closest(".edit-row");if(r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);return}
- const turun=e.target.closest("[data-turun]");if(turun){const r=turun.closest(".edit-row");if(r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);return}
- if(e.target.closest("[data-tambah-panel]")){$("#ed-panelBaru").insertAdjacentHTML("beforeend",barisPanel());$("#ed-panelBaru .edit-row:last-child input").focus();return}
- if(e.target.closest("[data-tambah-menu]")){$("#ed-menuBaru").insertAdjacentHTML("beforeend",barisMenu());$("#ed-menuBaru .edit-row:last-child input").focus();return}
+ const hapus=e.target.closest("[data-hapus-row]");if(hapus){hapus.closest(".edit-row").remove();segarkanSemuaPreview();return}
+ const naik=e.target.closest("[data-naik]");if(naik){const r=naik.closest(".edit-row");if(r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);segarkanSemuaPreview();return}
+ const turun=e.target.closest("[data-turun]");if(turun){const r=turun.closest(".edit-row");if(r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);segarkanSemuaPreview();return}
+ if(e.target.closest("[data-tambah-panel]")){$("#ed-panelBaru").insertAdjacentHTML("beforeend",barisPanel());$("#ed-panelBaru .edit-row:last-child input").focus();segarkanSemuaPreview();return}
+ if(e.target.closest("[data-tambah-menu]")){$("#ed-menuBaru").insertAdjacentHTML("beforeend",barisMenu());$("#ed-menuBaru .edit-row:last-child input").focus();segarkanSemuaPreview();return}
  const tj=e.target.closest("[data-tambah-jadwal]");
  if(tj){const hari=tj.dataset.tambahJadwal;const div=document.createElement("div");div.className="edit-row";div.dataset.hari=hari;
   div.innerHTML=`<div class="edit-grid">`+[["matkul","Mata kuliah"],["dosen","Dosen"],["sks","SKS"],["ruang","Ruang"],["mulai","Mulai (08:00)"],["selesai","Selesai (09:40)"]].map(([k,l])=>`<div><label>${l}</label><input data-jk="${k}" value=""></div>`).join("")+`</div><button type="button" class="btn kecil pink" data-hapus-row>Hapus</button>`;
