@@ -3387,10 +3387,25 @@ html[data-tema=gelap] #btnSuara{background:#1e1e2c;color:#fff;border-color:#fff;
   try{localStorage.setItem('classf-suara',nyala?'nyala':'mati')}catch(err){}
   sinkron();if(nyala)bunyi();
  });
+ /* Bunyi hanya saat benar-benar mencet (klik), bukan saat sentuhan awal scroll:
+    pointerdown ikut terpicu ketika jari mulai menggeser halaman, jadi jangan pakai itu.
+    Gerakan geser/scroll juga dijaga: kalau jari bergerak jauh atau halaman ikut bergeser, tidak bunyi. */
+ var tekan=null;
  document.addEventListener('pointerdown',function(e){
+  tekan={x:e.clientX,y:e.clientY,sy:window.scrollY};
+ },true);
+ document.addEventListener('pointercancel',function(){tekan=null},true);
+ document.addEventListener('click',function(e){
+  if(!e.isTrusted)return; /* klik programatik bukan mencetan pengguna */
   if(e.target===btn||btn.contains(e.target))return;
   var t=e.target.closest?e.target.closest('button,a,summary,.item,.orang,.galeri .foto,input[type=checkbox],[role=button]'):null;
   if(!t||t.disabled)return;
+  if(tekan&&e.detail>0){
+   var geser=Math.hypot(e.clientX-tekan.x,e.clientY-tekan.y);
+   var halamanGeser=Math.abs(window.scrollY-tekan.sy);
+   tekan=null;
+   if(geser>12||halamanGeser>4)return; /* ini scroll/geser, bukan mencet */
+  }
   if(nyala)bunyi();
  },true);
  sinkron();
