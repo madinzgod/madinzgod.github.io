@@ -1663,96 +1663,83 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
  setTimeout(geser,300);
 })();
 </script>
-<style id="splash-3d">
-/* Splash 3D epik abstrak: void biru-ungu, mata bercahaya, cincin infinity.
-   Teknik: CSS 3D cube/rings (ref. SpinKit MIT), entrance zoom (ref. Animate.css MIT),
-   partikel titik (ref. konsep 3d-particle-explorations). Kode ditulis sendiri, tanpa aset karakter. */
-#splash3d{position:fixed;inset:0;z-index:999;overflow:hidden;cursor:pointer;color:#eaf6ff;
- background:radial-gradient(circle at 50% 42%,#1d3fae 0,#101a5e 34%,#07051f 68%,#02020d 100%);
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
- animation:splashKeluar .32s ease 2.68s forwards!important}
-#splash3d .void{position:absolute;left:50%;top:42%;width:min(88vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);perspective:700px;pointer-events:none}
-#splash3d .cincin{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(125,211,252,.75);
- box-shadow:0 0 24px rgba(56,189,248,.55),inset 0 0 24px rgba(56,189,248,.35);transform-style:preserve-3d;
- animation:cincinPutar 2.7s cubic-bezier(.2,.75,.25,1) both!important}
-#splash3d .cincin.r2{inset:11%;border-color:rgba(192,132,252,.8);box-shadow:0 0 24px rgba(168,85,247,.55),inset 0 0 24px rgba(168,85,247,.35);animation-delay:.08s!important}
-#splash3d .cincin.r3{inset:22%;border-style:dashed;border-color:rgba(224,242,254,.85);animation-delay:.16s!important}
-#splash3d .gelombang{position:absolute;left:50%;top:42%;width:120px;height:120px;border-radius:50%;
- border:3px solid rgba(125,211,252,.9);transform:translate(-50%,-50%);pointer-events:none;
- animation:gelombang 2.2s ease-out .2s both!important}
-#splash3d .gelombang.g2{animation-delay:.85s!important;border-color:rgba(192,132,252,.85)}
-#splash3d .mata{position:relative;width:min(56vw,250px);aspect-ratio:2.15/1;border-radius:50%/60%;
- background:radial-gradient(ellipse at center,#f0f9ff 0 34%,#bae6fd 55%,#38bdf8 78%,#1e3a8a 100%);
- box-shadow:0 0 42px rgba(56,189,248,.95),0 0 110px rgba(59,130,246,.65),inset 0 0 26px rgba(30,64,175,.8);
- display:flex;align-items:center;justify-content:center;overflow:hidden;
- animation:mataBuka .8s cubic-bezier(.2,.9,.25,1) both!important}
-#splash3d .iris{width:34%;aspect-ratio:1;border-radius:50%;
- background:radial-gradient(circle,#020617 0 18%,#0ea5e9 20% 34%,#7dd3fc 38% 52%,#2563eb 58% 78%,#172554 100%);
- box-shadow:0 0 30px rgba(125,211,252,1),inset 0 0 18px #e0f2fe;position:relative;
- animation:irisDenyut .9s ease-in-out .25s both!important}
-#splash3d .iris::after{content:"";position:absolute;left:22%;top:16%;width:22%;height:22%;border-radius:50%;background:#fff;box-shadow:0 0 14px #fff}
-#splash3d .infinity{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:min(30vw,150px);font-weight:900;line-height:1;color:rgba(186,230,253,.16);text-shadow:0 0 34px rgba(56,189,248,.8);pointer-events:none;animation:infPutar 2.6s ease both!important}
-#splash3d .partikel{position:absolute;left:50%;top:42%;width:6px;height:6px;border-radius:50%;background:#bae6fd;box-shadow:0 0 12px #38bdf8;pointer-events:none;animation:partikelTerbang 2.35s ease-out both!important}
-#splash3d .judul{position:relative;text-align:center;font-family:"Arial Black","Segoe UI",system-ui,sans-serif;line-height:1.08;animation:splashJudul .8s ease .55s both!important;text-shadow:0 0 22px rgba(56,189,248,.9)}
-#splash3d .judul .kecil{display:block;font-size:clamp(13px,4vw,18px);letter-spacing:6px;color:#bae6fd}
-#splash3d .judul .besar2{display:block;font-size:clamp(34px,10vw,58px);letter-spacing:2px;color:#fff}
-#splash3d .bar{position:relative;width:min(220px,58vw);height:8px;border:2px solid rgba(186,230,253,.9);background:rgba(2,6,23,.7);box-shadow:0 0 18px rgba(56,189,248,.8);overflow:hidden}
-#splash3d .bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#e0f2fe,#a855f7);transform-origin:left;animation:splashBar 2.62s ease both!important}
-#splash3d .skip{position:relative;font-weight:900;font-size:11px;letter-spacing:2.4px;color:#bae6fd;opacity:.75}
-@keyframes cincinPutar{0%{transform:rotateX(72deg) rotateZ(-40deg) scale(.45);opacity:0}55%{opacity:1}100%{transform:rotateX(62deg) rotateZ(24deg) scale(1);opacity:.95}}
-@keyframes gelombang{0%{transform:translate(-50%,-50%) scale(.35);opacity:.95}100%{transform:translate(-50%,-50%) scale(4.6);opacity:0}}
-@keyframes mataBuka{0%{transform:scale(.25,.04) rotateX(70deg);opacity:0}45%{opacity:1}100%{transform:scale(1,1) rotateX(0);opacity:1}}
-@keyframes irisDenyut{0%{transform:scale(.55)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
-@keyframes infPutar{0%{transform:translate(-50%,-50%) rotateY(80deg) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) rotateY(0) scale(1);opacity:1}}
-@keyframes partikelTerbang{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
-@keyframes splashJudul{from{opacity:0;transform:translateY(18px) rotateX(55deg)}to{opacity:1;transform:none}}
-@keyframes splashBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes splashKeluar{to{opacity:0;visibility:hidden;pointer-events:none}}
-
-/* Pernak-pernik huruf F secukupnya */
+<style id="splash-video">
+/* Splash video 10 detik, senyap total: tanpa audio track, tanpa controls/PiP/Media Session.
+   Video dikompres ringan (portrait 432x768 / landscape 640x360, ~466-475KB, faststart),
+   dimuat sebagai teks base64 lalu jadi blob supaya bisa dipush lewat GitHub connector. */
+#splash3d{position:fixed;inset:0;z-index:999;overflow:hidden;background:#020617;color:#fff}
+#splash3d video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+#splash3d .gradasi{position:absolute;inset:auto 0 0 0;height:42%;pointer-events:none;
+ background:linear-gradient(to top,rgba(2,6,23,.82),rgba(2,6,23,0))}
+#splash3d .brand{position:absolute;left:0;right:0;top:max(22px,env(safe-area-inset-top));text-align:center;pointer-events:none;
+ font-family:"Arial Black","Segoe UI",system-ui,sans-serif;letter-spacing:5px;font-size:13px;color:#e0f2fe;
+ text-shadow:0 2px 18px rgba(56,189,248,.95);animation:splashBrand 1s ease .3s both!important}
+#splash3d .lanjut{position:absolute;left:0;right:0;bottom:max(38px,calc(env(safe-area-inset-bottom) + 26px));
+ text-align:center;pointer-events:none;opacity:0;transform:translateY(10px);
+ font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:2.6px;color:#f0f9ff;
+ text-shadow:0 2px 16px rgba(56,189,248,.95),0 1px 4px rgba(2,6,23,.9)}
+#splash3d.siap{cursor:pointer}
+#splash3d.siap .lanjut{opacity:1;transform:translateY(0);transition:opacity .7s ease,transform .7s ease;animation:lanjutDenyut 1.8s ease-in-out .7s infinite!important}
 #splash3d .fChip{position:absolute;z-index:3;pointer-events:none;font-family:"Arial Black",sans-serif;font-weight:900;
- border:3px solid #020617;box-shadow:3px 3px 0 rgba(2,6,23,.85);padding:2px 9px;line-height:1.25;
- animation:fChipMasuk 2.7s ease both!important}
-#splash3d .fChip.f1{left:7%;top:9%;background:#ff8fab;color:#141414;transform:rotate(-10deg);font-size:20px}
-#splash3d .fChip.f2{right:8%;top:13%;background:#ffd23f;color:#141414;transform:rotate(9deg);font-size:15px;animation-delay:.25s!important}
-#splash3d .fChip.f3{left:10%;bottom:16%;background:#8ff0c8;color:#141414;transform:rotate(7deg);font-size:14px;animation-delay:.5s!important}
-#splash3d .fChip.f4{right:9%;bottom:21%;background:#7cc7ff;color:#141414;transform:rotate(-8deg);font-size:22px;animation-delay:.7s!important}
-#splash3d .fChip.f5{left:16%;top:34%;background:transparent;color:rgba(186,230,253,.55);border-color:rgba(125,211,252,.55);box-shadow:none;transform:rotate(-14deg);font-size:13px;animation-delay:.9s!important}
-#splash3d .fChip.f6{right:15%;top:42%;background:transparent;color:rgba(233,213,255,.55);border-color:rgba(192,132,252,.55);box-shadow:none;transform:rotate(12deg);font-size:12px;animation-delay:1.05s!important}
-@keyframes fChipMasuk{0%{opacity:0;translate:0 16px;scale:.5}22%,100%{opacity:1;translate:0 0;scale:1}}
+ border:3px solid #020617;box-shadow:3px 3px 0 rgba(2,6,23,.85);padding:2px 9px;line-height:1.25;opacity:.92}
+#splash3d .fChip.f1{left:6%;top:10%;background:#ff8fab;color:#141414;transform:rotate(-10deg);font-size:18px}
+#splash3d .fChip.f2{right:7%;top:15%;background:#ffd23f;color:#141414;transform:rotate(9deg);font-size:14px}
+#splash3d .fChip.f3{left:8%;bottom:18%;background:#8ff0c8;color:#141414;transform:rotate(7deg);font-size:13px}
+#splash3d .fChip.f4{right:8%;bottom:23%;background:#7cc7ff;color:#141414;transform:rotate(-8deg);font-size:20px}
 .hero::after{content:"F";position:absolute;right:6px;bottom:-34px;z-index:0;pointer-events:none;
  font-family:"Arial Black",sans-serif;font-weight:900;font-size:150px;line-height:1;color:rgba(20,20,20,.09);transform:rotate(8deg)}
 .stiker::before{content:"F ";background:#ff8fab;border:2px solid #141414;padding:0 5px;margin-right:6px;display:inline-block;transform:rotate(-6deg)}
+@keyframes splashBrand{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes lanjutMasuk{to{opacity:1;transform:translateY(0)}}
+@keyframes lanjutDenyut{0%,100%{opacity:1}50%{opacity:.55}}
+#splash3d.keluar{transition:opacity .35s ease;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#splash3d{display:none!important}}
 </style>
 <div id="splash3d" role="status" aria-label="Memuat Kelas F">
- <div class="void" aria-hidden="true"><div class="cincin"></div><div class="cincin r2"></div><div class="cincin r3"></div></div>
- <div class="gelombang" aria-hidden="true"></div><div class="gelombang g2" aria-hidden="true"></div>
- <div class="infinity" aria-hidden="true">∞</div>
- <div class="mata" aria-hidden="true"><div class="iris"></div></div>
- <div class="judul"><span class="kecil">KELAS F</span><span class="besar2">FANTASTIC</span></div>
- <div class="bar" aria-hidden="true"><i></i></div>
- <span class="fChip f1" aria-hidden="true">F</span><span class="fChip f2" aria-hidden="true">F</span><span class="fChip f3" aria-hidden="true">F</span><span class="fChip f4" aria-hidden="true">F</span><span class="fChip f5" aria-hidden="true">F</span><span class="fChip f6" aria-hidden="true">F</span>
- <div class="skip">KETUK UNTUK LEWATI</div>
+ <video id="splashVideo" muted playsinline disablepictureinpicture disableremoteplayback preload="auto"
+  poster="data:image/jpeg;base64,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" aria-hidden="true" tabindex="-1"></video>
+ <div class="gradasi" aria-hidden="true"></div>
+ <div class="brand" aria-hidden="true">KELAS F &middot; FANTASTIC</div>
+ <span class="fChip f1" aria-hidden="true">F</span><span class="fChip f2" aria-hidden="true">F</span>
+ <span class="fChip f3" aria-hidden="true">F</span><span class="fChip f4" aria-hidden="true">F</span>
+ <div class="lanjut" aria-hidden="true">Tekan untuk melanjutkan</div>
 </div>
 <script>
-/* Splash hanya saat halaman pertama dibuka; partikel ringan, hilang sendiri, tap = skip */
+/* Splash video hanya saat halaman pertama dibuka (pindah menu = SPA, tidak muncul lagi).
+   0-3 detik: video saja. Setelah 3 detik: tulisan muncul, ketuk = masuk. Otomatis masuk di 10 detik.
+   Senyap total: file tanpa audio track, muted, tanpa controls/PiP/Media Session. */
 (function(){
  var s=document.getElementById('splash3d');if(!s)return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return;}
- for(var i=0;i<18;i++){
-  var p=document.createElement('i');p.className='partikel';p.setAttribute('aria-hidden','true');
-  var a=(i/18)*Math.PI*2,d=110+((i*37)%130);
-  p.style.setProperty('--dx',Math.cos(a)*d+'px');
-  p.style.setProperty('--dy',Math.sin(a)*d*.72+'px');
-  p.style.animationDelay=(i%6)*.045+'s';
-  if(i%3===0)p.style.background='#e9d5ff';
-  s.appendChild(p);
+ var v=document.getElementById('splashVideo');
+ v.muted=true;v.defaultMuted=true;v.controls=false;
+ try{v.disablePictureInPicture=true;}catch(e){}
+ try{v.disableRemotePlayback=true;}catch(e){}
+ var siap=false,done=false,blobUrl=null;
+ var tSiap=setTimeout(function(){siap=true;s.classList.add('siap');},3000);
+ var tAuto=setTimeout(masuk,10000);
+ function masuk(){
+  if(done)return;done=true;
+  clearTimeout(tSiap);clearTimeout(tAuto);
+  try{v.pause();v.removeAttribute('src');v.load();}catch(e){}
+  if(blobUrl)URL.revokeObjectURL(blobUrl);
+  s.classList.add('keluar');
+  setTimeout(function(){s.remove();},380);
  }
- var done=false;
- function tutup(){if(done)return;done=true;s.remove();}
- s.addEventListener('pointerdown',tutup);
- setTimeout(tutup,3000);
+ s.addEventListener('pointerdown',function(){if(siap)masuk();});
+ /* base path: fluentf.cv/ -> / ; fluentf.cv/jadwal -> / ; github.io/kelas/jadwal -> /kelas/ */
+ var path=location.pathname.replace(/\/(beranda|jadwal|materi|kelas|chat)\/?$/,'/');
+ if(path.slice(-1)!=='/')path+='/';
+ var berkas=(innerHeight>=innerWidth)?'splash-portrait.b64':'splash-landscape.b64';
+ fetch(path+berkas).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+ .then(function(b64){
+  if(done)return;
+  var bin=atob(b64.trim()),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  blobUrl=URL.createObjectURL(new Blob([bytes],{type:'video/webm'}));
+  v.src=blobUrl;
+  var p=v.play();if(p&&p.catch)p.catch(function(){});
+ }).catch(function(){/* poster tetap tampil, tulisan tetap muncul di 3 detik */});
 })();
 </script>
 </body>
