@@ -7,7 +7,7 @@
 <meta name="description" content="Website Class F: jadwal kuliah, kalender akademik, dan galeri.">
 <meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic"><meta property="og:description" content="Jadwal kuliah, galeri, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#fff6e5">
-<script>try{if(localStorage.getItem("classf-tema")==="gelap")document.documentElement.dataset.tema="gelap"}catch(e){}</script>
+<script>try{if(localStorage.getItem("classf-tema")==="gelap")document.documentElement.dataset.tema="gelap";var _a=localStorage.getItem("classf-aksen");document.documentElement.dataset.aksen=["kuning","biru","mint"].indexOf(_a)>=0?_a:"kuning"}catch(e){document.documentElement.dataset.aksen="kuning"}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -1025,6 +1025,13 @@ body.masuk #v-chat .chat-shell,body.masuk #v-chat .chat-inputbar{animation-fill-
 </head>
 <body>
 <button type="button" id="btnTema" aria-label="Ganti tema gelap / terang" title="Tema gelap / terang">☾</button>
+<button type="button" id="btnAksen" aria-label="Pilih aksen warna" aria-haspopup="true" aria-expanded="false" title="Aksen warna"><span class="aksen-titik kuning"></span><span class="aksen-titik biru"></span><span class="aksen-titik mint"></span></button>
+<div id="panelAksen" role="group" aria-label="Pilihan aksen warna" hidden>
+ <p class="panel-aksen-judul">Aksen warna</p>
+ <button type="button" class="pilihan-aksen" data-aksen-pilih="kuning" aria-pressed="true"><span class="aksen-swatch" style="background:#ffd23f"></span><span>Kuning Class F</span><span class="aksen-centang" aria-hidden="true">✓</span></button>
+ <button type="button" class="pilihan-aksen" data-aksen-pilih="biru" aria-pressed="false"><span class="aksen-swatch" style="background:#7cc7ff"></span><span>Biru Pastel</span><span class="aksen-centang" aria-hidden="true">✓</span></button>
+ <button type="button" class="pilihan-aksen" data-aksen-pilih="mint" aria-pressed="false"><span class="aksen-swatch" style="background:#8ff0c8"></span><span>Hijau Mint</span><span class="aksen-centang" aria-hidden="true">✓</span></button>
+</div>
 <main>
 <!-- BERANDA -->
 <section class="view on" id="v-beranda">
@@ -3153,6 +3160,90 @@ document.addEventListener('keydown',function(e){
  else if(e.key==='Enter'){e.preventDefault();buka(daftar[aktif])}
 });
 window.__cariGlobal=bukaKotak;
+})();
+</script>
+
+<style id="variasi-aksen">
+/* ===== Variasi aksen warna: Kuning Class F / Biru Pastel / Hijau Mint ===== */
+:root,html[data-aksen=kuning]{--aksen:#ffd23f;--aksen-kuat:#755700;--aksen-bg:#fff6e5;--aksen-lembut:#fff0b8}
+html[data-aksen=biru]{--aksen:#7cc7ff;--aksen-kuat:#0b4f71;--aksen-bg:#eef7ff;--aksen-lembut:#d8efff}
+html[data-aksen=mint]{--aksen:#8ff0c8;--aksen-kuat:#065f46;--aksen-bg:#ecfff5;--aksen-lembut:#c9f7df}
+body{background-color:var(--aksen-bg)!important}
+#btnAksen{position:fixed;top:max(12px,env(safe-area-inset-top));right:124px;z-index:96;width:48px;height:48px;border-radius:50%;border:3px solid #141414;background:#fffdf7;box-shadow:3px 3px 0 rgba(20,20,20,.55);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;padding:0}
+#btnAksen:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(20,20,20,.55)}
+.aksen-titik{width:9px;height:9px;border-radius:50%;border:2px solid #141414;flex:none}
+.aksen-titik.kuning{background:#ffd23f}.aksen-titik.biru{background:#7cc7ff}.aksen-titik.mint{background:#8ff0c8}
+#panelAksen{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);right:12px;z-index:97;width:min(282px,calc(100vw - 24px));background:#fffdf7;color:#141414;border:3px solid #141414;box-shadow:6px 6px 0 #141414;padding:12px}
+#panelAksen[hidden]{display:none}
+.panel-aksen-judul{margin:0 0 10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.pilihan-aksen{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;margin:0 0 8px;padding:9px 12px;border:3px solid #141414;background:#fff;color:#141414;box-shadow:3px 3px 0 #141414;font:inherit;font-weight:900;text-align:left;cursor:pointer}
+.pilihan-aksen:last-child{margin-bottom:0}
+.pilihan-aksen:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}
+.pilihan-aksen[aria-pressed=true]{background:var(--aksen-lembut)}
+.aksen-swatch{width:28px;height:28px;border-radius:50%;border:3px solid #141414;flex:none}
+.pilihan-aksen>span:nth-child(2){flex:1}
+.aksen-centang{font-size:20px;visibility:hidden}
+.pilihan-aksen[aria-pressed=true] .aksen-centang{visibility:visible}
+#btnTema{color:var(--aksen)!important}
+#btnCari{background:var(--aksen)!important}
+.hero,#v-edit .hero,#v-analytics .hero,#v-galeri .hero{background:var(--aksen)!important}
+.w-kuning,.kartu.w-kuning,.item.w-kuning,.badge.w-kuning,.avatar.w-kuning,.hero.w-kuning{background:var(--aksen)!important}
+.btn:not(.pink):not(.mint):not(.biru):not(.putih),.cta:not(.ghost){background:var(--aksen)!important}
+nav#navBawah button.on{background:var(--aksen)!important}
+th{background:var(--aksen)!important}
+.chips button.on{color:var(--aksen)!important}
+.marquee{color:var(--aksen)!important}
+.chat-send{background:var(--aksen)!important}
+.msg-row.me .chat-bubble,.msg-row.user .chat-bubble,.bubble.user{background:var(--aksen)!important}
+.cg-atas{background:var(--aksen)!important}
+#sheet .grab{background:var(--aksen)!important}
+::selection{background:var(--aksen)}
+html[data-tema=gelap] body{background-color:#12121c!important}
+html[data-tema=gelap] #btnAksen{background:#1e1e2c;border-color:#fff;box-shadow:3px 3px 0 #fff}
+html[data-tema=gelap] .aksen-titik{border-color:#fff}
+html[data-tema=gelap] #panelAksen{background:#1e1e2c;color:#fff;border-color:#fff;box-shadow:6px 6px 0 #fff}
+html[data-tema=gelap] .pilihan-aksen{background:#12121c;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff}
+html[data-tema=gelap] .pilihan-aksen[aria-pressed=true]{background:var(--aksen-kuat)}
+html[data-tema=gelap] .aksen-swatch{border-color:#fff}
+html[data-tema=gelap] #btnTema{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] #btnCari{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] .hero,html[data-tema=gelap] #v-edit .hero,html[data-tema=gelap] #v-analytics .hero,html[data-tema=gelap] #v-galeri .hero{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] .w-kuning,html[data-tema=gelap] .kartu.w-kuning,html[data-tema=gelap] .item.w-kuning,html[data-tema=gelap] .badge.w-kuning,html[data-tema=gelap] .avatar.w-kuning,html[data-tema=gelap] .hero.w-kuning{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] .btn:not(.pink):not(.mint):not(.biru):not(.putih),html[data-tema=gelap] .cta:not(.ghost){background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] nav#navBawah button.on{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] th{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] .chips button.on{background:#fff!important;color:var(--aksen-kuat)!important}
+html[data-tema=gelap] .marquee{background:#fff!important;color:var(--aksen-kuat)!important}
+html[data-tema=gelap] .chat-send{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] .msg-row.me .chat-bubble,html[data-tema=gelap] .msg-row.user .chat-bubble{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] .cg-atas{background:var(--aksen-kuat)!important;color:#fff!important}
+html[data-tema=gelap] #sheet .grab{background:var(--aksen-kuat)!important}
+@media(max-width:340px){#btnAksen{right:120px}}
+</style>
+<script>
+/* aksen warna tersimpan di perangkat */
+(function(){
+ var tombol=document.getElementById('btnAksen'),panel=document.getElementById('panelAksen');
+ if(!tombol||!panel)return;
+ var pilihan=[].slice.call(panel.querySelectorAll('[data-aksen-pilih]'));
+ var bg={kuning:'#fff6e5',biru:'#eef7ff',mint:'#ecfff5'};
+ function meta(){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;
+  m.content=document.documentElement.dataset.tema==='gelap'?'#12121c':(bg[document.documentElement.dataset.aksen]||bg.kuning)}
+ function sinkron(){var a=document.documentElement.dataset.aksen||'kuning';
+  pilihan.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.aksenPilih===a))});meta()}
+ function tutup(){panel.hidden=true;tombol.setAttribute('aria-expanded','false')}
+ function buka(){panel.hidden=false;tombol.setAttribute('aria-expanded','true');
+  var aktif=panel.querySelector('[aria-pressed="true"]');if(aktif)aktif.focus()}
+ tombol.addEventListener('click',function(e){e.stopPropagation();panel.hidden?buka():tutup()});
+ panel.addEventListener('click',function(e){e.stopPropagation();
+  var b=e.target.closest('[data-aksen-pilih]');if(!b)return;
+  document.documentElement.dataset.aksen=b.dataset.aksenPilih;
+  try{localStorage.setItem('classf-aksen',b.dataset.aksenPilih)}catch(err){}
+  sinkron();tutup();tombol.focus()});
+ document.addEventListener('click',function(){if(!panel.hidden)tutup()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){tutup();tombol.focus()}});
+ if(window.MutationObserver)new MutationObserver(meta).observe(document.documentElement,{attributes:true,attributeFilter:['data-tema']});
+ sinkron();
 })();
 </script>
 </body>
