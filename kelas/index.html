@@ -918,10 +918,11 @@ $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
 const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["materi","▤","Materi"],["kelas","◉","Kelas"],["chat","✦","Chat AI"]];
 $("#navBawah").innerHTML=TAB.map(([id,ikon,nama],i)=>`<button data-tab="${id}" class="${i===0?"on":""}" aria-label="${nama}"><span class="ikon">${ikon}</span>${nama}</button>`).join("");
-function keTab(id){if(!TAB.some(t=>t[0]===id))id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{history.replaceState(null,"","#"+id)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
+function keTab(id,push){if(!TAB.some(t=>t[0]===id))id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{if(push===false)history.replaceState(null,"","#"+id);else if(location.hash!=="#"+id)history.pushState(null,"","#"+id)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
-if(location.hash&&TAB.some(t=>t[0]===location.hash.slice(1))&&location.hash!=="#beranda")keTab(location.hash.slice(1));else{const b=$("#navBawah button");if(b)b.setAttribute("aria-current","page")}
+addEventListener("popstate",()=>keTab(location.hash.slice(1)||"beranda",false));
+if(location.hash&&TAB.some(t=>t[0]===location.hash.slice(1))&&location.hash!=="#beranda")keTab(location.hash.slice(1),false);else{const b=$("#navBawah button");if(b)b.setAttribute("aria-current","page")}
 /* beranda */
 const hariIni=HARI[new Date().getDay()];
 $("#hariIniJudul").textContent=CONFIG.libur?"Status: LIBUR":"Kuliah "+hariIni;
