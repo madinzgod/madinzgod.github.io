@@ -760,7 +760,7 @@ main{padding-top:16px!important}
     <button class="btn" data-go="jadwal">Jadwal Kuliah</button>
     <button class="btn biru" data-go="materi">Lihat Materi</button>
    </div>
-   <p class="hero-meta">41 anggota · 10 mata kuliah · Rabu libur</p>
+   <p class="hero-meta">41 anggota · 10 mata kuliah · Sedang libur tengah semester</p>
   </div>
   <div class="book-wrap" aria-hidden="true"><span class="glass-chip gc1">JADWAL</span><span class="glass-chip gc2">MATERI</span>
    <div class="book" id="heroBook"><div class="cover"></div><div class="page l"></div><div class="page r"></div><div class="emblem">F</div></div>
@@ -778,7 +778,7 @@ main{padding-top:16px!important}
 <!-- JADWAL -->
 <section class="view" id="v-jadwal">
  <button type="button" class="btn-back" data-go="beranda" aria-label="Kembali ke Beranda">← Kembali</button>
- <div class="hero"><div class="stiker">SENIN–SABTU</div><h1 style="font-size:clamp(32px,8vw,56px)">Jadwal Kuliah</h1>
+ <div class="hero"><div class="stiker">SENIN–SABTU</div><h1 style="font-size:clamp(32px,8vw,56px)">Jadwal Kuliah</h1><p><strong>Sedang libur tengah semester.</strong> Ini jadwal reguler Kelas F.</p>
  <p>Mata kuliah, dosen, SKS, dan ruang. Rabu libur. Jumat ada istirahat di tengah Landasan Pendidikan.</p></div>
  <div class="chips" id="chipHari"></div>
  <div id="jadwalIsi"></div>
@@ -848,7 +848,9 @@ const CONFIG={
  prodi:"S1 Pendidikan Bahasa Inggris",
  universitas:"Universitas Sultan Ageng Tirtayasa (Untirta)",
  semester:"",
+ libur:"Libur tengah semester",
  pengumuman:[
+  {judul:"LIBUR — Libur tengah semester",isi:"Kelas F sedang libur tengah semester. Jadwal di web ini jadwal reguler, bukan jadwal masuk saat libur.",tag:"Libur"},
   {judul:"Selamat datang di Kelas F",isi:"Jadwal kuliah, materi, anggota, dan link penting Kelas F ada di sini. Rabu libur.",tag:"Info"},
   {judul:"Info kelas lewat WhatsApp",isi:"Pengumuman dan info terbaru Kelas F dibagikan lewat Assignment Channel WhatsApp di Link Penting.",tag:"Info"}
  ],
@@ -922,12 +924,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b
 if(location.hash&&TAB.some(t=>t[0]===location.hash.slice(1))&&location.hash!=="#beranda")keTab(location.hash.slice(1));else{const b=$("#navBawah button");if(b)b.setAttribute("aria-current","page")}
 /* beranda */
 const hariIni=HARI[new Date().getDay()];
-$("#hariIniJudul").textContent="Kuliah "+hariIni;
+$("#hariIniJudul").textContent=CONFIG.libur?"Status: LIBUR":"Kuliah "+hariIni;
 function kartuMatkul(m){return `<div class="item"><div class="atas"><span class="judul">${esc(m.matkul)}</span><span class="badge">${m.sks} SKS</span></div><div class="meta">${esc(m.mulai)}–${esc(m.selesai)} • ${esc(m.ruang)}<br>Dosen: ${esc(m.dosen)}</div></div>`}
 const kuliahHariIni=CONFIG.jadwal[hariIni]||[];
-$("#hariIni").innerHTML=kuliahHariIni.length?kuliahHariIni.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada kuliah ${esc(hariIni)}. Istirahat yang cukup.</div>`;
+$("#hariIni").innerHTML=CONFIG.libur?`<div class="kosong" style="font-size:20px;font-weight:900">LIBUR<br><span style="font-size:15px">${esc(CONFIG.libur)}. Tidak ada kuliah masuk. Jadwal reguler tetap bisa dilihat di menu Jadwal.</span></div>`:(kuliahHariIni.length?kuliahHariIni.map(kartuMatkul).join(""):`<div class="kosong">Tidak ada kuliah ${esc(hariIni)}. Istirahat yang cukup.</div>`);
 /* kuliah berikutnya / sedang berlangsung */
-(function(){const now=new Date(),menit=now.getHours()*60+now.getMinutes();
+(function(){if(CONFIG.libur)return;const now=new Date(),menit=now.getHours()*60+now.getMinutes();
  const keMenit=t=>{const[a,b]=String(t).split(":").map(Number);return a*60+(b||0)};
  let sedang=null,berikut=null;
  for(let d=0;d<7&&!berikut;d++){const hari=HARI[(now.getDay()+d)%7];
