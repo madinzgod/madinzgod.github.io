@@ -751,7 +751,7 @@ main{padding-top:16px!important}
 .edit-row input,.edit-row textarea{margin:2px 0 8px;box-shadow:none}
 .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:560px){.edit-grid{grid-template-columns:1fr}}
-.edit-save{position:sticky;bottom:96px;z-index:5;width:100%;font-size:20px;font-weight:900;padding:18px}
+.edit-save{position:sticky;bottom:96px;z-index:75;width:100%;font-size:20px;font-weight:900;padding:18px}
 #panelBaru{display:contents}.panel-isi,.menu-isi{white-space:pre-line;font-size:16px;line-height:1.6}
 .edit-besar{width:100%;font-size:18px;font-weight:900;padding:16px;margin-top:4px}
 .edit-row select{margin:2px 0 8px;box-shadow:none;width:100%;padding:10px;font:inherit}
@@ -1277,10 +1277,11 @@ const AKSI={beranda:['● Jadwal Hari Ini',()=>keTab('jadwal')],
  chat:['＋ Chat Baru',()=>{localStorage.removeItem('fluentf_chat_hist');const b=document.querySelector('#chatBaru');if(b)b.click()}]};
 function syncFab(){const on=document.querySelector('.view.on');
  const id=on?on.id.replace('v-',''):'beranda';const a=AKSI[id]||AKSI.beranda;
- fab.classList.toggle('hide',id==='chat'||id==='galeri');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
+ fab.classList.toggle('hide',id==='chat'||id==='galeri'||id==='edit');fab.textContent=a[0];fab.setAttribute('aria-label','Aksi utama: '+a[0]);
  fab.onclick=()=>a[1]()}
 document.addEventListener('click',e=>{
  if(e.target.closest('#navBawah button,[data-go],[data-menu-tab]'))setTimeout(syncFab,30)});
+addEventListener('popstate',()=>setTimeout(syncFab,30));
 syncFab();
 /* FAB jangan menutupi konten di posisi atas: muncul setelah scroll */
 (function(){const upd=()=>fab.classList.toggle('fab-away',window.scrollY<240);
