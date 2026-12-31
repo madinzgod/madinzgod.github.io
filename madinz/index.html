@@ -11,8 +11,10 @@
 :root{--red:#e60012;--black:#0a0a0a;--white:#fff}
 body{background:var(--black);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100svh;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.3px);background-size:14px 14px;pointer-events:none}
-.slash{position:fixed;inset:0;background:var(--red);clip-path:polygon(58% 0,100% 0,100% 100%,38% 100%);pointer-events:none}
+.anime{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%;clip-path:polygon(52% 0,100% 0,100% 100%,32% 100%);filter:grayscale(.45) contrast(1.18) brightness(.82) saturate(1.25);pointer-events:none}
+.slash{position:fixed;inset:0;background:linear-gradient(105deg,transparent 46%,rgba(230,0,18,.52) 72%,rgba(230,0,18,.78));clip-path:polygon(58% 0,100% 0,100% 100%,38% 100%);mix-blend-mode:hard-light;pointer-events:none}
 .slash::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.28) 1.4px,transparent 1.5px);background-size:12px 12px}
+.shade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.88) 0,rgba(0,0,0,.55) 46%,transparent 78%);pointer-events:none}
 main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px 22px;max-width:1100px;margin:auto}
 .tag{display:inline-block;background:var(--white);color:var(--black);font-weight:900;letter-spacing:.22em;font-size:.72rem;padding:6px 14px 6px 10px;transform:rotate(-2deg);clip-path:polygon(0 0,100% 0,96% 100%,0 100%);animation:slashin .5s both}
 h1{margin:22px 0 6px;font-size:clamp(3rem,13vw,7.5rem);line-height:.95;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
@@ -34,11 +36,13 @@ footer{margin-top:52px;font-size:.75rem;letter-spacing:.25em;text-transform:uppe
 h1 span{animation-name:pop}
 @keyframes pop{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:640px){.slash{clip-path:polygon(72% 0,100% 0,100% 100%,52% 100%)}}
+@media (max-width:640px){.anime{clip-path:polygon(34% 0,100% 0,100% 100%,8% 100%);object-position:62% 50%;opacity:.92}.slash{clip-path:polygon(72% 0,100% 0,100% 100%,52% 100%)}.shade{background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.38) 62%,rgba(0,0,0,.12))}h1{text-shadow:4px 4px 0 rgba(0,0,0,.65)}}
 </style>
 </head>
 <body>
+<video class="anime" id="anime" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
 <div class="slash" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
 <main>
   <div><span class="tag">PORTOFOLIO</span></div>
   <h1 aria-label="madinzgod"><span>M</span><span>A</span><span>D</span><span>I</span><span>N</span><span>Z</span><span>G</span><span>O</span><span>D</span></h1>
@@ -52,6 +56,14 @@ h1 span{animation-name:pop}
 </main>
 <script>
 if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
+(function(){
+  var v=document.getElementById('anime');
+  if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
+  function b64(parts,type){return Promise.all(parts.map(function(p){return fetch(p).then(function(r){if(!r.ok)throw 0;return r.text()})})).then(function(ts){var s=atob(ts.join('').replace(/\s/g,''));var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:type}))})}
+  b64(['anime-poster.b64'],'image/jpeg').then(function(u){v.poster=u}).catch(function(){});
+  b64(['anime-00.b64','anime-01.b64'],'video/mp4').then(function(u){v.src=u;v.play().catch(function(){})}).catch(function(){});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();else if(v.src)v.play().catch(function(){})});
+})();
 </script>
 </body>
 </html>
