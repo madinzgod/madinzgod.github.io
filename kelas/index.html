@@ -1725,6 +1725,21 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
 @keyframes mataBersinar{0%,24%{opacity:.15}50%,100%{opacity:1}}
 @keyframes tanganMaju{0%,30%{transform:translate(26px,34px) scale(.72) rotate(10deg);opacity:0}58%,100%{transform:translate(0,0) scale(1) rotate(0);opacity:1}}
 @keyframes auraJari{0%,42%{opacity:0;transform:scale(.35)}72%{opacity:1}100%{opacity:.85;transform:scale(1.12)}}
+
+/* Pernak-pernik huruf F secukupnya */
+#splash3d .fChip{position:absolute;z-index:3;pointer-events:none;font-family:"Arial Black",sans-serif;font-weight:900;
+ border:3px solid #020617;box-shadow:3px 3px 0 rgba(2,6,23,.85);padding:2px 9px;line-height:1.25;
+ animation:fChipMasuk 2.7s ease both!important}
+#splash3d .fChip.f1{left:7%;top:9%;background:#ff8fab;color:#141414;transform:rotate(-10deg);font-size:20px}
+#splash3d .fChip.f2{right:8%;top:13%;background:#ffd23f;color:#141414;transform:rotate(9deg);font-size:15px;animation-delay:.25s!important}
+#splash3d .fChip.f3{left:10%;bottom:16%;background:#8ff0c8;color:#141414;transform:rotate(7deg);font-size:14px;animation-delay:.5s!important}
+#splash3d .fChip.f4{right:9%;bottom:21%;background:#7cc7ff;color:#141414;transform:rotate(-8deg);font-size:22px;animation-delay:.7s!important}
+#splash3d .fChip.f5{left:16%;top:34%;background:transparent;color:rgba(186,230,253,.55);border-color:rgba(125,211,252,.55);box-shadow:none;transform:rotate(-14deg);font-size:13px;animation-delay:.9s!important}
+#splash3d .fChip.f6{right:15%;top:42%;background:transparent;color:rgba(233,213,255,.55);border-color:rgba(192,132,252,.55);box-shadow:none;transform:rotate(12deg);font-size:12px;animation-delay:1.05s!important}
+@keyframes fChipMasuk{0%{opacity:0;translate:0 16px;scale:.5}22%,100%{opacity:1;translate:0 0;scale:1}}
+.hero::after{content:"F";position:absolute;right:6px;bottom:-34px;z-index:0;pointer-events:none;
+ font-family:"Arial Black",sans-serif;font-weight:900;font-size:150px;line-height:1;color:rgba(20,20,20,.09);transform:rotate(8deg)}
+.stiker::before{content:"F ";background:#ff8fab;border:2px solid #141414;padding:0 5px;margin-right:6px;display:inline-block;transform:rotate(-6deg)}
 @media(prefers-reduced-motion:reduce){#splash3d{display:none!important}}
 </style>
 <div id="splash3d" role="status" aria-label="Memuat Kelas F">
@@ -1789,6 +1804,7 @@ upd();setTimeout(upd,300);setTimeout(upd,1000);})();
 </svg></div>
  <div class="judul"><span class="kecil">KELAS F</span><span class="besar2">FANTASTIC</span></div>
  <div class="bar" aria-hidden="true"><i></i></div>
+ <span class="fChip f1" aria-hidden="true">F</span><span class="fChip f2" aria-hidden="true">F</span><span class="fChip f3" aria-hidden="true">F</span><span class="fChip f4" aria-hidden="true">F</span><span class="fChip f5" aria-hidden="true">F</span><span class="fChip f6" aria-hidden="true">F</span>
  <div class="skip">KETUK UNTUK LEWATI</div>
 </div>
 <script>
