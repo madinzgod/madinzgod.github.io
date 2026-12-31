@@ -824,7 +824,7 @@ nav#navBawah::-webkit-scrollbar{display:none}
  <div class="hero"><div class="stiker">ANGGOTA</div><h1 style="font-size:clamp(32px,8vw,56px)">Class F</h1>
  <p id="kelasSub">Anggota dan struktur kelas.</p></div>
  <div class="kartu" style="margin-bottom:16px"><h2>Struktur kelas</h2><div class="grid" id="struktur"></div></div>
- <div class="kartu w-oranye" style="margin-bottom:16px"><h2>Koordinator mata kuliah</h2><div class="grid" id="koordinator"></div></div>
+ <div class="kartu w-oranye" style="margin-bottom:16px"><h2>PJ mata kuliah</h2><div class="grid" id="koordinator"></div></div>
  <div class="kartu" style="margin-bottom:16px"><h2>Anggota kelas</h2>
   <input id="cariAnggota" type="search" placeholder="Cari nama atau nomor absen…" aria-label="Cari anggota berdasarkan nama atau nomor absen">
   <p class="meta" id="anggotaCount" aria-live="polite"></p>
@@ -920,16 +920,16 @@ const CONFIG={
   "Jumat":[{matkul:"Pancasila",dosen:"Tb. Umar Syarif H.W., M.Pd",sks:2,ruang:"CC 303",mulai:"09:10",selesai:"10:50"},{matkul:"Landasan Pendidikan",dosen:"Prof. Dr. H. John Pahamizah, M.Hum",sks:2,ruang:"CC 301",mulai:"10:50",selesai:"11:40 + 13:00-13:50"},{matkul:"Survival Speaking",dosen:"Dr. Siti Aisah, M.Hum",sks:2,ruang:"CC 302",mulai:"13:50",selesai:"15:30"}]
  },
  materi:[
-  {judul:"Intensive Reading — materi",matkul:"Intensive Reading",jenis:"Materi",catatan:"Koordinator: There. Cek assignment channel WA."},
-  {judul:"Intensive Listening — materi",matkul:"Intensive Listening",jenis:"Materi",catatan:"Koordinator: Dewi Aini. Kelas di Language Lab."},
-  {judul:"Basic English Grammar — materi",matkul:"Basic English Grammar",jenis:"Materi",catatan:"Koordinator: Tri Dewi."},
-  {judul:"Survival Speaking — materi",matkul:"Survival Speaking",jenis:"Materi",catatan:"Koordinator: Lily."},
-  {judul:"Digital Information and Technology — materi",matkul:"Digital Information and Technology",jenis:"Materi",catatan:"Koordinator: Khadijah."},
-  {judul:"Landasan Pendidikan — materi",matkul:"Landasan Pendidikan",jenis:"Materi",catatan:"Koordinator: Nala."},
-  {judul:"Bahasa Indonesia — materi",matkul:"Bahasa Indonesia",jenis:"Materi",catatan:"Koordinator: Eza."},
-  {judul:"Studi Kebantenan — materi",matkul:"Studi Kebantenan",jenis:"Materi",catatan:"Koordinator: Dinda."},
-  {judul:"Agama — materi",matkul:"Agama",jenis:"Materi",catatan:"Koordinator: Ajeng."},
-  {judul:"Pancasila — materi",matkul:"Pancasila",jenis:"Materi",catatan:"Koordinator: Gibran."}
+  {judul:"Intensive Reading — materi",matkul:"Intensive Reading",jenis:"Materi",catatan:"PJ: There. Cek assignment channel WA."},
+  {judul:"Intensive Listening — materi",matkul:"Intensive Listening",jenis:"Materi",catatan:"PJ: Dewi Aini. Kelas di Language Lab."},
+  {judul:"Basic English Grammar — materi",matkul:"Basic English Grammar",jenis:"Materi",catatan:"PJ: Tri Dewi."},
+  {judul:"Survival Speaking — materi",matkul:"Survival Speaking",jenis:"Materi",catatan:"PJ: Lily."},
+  {judul:"Digital Information and Technology — materi",matkul:"Digital Information and Technology",jenis:"Materi",catatan:"PJ: Khadijah."},
+  {judul:"Landasan Pendidikan — materi",matkul:"Landasan Pendidikan",jenis:"Materi",catatan:"PJ: Nala."},
+  {judul:"Bahasa Indonesia — materi",matkul:"Bahasa Indonesia",jenis:"Materi",catatan:"PJ: Eza."},
+  {judul:"Studi Kebantenan — materi",matkul:"Studi Kebantenan",jenis:"Materi",catatan:"PJ: Dinda."},
+  {judul:"Agama — materi",matkul:"Agama",jenis:"Materi",catatan:"PJ: Ajeng."},
+  {judul:"Pancasila — materi",matkul:"Pancasila",jenis:"Materi",catatan:"PJ: Gibran."}
  ],
  anggota:["Anggun Riznada Via Al Fath","Theresya Nibenia Bate'e","Tri Dewi Utami","Junesya Milhatun Nikmah","Nissa Aulia Rahmah","Iin Fitriyani","Nahdya Unais","Ghiyatussuci Rulyani","Dewi Qurotul Aini","Lista Lestari","Gibran Radithya Irawan","Ezarudin Afdan","Erlangga Maulana Yusup","Raisya Fibrila Purwitasari","Siti Khodijah","Intan Nuraeni","Mellany Savitri","Dinda Rofifah Assila","Nur Amelia Fajar Solehah","Moh Azzahid Abid Al Arif","Muhammad Restu Saputra","Qurotul Uyuna","Aofa Dimas Muntohar","Siti Raisya Mulya","Nurul Aulia Urrohmah","Madinah","Nayla Hoqikah","Queena Azzahra Purnama","Dwi Putra Rahadi","Muhammad Al Fachri","Diana Okta Febriyani","Nabilah Carissa Azzahra","Aghata Belva Verina","Chika Zulhuda","Muhammad Indra Nurhadi","Adhika Tiara","Alma Alfiana","Naila Agustin","Citra Rosmawati Pangaribuan","Ajeng Avril Latifah"],
  struktur:[
@@ -1062,7 +1062,8 @@ renderSemua();
 
 /* ===== data dari panel edit (backend) ===== */
 const DATA_KEYS=["libur","pengumuman","jadwal","materi","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
-function terapkanData(d){if(!d||typeof d!=="object")return;for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
+function gantiPJ(v){if(typeof v==="string")return v.replace(/\bKoordinator\b/g,"PJ").replace(/\bkoordinator\b/g,"PJ");if(Array.isArray(v))return v.map(gantiPJ);if(v&&typeof v==="object"){for(const k in v)v[k]=gantiPJ(v[k]);return v}return v}
+function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);for(const k of DATA_KEYS)if(d[k]!==undefined)CONFIG[k]=d[k];renderSemua()}
 if(!location.hostname.endsWith(".github.io")){
  fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data)}).catch(()=>{});
 }
@@ -1071,7 +1072,7 @@ const HARI_EDIT=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const SEKSI=[
  ["pengumuman","Pengumuman",[["judul","Judul"],["isi","Isi","area"],["tag","Tag"]]],
  ["materi","Materi / Mata Kuliah",[["judul","Judul"],["matkul","Mata kuliah"],["jenis","Jenis"],["catatan","Catatan / PJ","area"]]],
- ["koordinator","PJ / Koordinator",[["matkul","Mata kuliah"],["nama","Nama PJ"]]],
+ ["koordinator","PJ",[["matkul","Mata kuliah"],["nama","Nama PJ"]]],
  ["struktur","Struktur Kelas",[["jabatan","Jabatan"],["nama","Nama"]]],
  ["kalender","Kalender Akademik",[["acara","Acara"],["tanggal","Tanggal mulai","date"],["tanggalSelesai","Tanggal selesai (boleh kosong)","date"],["jenis","Jenis"]]],
  ["linkPenting","Link Penting",[["nama","Nama"],["url","URL"],["catatan","Catatan"]]]
