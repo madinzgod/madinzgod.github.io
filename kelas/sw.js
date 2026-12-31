@@ -1,13 +1,17 @@
-/* Service worker PWA: network-first, cache hanya cadangan offline */
-const CACHE='kelas-f-v1';
+/* Service worker PWA v3: HTML selalu ambil versi terbaru (no-store, lewati cache HTTP GitHub Pages max-age=600), cache hanya cadangan offline */
+const CACHE='kelas-f-v3';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(
  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
  .then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
- e.respondWith(fetch(e.request).then(res=>{
-   if(res.ok&&new URL(e.request.url).origin===location.origin){
+ const url=new URL(e.request.url);
+ if(url.origin!==location.origin)return;
+ const isPage=e.request.mode==='navigate'||url.pathname.endsWith('/')||url.pathname.endsWith('.html');
+ const req=isPage?new Request(e.request.url,{cache:'no-store',credentials:'same-origin'}):e.request;
+ e.respondWith(fetch(req).then(res=>{
+   if(res.ok){
      const copy=res.clone();
      caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});
    }
