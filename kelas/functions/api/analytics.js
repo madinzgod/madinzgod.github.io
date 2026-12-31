@@ -1,23 +1,27 @@
 // Analytics pengunjung fluentf.cv — Cloudflare Pages Function.
 // Catat IP, lokasi akurat kota/wilayah dari Cloudflare (request.cf),
-// jenis perangkat, OS, browser, halaman. Dashboard privat di panel edit:
-// GET hanya bisa dengan sesi login panel (cookie classf_edit dari /api/data).
+// jenis perangkat, OS, browser, halaman.
+// Dashboard HANYA untuk pemilik: password terpisah secret ANALYTICS_PASSWORD
+// (bukan password panel edit yang diketahui teman), cookie sesi classf_analytics.
+// Tanpa secret ANALYTICS_PASSWORD, dashboard terkunci total (503).
 // POST /api/analytics {path, ref, layar}  -> catat kunjungan
-// GET  /api/analytics                     -> ringkasan + daftar terbaru (login panel)
-// DELETE /api/analytics                   -> kosongkan data (login panel)
+// POST /api/analytics {action:'login',password} -> login analytics
+// POST /api/analytics {action:'logout'}   -> kunci analytics
+// GET  /api/analytics                     -> ringkasan + daftar terbaru (login analytics)
+// DELETE /api/analytics                   -> kosongkan data (login analytics)
 const PREFIX = 'analytics:visit:';
 const MAKS_DAFTAR = 1000;          // kunjungan terbaru yang diringkas
 const TTL = 90 * 24 * 3600;        // data disimpan 90 hari
 
-function json(status, obj) {
+function json(status, obj, extra = {}) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra }
   });
 }
 async function hmac(pw) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('classf-edit-v1'));
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('classf-analytics-v1'));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 function eq(a, b) {
@@ -27,10 +31,13 @@ function eq(a, b) {
   return d === 0;
 }
 async function sudahLogin(request, env) {
-  if (!env.EDIT_PASSWORD) return false;
-  const tok = await hmac(env.EDIT_PASSWORD);
-  const cookie = (request.headers.get('Cookie') || '').split(';').map(s => s.trim()).find(s => s.startsWith('classf_edit='));
-  return !!(cookie && eq(cookie.slice(12), tok));
+  if (!env.ANALYTICS_PASSWORD) return false;
+  const tok = await hmac(env.ANALYTICS_PASSWORD);
+  const cookie = (request.headers.get('Cookie') || '').split(';').map(s => s.trim()).find(s => s.startsWith('classf_analytics='));
+  return !!(cookie && eq(cookie.slice(17), tok));
+}
+function cookieSesi(tok) {
+  return 'classf_analytics=' + tok + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000; Expires=' + new Date(Date.now() + 2592000 * 1000).toUTCString();
 }
 function potong(s, n) { return String(s == null ? '' : s).slice(0, n); }
 
@@ -63,6 +70,18 @@ export async function onRequest(context) {
   const kv = env.CLASSF_KV;
 
   if (request.method === 'POST') {
+    // Login/logout analytics (password terpisah dari panel edit)
+    let awal = null;
+    try { awal = await request.clone().json(); } catch (e) {}
+    if (awal && (awal.action === 'login' || awal.action === 'logout')) {
+      if (awal.action === 'logout')
+        return json(200, { ok: true }, { 'Set-Cookie': 'classf_analytics=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT' });
+      if (!env.ANALYTICS_PASSWORD)
+        return json(503, { error: 'Password analytics belum dipasang.', configured: false });
+      if (!eq(awal.password || '', env.ANALYTICS_PASSWORD))
+        return json(401, { error: 'Password analytics salah.' });
+      return json(200, { ok: true }, { 'Set-Cookie': cookieSesi(await hmac(env.ANALYTICS_PASSWORD)) });
+    }
     if (!kv) return json(200, { ok: false, configured: false });
     const ua = request.headers.get('User-Agent') || '';
     if (/bot|crawl|spider|slurp|headless|lighthouse|pingdom|uptime/i.test(ua))
@@ -70,7 +89,7 @@ export async function onRequest(context) {
     let body = {};
     try { body = await request.json(); } catch (e) {}
     const path = potong(body.path || '/', 80);
-    if (!/^\/[a-z0-9\-/]*$/i.test(path) || path.startsWith('/edit') || path.startsWith('/api'))
+    if (!/^\/[a-z0-9\-/]*$/i.test(path) || path.startsWith('/edit') || path.startsWith('/analytics') || path.startsWith('/api'))
       return json(200, { ok: true, dilewati: 'path' });
     const cf = request.cf || {};
     const p = perangkatDariUA(ua);
@@ -101,10 +120,10 @@ export async function onRequest(context) {
   }
 
   if (request.method === 'GET' || request.method === 'DELETE') {
-    if (!env.EDIT_PASSWORD)
-      return json(503, { error: 'Secret EDIT_PASSWORD belum dipasang di Cloudflare.', configured: false });
+    if (!env.ANALYTICS_PASSWORD)
+      return json(503, { error: 'Password analytics belum dipasang.', configured: false });
     if (!(await sudahLogin(request, env)))
-      return json(401, { error: 'Login panel dulu.' });
+      return json(401, { error: 'Masukkan password analytics dulu.' });
     if (!kv) return json(503, { error: 'KV binding CLASSF_KV belum dipasang.', configured: false });
 
     const kunci = [];
