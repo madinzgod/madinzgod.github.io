@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kelas F — Fantastic Class 2026</title>
 <meta name="description" content="Website Kelas F: jadwal kuliah, materi, kalender akademik.">
+<meta property="og:type" content="website"><meta property="og:title" content="Kelas F — Fantastic Class 2026"><meta property="og:description" content="Jadwal kuliah, materi, dan info Kelas F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#fff6e5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
@@ -1628,6 +1629,35 @@ function req(){if(!raf)raf=requestAnimationFrame(upd);}
 vv.addEventListener('resize',req);vv.addEventListener('scroll',req);
 window.addEventListener('resize',req);window.addEventListener('orientationchange',req);
 upd();setTimeout(upd,300);setTimeout(upd,1000);})();
+</script>
+<style id="iterasi-0823">
+/* Iterasi 08:23: hero rapi, chip hari jelas, sidebar desktop tidak kosong */
+.hero .baris{display:flex;gap:12px;flex-wrap:wrap}
+.hero .baris .btn{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;min-height:54px;text-align:center}
+@media(max-width:899px){.hero .baris .btn{flex-basis:calc(50% - 6px);white-space:nowrap;font-size:15px;padding-left:8px;padding-right:8px}}
+#chipHari{scrollbar-width:none}#chipHari::-webkit-scrollbar{display:none}
+#chipHari button{scroll-margin-inline:14px}
+@media(min-width:900px){
+ nav#navBawah{display:flex!important;flex-direction:column}
+ nav#navBawah button{width:100%}
+ nav#navBawah::after{content:"41 ANGGOTA · 10 MATA KULIAH\AS1 PENDIDIKAN BAHASA INGGRIS · UNTIRTA";white-space:pre-line;margin:auto 16px 22px;padding:14px;background:#fffdf7;border:3px solid #141414;box-shadow:4px 4px 0 #141414;font-weight:900;font-size:11px;line-height:1.7;letter-spacing:.6px}
+}
+</style>
+<script>
+/* chip hari aktif selalu terlihat: geser strip chip saja, bukan halaman */
+(function(){
+ var strip=document.getElementById('chipHari');if(!strip)return;
+ function geser(){
+  var b=strip.querySelector('button.on');if(!b)return;
+  strip.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  var target=b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2;
+  strip.scrollTo({left:Math.max(0,target),behavior:'smooth'});
+ }
+ strip.addEventListener('click',function(){setTimeout(geser,60)});
+ var nav=document.getElementById('navBawah');
+ if(nav)nav.addEventListener('click',function(e){if(e.target.closest('[data-tab="jadwal"]'))setTimeout(geser,120)});
+ setTimeout(geser,300);
+})();
 </script>
 </body>
 </html>
