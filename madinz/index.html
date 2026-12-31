@@ -2,25 +2,56 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>madinzgod</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>madinzgod — Portofolio</title>
 <meta name="description" content="Portofolio madinzgod.">
+<meta name="theme-color" content="#0a0a0a">
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:#fff6e5;color:#1c1a17;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
-main{text-align:center}
-h1{margin:0;font-size:clamp(2.5rem,10vw,5rem);font-weight:900;letter-spacing:-.03em}
-p{margin:12px 0 0;font-size:1rem;opacity:.65}
+*{box-sizing:border-box;margin:0}
+:root{--red:#e60012;--black:#0a0a0a;--white:#fff}
+body{background:var(--black);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100svh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.3px);background-size:14px 14px;pointer-events:none}
+.slash{position:fixed;inset:0;background:var(--red);clip-path:polygon(58% 0,100% 0,100% 100%,38% 100%);pointer-events:none}
+.slash::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.28) 1.4px,transparent 1.5px);background-size:12px 12px}
+main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px 22px;max-width:1100px;margin:auto}
+.tag{display:inline-block;background:var(--white);color:var(--black);font-weight:900;letter-spacing:.22em;font-size:.72rem;padding:6px 14px 6px 10px;transform:rotate(-2deg);clip-path:polygon(0 0,100% 0,96% 100%,0 100%);animation:slashin .5s both}
+h1{margin:22px 0 6px;font-size:clamp(3rem,13vw,7.5rem);line-height:.95;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+h1 span{display:inline-block;background:var(--white);color:var(--black);padding:0 .08em;margin-right:.04em;animation:slashin .55s both}
+h1 span:nth-child(odd){transform:rotate(-2deg)}
+h1 span:nth-child(even){transform:rotate(1.6deg) translateY(.04em);background:var(--black);color:var(--white);outline:3px solid var(--white)}
+h1 span:nth-child(3){background:var(--red);color:var(--white);outline:none}
+.sub{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:.85rem;animation:slashin .6s .15s both}
+.sub b{background:var(--red);padding:2px 10px}
+nav{margin-top:44px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+nav a{color:var(--white);text-decoration:none;font-size:clamp(1.5rem,6vw,2.4rem);font-weight:900;text-transform:uppercase;letter-spacing:.02em;padding:4px 34px 4px 14px;background:rgba(0,0,0,.55);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);transform:rotate(-1.2deg);transition:transform .18s,background .18s,color .18s;animation:slashin .5s both}
+nav a:nth-child(2){transform:rotate(.8deg);margin-left:26px;animation-delay:.1s}
+nav a:nth-child(3){transform:rotate(-.6deg);margin-left:10px;animation-delay:.2s}
+nav a:hover,nav a:focus-visible{background:var(--white);color:var(--black);transform:rotate(0) translateX(10px)}
+nav a i{font-style:normal;color:var(--red);margin-right:10px}
+nav a:hover i{color:var(--red)}
+footer{margin-top:52px;font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;opacity:.75;animation:slashin .6s .3s both}
+@keyframes slashin{from{opacity:0;transform:translateX(-46px) skewX(-12deg)}to{opacity:1}}
+h1 span{animation-name:pop}
+@keyframes pop{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){.slash{clip-path:polygon(72% 0,100% 0,100% 100%,52% 100%)}}
 </style>
 </head>
 <body>
+<div class="slash" aria-hidden="true"></div>
 <main>
-<h1>madinzgod</h1>
-<p>Portofolio</p>
+  <div><span class="tag">PORTOFOLIO</span></div>
+  <h1 aria-label="madinzgod"><span>M</span><span>A</span><span>D</span><span>I</span><span>N</span><span>Z</span><span>G</span><span>O</span><span>D</span></h1>
+  <p class="sub"><b>Take your time</b></p>
+  <nav aria-label="Menu">
+    <a href="#tentang"><i>▶</i>Tentang</a>
+    <a href="#karya"><i>▶</i>Karya</a>
+    <a href="#kontak"><i>▶</i>Kontak</a>
+  </nav>
+  <footer>madinzgod.cv</footer>
 </main>
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
-if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('madinz')>-1)caches.delete(k)})})}
+if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
 </script>
 </body>
 </html>
