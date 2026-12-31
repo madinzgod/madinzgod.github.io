@@ -172,6 +172,25 @@ async function webSearch(query) {
       }
     } catch {}
   }
+  if (!results.length) {
+    // Cadangan: Wikipedia (id + en) — API resmi, tidak memblokir server.
+    for (const lang of ["id", "en"]) {
+      try {
+        const { text } = await fetchText(
+          `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&format=json&srsearch=` +
+            encodeURIComponent(query)
+        );
+        const j = JSON.parse(text);
+        for (const it of (j.query && j.query.search) || [])
+          results.push({
+            title: it.title + " (Wikipedia)",
+            url: `https://${lang}.wikipedia.org/wiki/` + encodeURIComponent(it.title.replace(/ /g, "_")),
+            snippet: stripTags(it.snippet).slice(0, 250),
+          });
+      } catch {}
+      if (results.length) break;
+    }
+  }
   if (!results.length)
     return "Pencarian tidak memberi hasil (mesin pencari memblokir server). Coba kata kunci lain atau fetch_url langsung.";
   return results
