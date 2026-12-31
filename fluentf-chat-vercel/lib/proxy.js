@@ -10,12 +10,13 @@ export const ALLOWED_ORIGINS = new Set([
 const MODELS = ["subq-savant-1.5", "subq-savant-latest"];
 const API_URL = "https://api.subq.ai/v1/chat/completions";
 
-const RATE_LIMIT = 20; // chat per menit per IP
-const MAX_MESSAGES = 20;
-const MAX_CHARS = 4000; // per pesan teks
-const MAX_PARTS = 8; // lampiran+teks per pesan
+const RATE_LIMIT = 120; // per menit; IP yang terlihat = server Cloudflare (bersama)
+const MAX_MESSAGES = 40; // riwayat + langkah tool agent
+const MAX_CHARS = 120000; // per pesan teks (dulu 4000: esai panjang kepotong diam-diam)
+const MAX_PARTS = 24; // lampiran+teks per pesan
 export const MAX_BODY_BYTES = 4 * 1024 * 1024; // batas payload Vercel 4,5 MB
-const MAX_PART_CHARS = 3.5 * 1024 * 1024; // satu lampiran base64
+const MAX_PART_CHARS = 3.5 * 1024 * 1024; // satu lampiran base64 inline
+const MAX_FETCH_BYTES = 32 * 1024 * 1024; // lampiran besar via URL fluentf.cv
 
 export function setCors(req, res) {
   const origin = req.headers.origin || "";
@@ -57,9 +58,27 @@ function rateLimited(req) {
   return false;
 }
 
+
+// Lampiran besar disimpan sementara di fluentf.cv (KV), proxy mengambilnya
+// server-side supaya batas body Vercel 4,5 MB tidak membatasi ukuran file.
+async function ambilLampiranUrl(url) {
+  let u;
+  try { u = new URL(String(url || "")); } catch { throw new Error("lampiran-url"); }
+  if (u.protocol !== "https:" || u.hostname !== "fluentf.cv" ||
+      u.pathname !== "/api/chat-upload" || !/^[a-f0-9]{32}$/.test(u.searchParams.get("id") || ""))
+    throw new Error("lampiran-url");
+  const resp = await fetch(u, { signal: AbortSignal.timeout(60000) });
+  if (!resp.ok) throw new Error("lampiran-url-" + resp.status);
+  const declared = parseInt(resp.headers.get("content-length") || "0", 10);
+  if (declared > MAX_FETCH_BYTES) throw new Error("file-size");
+  const buf = Buffer.from(await resp.arrayBuffer());
+  if (!buf.length || buf.length > MAX_FETCH_BYTES) throw new Error("file-size");
+  return buf;
+}
+
 // Bersihkan satu content: string teks, atau array parts
 // (text / image_url / file) seperti format OpenAI-compatible SubQ.
-function cleanContent(content) {
+async function cleanContent(content) {
   if (typeof content === "string") {
     const text = content.slice(0, MAX_CHARS);
     if (!text.trim()) throw new Error("empty");
@@ -68,20 +87,32 @@ function cleanContent(content) {
   if (!Array.isArray(content) || content.length < 1 || content.length > MAX_PARTS) {
     throw new Error("parts");
   }
-  return content.map((part) => {
+  const hasil = [];
+  for (const part of content) {
     if (!part || typeof part !== "object") throw new Error("part");
     if (part.type === "text") {
       const text = String(part.text || "").slice(0, MAX_CHARS);
       if (!text.trim()) throw new Error("empty-text");
-      return { type: "text", text };
+      hasil.push({ type: "text", text });
+      continue;
     }
     if (part.type === "image_url") {
       const url = part.image_url && part.image_url.url;
-      if (typeof url !== "string" || !url.startsWith("data:image/")) {
-        throw new Error("image");
+      if (typeof url === "string" && url.startsWith("data:image/")) {
+        if (url.length > MAX_PART_CHARS) throw new Error("image-size");
+        hasil.push({ type: "image_url", image_url: { url } });
+        continue;
       }
-      if (url.length > MAX_PART_CHARS) throw new Error("image-size");
-      return { type: "image_url", image_url: { url } };
+      const buf = await ambilLampiranUrl(url);
+      hasil.push({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + buf.toString("base64") } });
+      continue;
+    }
+    if (part.type === "file_url") {
+      const buf = await ambilLampiranUrl(part.url);
+      const out = { type: "file", file_data: buf.toString("base64") };
+      if (typeof part.filename === "string" && part.filename) out.filename = part.filename.slice(0, 200);
+      hasil.push(out);
+      continue;
     }
     if (part.type === "file") {
       // Format flat SubQ: {type:"file", file_data:"<base64>", filename:"x.pdf"}
@@ -94,18 +125,21 @@ function cleanContent(content) {
       if (typeof src.filename === "string" && src.filename) {
         out.filename = src.filename.slice(0, 200);
       }
-      return out;
+      hasil.push(out);
+      continue;
     }
     throw new Error("part-type");
-  });
+  }
+  return hasil;
 }
 
-function cleanMessages(data) {
+async function cleanMessages(data) {
   const msgs = data && data.messages;
   if (!Array.isArray(msgs) || msgs.length < 1 || msgs.length > MAX_MESSAGES) {
     throw new Error("messages");
   }
-  return msgs.map((m) => {
+  const hasil = [];
+  for (const m of msgs) {
     if (!m || !["system", "user", "assistant"].includes(m.role)) {
       throw new Error("role");
     }
@@ -113,8 +147,9 @@ function cleanMessages(data) {
     if (m.role !== "user" && typeof m.content !== "string") {
       throw new Error("role-content");
     }
-    return { role: m.role, content: cleanContent(m.content) };
-  });
+    hasil.push({ role: m.role, content: await cleanContent(m.content) });
+  }
+  return hasil;
 }
 
 async function readBody(req) {
@@ -155,13 +190,15 @@ export async function handleChat(req, res) {
   try {
     const raw = await readBody(req);
     if (!raw) throw new Error("body");
-    messages = cleanMessages(JSON.parse(raw));
+    messages = await cleanMessages(JSON.parse(raw));
   } catch (e) {
     if (e && e.message === "body-size") {
       return sendJson(res, 413, {
         error: "Lampiran terlalu besar, coba file yang lebih kecil ya.",
       });
     }
+    if (e && /^(lampiran-url|file-size|image-size)/.test(e.message || ""))
+      return sendJson(res, 400, { error: "Lampiran besar tidak bisa diambil / terlalu besar (maks 32 MB)." });
     return sendJson(res, 400, { error: "Format pesan tidak valid." });
   }
   const key = process.env.SUBQ_API_KEY;
