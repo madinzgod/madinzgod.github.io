@@ -1150,7 +1150,7 @@ html[data-tema=gelap] #editLoginMsg,html[data-tema=gelap] #analyticsMsg{color:#f
  <p>Download video TikTok dan sosmed lainnya. Tempel linknya, tekan Ambil Video, lalu unduh.</p></div>
  <div class="kartu w-mint" style="margin-bottom:16px"><h2>Download Video Sosmed</h2>
   <label for="unduhLink" style="font-weight:900">Link video</label>
-  <input id="unduhLink" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Tempel link TikTok / IG / Facebook / dll di sini…" aria-label="Link video sosmed">
+  <input id="unduhLink" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Tempel link video sosmed apa saja di sini…" aria-label="Link video sosmed">
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
    <button type="button" class="btn putih" id="unduhTempel">Tempel Link</button>
    <button type="button" class="btn" id="unduhAmbil" style="flex:1;min-width:160px">⬇ Ambil Video</button>
@@ -3436,7 +3436,7 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
     status.textContent='Ketemu! Video '+d.platform+' siap diunduh.';
     var nama=(d.platform+'-'+String(d.judul||'video')).replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'video';
     var tombol=d.media.map(function(m){
-     var ext=m.jenis==='audio'?'.mp3':'.mp4';
+     var ext=(String(m.url).match(/\.(mp4|webm|mov|m4v|mkv|m3u8|mpd|mp3|m4a)(\?|#|$)/i)||[])[1];ext=ext?'.'+ext.toLowerCase():(m.jenis==='audio'?'.mp3':'.mp4');
      var href='/api/unduh?file='+encodeURIComponent(m.url)+'&nama='+encodeURIComponent(nama+ext);
      return '<a class="btn '+(m.jenis==='audio'?'putih':'')+'" href="'+esc2(href)+'" download>'+esc2('⬇ ')+esc2(m.label)+'</a>';
     }).join('');
