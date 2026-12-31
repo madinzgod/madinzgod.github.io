@@ -958,10 +958,10 @@ $("#hariIni").innerHTML=CONFIG.libur?`<div class="kosong" style="font-size:20px;
  if(sedang)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Sedang berlangsung</span><span class="badge hijau">sekarang</span></div><div class="meta">${esc(sedang.matkul)} • ${esc(sedang.mulai)}–${esc(sedang.selesai)} • ${esc(sedang.ruang)}</div></div>`;
  else if(berikut)el.innerHTML=`<div class="item" style="margin-top:10px"><div class="atas"><span class="judul">Kuliah berikutnya</span><span class="badge">${berikut.d===0?"hari ini":berikut.d===1?"besok":esc(berikut.hari)}</span></div><div class="meta">${esc(berikut.matkul)} • ${esc(berikut.hari)} ${esc(berikut.mulai)} • ${esc(berikut.ruang)}</div></div>`})();
 $("#pengumuman").innerHTML=CONFIG.pengumuman.map(p=>`<div class="item"><div class="atas"><span class="judul">${esc(p.judul)}</span><span class="badge">${esc(p.tag)}</span></div><div class="meta">${esc(p.isi)}</div></div>`).join("");
-$("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&l.url!=="#"?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
+$("#linkPenting").innerHTML=CONFIG.linkPenting.map(l=>`<div class="item"><div class="atas"><span class="judul">${esc(l.nama)}</span></div><div class="meta">${esc(l.catatan)}</div>${l.url&&l.url!=="#"?`<a class="btn kecil putih" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;margin-top:8px">Buka</a>`:""}</div>`).join("");
 /* jadwal */
 let hariDipilih=CONFIG.jadwal[hariIni]?hariIni:"Senin";
-function renderChipHari(){$("#chipHari").innerHTML=Object.keys(CONFIG.jadwal).map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}">${h}${h===hariIni?" •":""}</button>`).join("")}
+function renderChipHari(){$("#chipHari").innerHTML=Object.keys(CONFIG.jadwal).map(h=>`<button data-hari="${h}" class="${h===hariDipilih?"on":""}" aria-pressed="${h===hariDipilih}">${h}${h===hariIni?" •":""}</button>`).join("")}
 function renderJadwal(){renderChipHari();const list=CONFIG.jadwal[hariDipilih]||[];
  $("#jadwalIsi").innerHTML=list.length?list.map(kartuMatkul).join(""):`<div class="kosong" style="font-size:20px;font-weight:900">${hariDipilih==="Rabu"?"Rabu LIBUR":"Tidak ada jadwal "+esc(hariDipilih)}<br><span style="font-size:15px">Tidak ada kuliah hari ${esc(hariDipilih)}. Kuliah Class F Senin–Jumat, Rabu libur.</span></div>`}
 $("#chipHari").addEventListener("click",e=>{const b=e.target.closest("[data-hari]");if(b){hariDipilih=b.dataset.hari;renderJadwal()}});
@@ -1398,7 +1398,7 @@ function inline(t,codes){
 }
 window.__md=function(src){
  var fences=[];
- var text=String(src==null?'':src).replace(/```(\w*)\n?([\s\S]*?)```/g,function(m,lang,code){
+ var text=String(src==null?'':src).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/```(\w*)\n?([\s\S]*?)```/g,function(m,lang,code){
   fences.push('<pre><code>'+esc(code.replace(/\n$/,''))+'</code></pre>');
   return '\n\u0002'+(fences.length-1)+'\u0002\n'});
  var lines=esc(text).split('\n'),out=[],i=0,codes=[];
@@ -1772,7 +1772,7 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
  var path=location.pathname.replace(/\/(beranda|jadwal|materi|kelas|kalender|galeri|chat)\/?$/,'/');
  if(path.slice(-1)!=='/')path+='/';
  var dasar=(innerHeight>=innerWidth)?'splash-portrait':'splash-landscape';
- var bagian=[0,1,2].map(function(i){return fetch(path+dasar+'-'+i+'.b64').then(function(r){if(!r.ok)throw new Error(r.status);return r.text();});});
+ var bagian=[0,1,2].map(function(i){var url=path+dasar+'-'+i+'.b64';return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);try{var salinan=r.clone();if(window.caches)caches.open('kelas-f-v8').then(function(c){return c.put(url,salinan)}).catch(function(){});}catch(e){}return r.text();});});
  Promise.all(bagian).then(function(teks){return teks.join('');})
  .then(function(b64){
   if(done)return;
@@ -1825,15 +1825,17 @@ function escG(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&l
 async function render(){
  let list=[];try{list=(await ambilSemua())||[]}catch(e){}
  list.sort((a,b)=>b.ts-a.ts);
- grid.innerHTML=list.map(f=>
+ list=list.filter(f=>f&&typeof f.data==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.data));
+ grid.innerHTML=list.length?list.map(f=>
   '<div class="foto" data-foto-id="'+f.id+'" role="button" tabindex="0" aria-label="Lihat foto">'+
-  '<img src="'+f.data+'" alt="Foto galeri Class F" loading="lazy">'+
-  '<button type="button" class="hapusFoto" data-hapus-foto="'+f.id+'" aria-label="Hapus foto">×</button></div>').join('');
+  '<img src="'+escG(f.data)+'" alt="Foto galeri Class F" loading="lazy">'+
+  '<button type="button" class="hapusFoto" data-hapus-foto="'+f.id+'" aria-label="Hapus foto">×</button></div>').join('')
+  :'<div class="galeri-kosong">Belum ada foto di perangkat ini.<br>Ketuk “＋ Tambah Foto” untuk memasukkan foto kebersamaan Class F.</div>';
  return list}
 function kompres(file){return new Promise((res,rej)=>{
  const url=URL.createObjectURL(file),img=new Image();
  img.onload=()=>{try{
-  const maks=1280,sk=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
+  if(img.naturalWidth*img.naturalHeight>60000000)throw new Error('gambar terlalu besar');const maks=1280,sk=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
   const w=Math.max(1,Math.round(img.naturalWidth*sk)),h=Math.max(1,Math.round(img.naturalHeight*sk));
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
   const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
@@ -1842,7 +1844,7 @@ function kompres(file){return new Promise((res,rej)=>{
  img.src=url})}
 btn.addEventListener('click',()=>inp.click());
 inp.addEventListener('change',async()=>{
- const files=[...inp.files].filter(f=>f.type.startsWith('image/'));inp.value='';
+ const files=[...inp.files].filter(f=>f.type.startsWith('image/')&&f.size<=25*1024*1024).slice(0,20);inp.value='';
  if(!files.length)return;btn.disabled=true;btn.textContent='Memasukkan foto…';
  let ok=0;
  for(const f of files){try{await simpanFoto({data:await kompres(f),nama:f.name,ts:Date.now()+ok});ok++}catch(e){}}
@@ -1859,7 +1861,7 @@ document.addEventListener('click',async e=>{
  const el=e.target.closest('#galeri .foto[data-foto-id]');if(!el)return;
  const list=await ambilSemua().catch(()=>[]),f=(list||[]).find(x=>x.id===+el.dataset.fotoId);
  if(!f||!window.__openSheet)return;
- window.__openSheet('<h3>Foto Class F</h3><img class="sheet-foto" src="'+f.data+'" alt="Foto galeri Class F">'+
+ window.__openSheet('<h3>Foto Class F</h3><img class="sheet-foto" src="'+escG(f.data)+'" alt="Foto galeri Class F">'+
   '<div class="sheet-btns"><button type="button" data-sheet-tambah-foto>＋ Tambah Foto</button>'+
   '<button type="button" class="alt" data-hapus-foto="'+f.id+'">Hapus Foto</button>'+
   '<button type="button" class="alt" data-sheet-close>Tutup</button></div>')});
