@@ -39,6 +39,14 @@ function json(obj, status = 200) {
 
 // Rate limit best-effort per IP (memori isolate).
 const hits = new Map();
+function originOkChat(request) {
+  const asal = request.headers.get("Origin") || "";
+  if (!asal) return (request.headers.get("Sec-Fetch-Site") || "") === "same-origin";
+  try { const h = new URL(asal).host;
+    return h === "fluentf.cv" || h.endsWith(".fluentf.cv") ||
+      h === "madinzgod.github.io" || h.endsWith(".pages.dev");
+  } catch (e) { return false; }
+}
 function rateLimited(request) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const minute = Math.floor(Date.now() / 60000);
@@ -205,10 +213,22 @@ async function fetchText(url, ms = 10000) {
       redirect: "follow",
       signal: ctrl.signal,
     });
-    const buf = await resp.arrayBuffer();
-    const text = new TextDecoder("utf-8", { fatal: false }).decode(
-      buf.slice(0, 600 * 1024)
-    );
+    // Baca stream dengan cap 600 KB lalu putus (jangan muat body raksasa).
+    const potong = [];
+    let total = 0;
+    if (resp.body) {
+      const reader = resp.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > 600 * 1024) { try { await reader.cancel(); } catch (e) {} break; }
+        potong.push(value);
+      }
+    }
+    const buf = new Uint8Array(potong.reduce((a, c) => a + c.byteLength, 0));
+    let off = 0; for (const c of potong) { buf.set(c, off); off += c.byteLength; }
+    const text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
     return { status: resp.status, url: resp.url, text };
   } finally {
     clearTimeout(t);
@@ -298,8 +318,12 @@ function urlAman(raw) {
   const host = u.hostname.toLowerCase();
   if (
     host === "localhost" || host.endsWith(".local") || host.endsWith(".internal") ||
+    host.endsWith(".lan") || host.endsWith(".home") || host.endsWith(".corp") ||
+    host.endsWith(".onion") || (!host.includes(".") && !host.includes(":")) ||
     /^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host) || host === "::1" || host.includes(":")
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) ||
+    /^198\.(1[8-9])\./.test(host) || host === "::1" || host.includes(":")
   )
     return null;
   return u;
@@ -414,6 +438,10 @@ export async function onRequestPost(ctx) {
   catch (e) { return json({ error: "Chat AI bermasalah: " + ((e && e.message) || e) }, 502); }
 }
 async function tanganiChat({ request, env }) {
+  if (!originOkChat(request))
+    return json({ error: "Origin tidak diizinkan." }, 403);
+  if (Number(request.headers.get("Content-Length") || 0) > 96 * 1024 * 1024)
+    return json({ error: "Pesan/lampiran terlalu besar." }, 413);
   if (rateLimited(request))
     return json({ error: "Terlalu banyak chat, tunggu sebentar ya." }, 429);
   let data;
@@ -429,6 +457,20 @@ async function tanganiChat({ request, env }) {
     .slice(-16)
     .map((m) => ({ role: m.role, content: m.content }));
   if (!riwayat.length) return json({ error: "Format pesan tidak valid." }, 400);
+  // Batas longgar anti-bakar kuota/KV: total teks + jumlah lampiran.
+  let totalTeks = 0, totalLampiran = 0;
+  for (const m of riwayat) {
+    if (typeof m.content === "string") totalTeks += m.content.length;
+    else if (Array.isArray(m.content)) {
+      if (m.content.length > 24) return json({ error: "Lampiran terlalu banyak." }, 400);
+      for (const p of m.content) {
+        if (p && p.type === "text") totalTeks += String(p.text || "").length;
+        else totalLampiran++;
+      }
+    } else return json({ error: "Format pesan tidak valid." }, 400);
+  }
+  if (totalTeks > 300000) return json({ error: "Pesan terlalu panjang." }, 413);
+  if (totalLampiran > 16) return json({ error: "Lampiran terlalu banyak (maks 16)." }, 400);
 
   const messages = [{ role: "system", content: AGENT_SYS }, ...riwayat];
   const steps = [];
@@ -484,5 +526,5 @@ async function tanganiChat({ request, env }) {
 }
 
 export async function onRequestGet({ env }) {
-  return json({ ok: true, agent: true, key_di_cloudflare: Boolean(env && env.SUBQ_API_KEY) });
+  return json({ ok: true, agent: true });
 }

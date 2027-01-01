@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Class F — Fantastic</title>
 <meta name="description" content="Website Class F: jadwal kuliah, kalender akademik, dan galeri.">
-<meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic"><meta property="og:description" content="Jadwal kuliah, galeri, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://madinzgod.github.io/kelas/"><meta name="twitter:card" content="summary">
+<meta property="og:type" content="website"><meta property="og:title" content="Class F — Fantastic"><meta property="og:description" content="Jadwal kuliah, galeri, dan info Class F S1 Pendidikan Bahasa Inggris Untirta dalam satu tempat."><meta property="og:url" content="https://fluentf.cv/"><meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#fff6e5">
 <script>try{if(localStorage.getItem("classf-tema")==="gelap")document.documentElement.dataset.tema="gelap";var _a=localStorage.getItem("classf-aksen");document.documentElement.dataset.aksen=["kuning","biru","mint"].indexOf(_a)>=0?_a:"kuning"}catch(e){document.documentElement.dataset.aksen="kuning"}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
@@ -1643,15 +1643,15 @@ function barisHitung(judul,daftar,satuan){
  if(!daftar.length)return "";
  const maks=Math.max(...daftar.map(x=>x.jumlah),1);
  return `<h3 style="margin:16px 0 6px">${judul}</h3>`+daftar.slice(0,10).map(x=>
-  `<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:10px"><span title="${esc(x.nama)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(x.nama)}</span><b>${x.jumlah}${satuan||""}</b></div>
+  `<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:10px"><span title="${esc(x.nama)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(x.nama)}</span><b>${esc(String(x.jumlah))}${esc(satuan||"")}</b></div>
   <div class="an-track"><div style="height:100%;width:${Math.round(x.jumlah/maks*100)}%;background:#ffd400"></div></div></div>`).join("");
 }
 function grafikBatang(judul,data,labelFn){
  if(!data||!data.length)return "";
  const maks=Math.max(...data.map(x=>x.jumlah),1);
  return `<h3 style="margin:16px 0 6px">${judul}</h3><div class="an-grafik" style="display:flex;align-items:flex-end;gap:3px;height:110px;padding:8px 6px 4px">`+
-  data.map(x=>`<div title="${esc(labelFn(x))}: ${x.jumlah}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">
-   <div style="font-size:12px;font-weight:900">${x.jumlah||""}</div>
+  data.map(x=>`<div title="${esc(labelFn(x))}: ${esc(String(x.jumlah))}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">
+   <div style="font-size:12px;font-weight:900">${esc(String(x.jumlah||""))}</div>
    <div style="width:100%;height:${Math.max(2,Math.round(x.jumlah/maks*78))}px;background:#ff7ab6;border:2px solid #141414"></div>
    <div style="font-size:11px;font-weight:700;white-space:nowrap">${esc(labelFn(x))}</div></div>`).join("")+`</div>`;
 }
@@ -1714,7 +1714,7 @@ async function muatAnalytics(){
     return `<div class="an-item">
      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(v.ip||"-")}</b><span>${esc(waktu)} WIB</span></div>
      ${lokasi?`<div>${esc(lokasi)}${v.kodePos?" "+esc(v.kodePos):""}</div>`:""}
-     <div class="meta">${esc(v.jenis||"")} • ${esc(v.os||"")} • ${esc(v.browser||"")} • halaman ${esc(v.path||"/")}${v.kunjunganKe?" • kunjungan ke-"+v.kunjunganKe:""}</div>
+     <div class="meta">${esc(v.jenis||"")} • ${esc(v.os||"")} • ${esc(v.browser||"")} • halaman ${esc(v.path||"/")}${v.kunjunganKe?" • kunjungan ke-"+esc(String(v.kunjunganKe)):""}</div>
      <details style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Detail lengkap</summary><div style="margin-top:6px">
      ${baris("IP",v.ip)}${baris("Kota",v.kota)}${baris("Wilayah",v.wilayah)}${baris("Kode wilayah",v.kodeWilayah)}
      ${baris("Negara",v.negara)}${baris("Benua",v.benua)}${baris("Kode pos",v.kodePos)}
@@ -2699,6 +2699,12 @@ const grid=document.querySelector('#galeri'),btn=document.querySelector('#btnTam
  inp=document.querySelector('#inputFoto');
 if(!grid||!btn||!inp)return;
 const API=(location.hostname.endsWith('github.io')?'/kelas':'')+'/api/galeri';
+/* Token hapus per item: hanya perangkat pengunggah yang bisa menghapus
+   foto/videonya sendiri (token disimpan lokal, tidak ditampilkan). */
+function tokenGaleri(){try{return JSON.parse(localStorage.getItem('classf-galeri-token')||'{}')}catch(e){return{}}}
+function simpanTokenGaleri(j){try{if(j&&j.photo&&j.photo.id&&j.tokenHapus){
+ const t=tokenGaleri();t[j.photo.id]=j.tokenHapus;
+ localStorage.setItem('classf-galeri-token',JSON.stringify(t))}}catch(e){}}
 let serverFoto=[],lokalFoto=[],serverAktif=false;const urlLokal={};
 let dbP=null;
 function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{
@@ -2749,7 +2755,7 @@ async function unggahBlob(blob,nama,mime){
   headers:{'Content-Type':mime||blob.type||'application/octet-stream'},body:blob});
  if(!r.ok){let pesan='';try{pesan=(await r.json()).error||''}catch(e){}
   throw new Error(pesan||('unggah '+r.status))}
- return r.json();
+ const j=await r.json();simpanTokenGaleri(j);return j;
 }
 async function unggah(data,nama){
  const blob=await (await fetch(data)).blob();
@@ -2775,7 +2781,7 @@ async function unggahBesar(blob,nama,mime,progres){
  }
  r=await fetch(API+'?aksi=selesai&id='+encodeURIComponent(id),{method:'POST'});
  if(!r.ok)await cekGagal(r);
- return r.json();
+ const j=await r.json();simpanTokenGaleri(j);return j;
 }
 function unggahFile(blob,nama,mime,progres){
  return blob.size>20*1024*1024?unggahBesar(blob,nama,mime,progres):unggahBlob(blob,nama,mime);
@@ -2874,15 +2880,18 @@ async function hapus(kunci,jenis){
  if(!confirm(jenis==='video'?'Yakin ingin menghapus video?':'Yakin ingin menghapus foto?'))return;
  try{
   if(kunci.startsWith('s:')){
-   const r=await fetch(API+'?id='+encodeURIComponent(kunci.slice(2)),{method:'DELETE'});
-   if(!r.ok)throw new Error('server '+r.status);
+   const tok=tokenGaleri()[kunci.slice(2)]||'';
+   const r=await fetch(API+'?id='+encodeURIComponent(kunci.slice(2)),
+    {method:'DELETE',headers:tok?{'X-Token-Hapus':tok}:{}});
+   if(!r.ok){let pesan='';try{pesan=(await r.json()).error||''}catch(e){}
+    throw new Error(pesan||('server '+r.status))}
    if(window.caches){const ks=await caches.keys();
     await Promise.all(ks.map(async k=>{const c=await caches.open(k);
      const reqs=await c.keys();
      await Promise.all(reqs.filter(q=>q.url.includes('id='+encodeURIComponent(kunci.slice(2)))).map(q=>c.delete(q)))}))}
   }else await hapusLokal(+kunci.slice(2));
  }catch(e){
-  if(typeof toast==='function')toast('Gagal menghapus, coba lagi ya');
+  if(typeof toast==='function')toast(e.message&&e.message.length>12?e.message:'Gagal menghapus, coba lagi ya');
   return}
  if(window.__closeSheet)window.__closeSheet();tutupViewer();await muat();
  if(typeof toast==='function')toast(jenis==='video'?'Video dihapus':'Foto dihapus')}
@@ -3436,15 +3445,20 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
    }).catch(function(){input.focus();status.textContent='Tempel manual ya: tekan lama kotak link, pilih Tempel.';});
   }else{input.focus();status.textContent='Tempel manual ya: tekan lama kotak link, pilih Tempel.';}
  });
+ var ambilAktif=false;
  function ambil(){
+  if(ambilAktif)return;
   var link=input.value.trim();
   var cocok=link.match(/https?:\/\/[^\s]+/);
   if(cocok)link=cocok[0];
   if(!link){status.textContent='Tempel link videonya dulu.';input.focus();return;}
+  ambilAktif=true;
   btn.disabled=true;btn.textContent='Mengambil…';
   status.textContent='Lagi mengambil video dari link itu…';
   hasil.innerHTML='';
-  fetch('/api/unduh?url='+encodeURIComponent(link),{cache:'no-store'})
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},60000):null;
+  fetch('/api/unduh?url='+encodeURIComponent(link),{cache:'no-store',signal:ctrl?ctrl.signal:undefined})
    .then(function(r){return r.json()})
    .then(function(d){
     if(!d||!d.ok)throw new Error((d&&d.error)||'Gagal mengambil video.');
@@ -3461,8 +3475,8 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
      +'<div class="unduh-judul">'+esc2(d.judul)+'</div>'
      +'<div class="unduh-tombol">'+tombol+'</div></div></div>';
    })
-   .catch(function(e){status.textContent=e.message||'Gagal mengambil video. Coba lagi.';})
-   .then(function(){btn.disabled=false;btn.innerHTML='⬇ Ambil Video';});
+   .catch(function(e){status.textContent=(e&&e.name==='AbortError')?'Kelamaan, coba lagi ya.':(e.message||'Gagal mengambil video. Coba lagi.');})
+   .then(function(){if(timer)clearTimeout(timer);ambilAktif=false;btn.disabled=false;btn.innerHTML='⬇ Ambil Video';});
  }
  btn.addEventListener('click',ambil);
  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ambil();}});

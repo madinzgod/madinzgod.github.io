@@ -17,9 +17,41 @@ const TTL = 90 * 24 * 3600;        // data disimpan 90 hari
 function json(status, obj, extra = {}) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra }
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff', ...extra }
   });
 }
+// --- hardening audit 2 Jan 2027: origin + rate limit memori isolate ---
+const _hits = new Map();
+function _rate(request, kunci, maks, jendelaMs) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const slot = Math.floor(Date.now() / jendelaMs);
+  const k = kunci + ':' + ip + ':' + slot;
+  const n = (_hits.get(k) || 0) + 1;
+  _hits.set(k, n);
+  if (_hits.size > 8000) for (const x of _hits.keys()) if (!x.endsWith(':' + slot)) _hits.delete(x);
+  return n > maks;
+}
+function _originOk(request, ekstra) {
+  const host = new URL(request.url).host;
+  const asal = request.headers.get('Origin') || '';
+  if (asal) {
+    try { const h = new URL(asal).host;
+      return h === host || h.endsWith('.fluentf.cv') || h === 'fluentf.cv' ||
+        (ekstra || []).includes(h);
+    } catch (e) { return false; }
+  }
+  const sfs = request.headers.get('Sec-Fetch-Site') || '';
+  return sfs === 'same-origin' || sfs === 'same-site';
+}
+async function _bacaJson(request, maks) {
+  const len = Number(request.headers.get('Content-Length') || 0);
+  if (len > maks) return { terlaluBesar: true };
+  const teks = await request.text();
+  if (teks.length > maks) return { terlaluBesar: true };
+  try { return { body: JSON.parse(teks || '{}') }; } catch (e) { return { body: {} }; }
+}
+
 async function hmac(pw) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('classf-analytics-v1'));
@@ -72,13 +104,17 @@ export async function onRequest(context) {
 
   if (request.method === 'POST') {
     // Login/logout analytics (password terpisah dari panel edit)
-    let awal = null;
-    try { awal = await request.clone().json(); } catch (e) {}
+    if (!_originOk(request)) return json(403, { error: 'Origin tidak diizinkan.' });
+    const _b = await _bacaJson(request, 16384);
+    if (_b.terlaluBesar) return json(413, { error: 'Payload terlalu besar.' });
+    let awal = _b.body || null;
     if (awal && (awal.action === 'login' || awal.action === 'logout')) {
       if (awal.action === 'logout')
         return json(200, { ok: true }, { 'Set-Cookie': 'classf_analytics=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT' });
       if (!env.ANALYTICS_PASSWORD)
         return json(503, { error: 'Password analytics belum dipasang.', configured: false });
+      if (_rate(request, 'analytics-login', 10, 10 * 60 * 1000))
+        return json(429, { error: 'Terlalu banyak percobaan login, tunggu 10 menit.' });
       if (!eq(awal.password || '', env.ANALYTICS_PASSWORD))
         return json(401, { error: 'Password analytics salah.' });
       return json(200, { ok: true }, { 'Set-Cookie': cookieSesi(await hmac(env.ANALYTICS_PASSWORD)) });
@@ -87,8 +123,11 @@ export async function onRequest(context) {
     const ua = request.headers.get('User-Agent') || '';
     if (/bot|crawl|spider|slurp|headless|lighthouse|pingdom|uptime/i.test(ua))
       return json(200, { ok: true, dilewati: 'bot' });
-    let body = {};
-    try { body = await request.json(); } catch (e) {}
+    let body = awal || {};
+    // Rem banjir KV: maks 90 catatan/menit/IP (klik+menu+durasi legit jauh
+    // di bawah itu). Ini bukan batch KV yang ditunda user; detail tetap sama.
+    if (_rate(request, 'analytics-catat', 90, 60000))
+      return json(429, { ok: false, error: 'Terlalu banyak catatan.' });
     const path = potong(body.path || '/', 80);
     if (!/^\/[a-z0-9\-/]*$/i.test(path) || path.startsWith('/edit') || path.startsWith('/analytics') || path.startsWith('/api'))
       return json(200, { ok: true, dilewati: 'path' });

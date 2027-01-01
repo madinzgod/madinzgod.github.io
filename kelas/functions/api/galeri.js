@@ -31,8 +31,45 @@ const MIME_VIDEO = {
 function json(status, obj) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff' }
   });
+}
+// --- hardening audit 2 Jan 2027 ---
+const _hits = new Map();
+function _rate(request, kunci, maks) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const slot = Math.floor(Date.now() / 60000);
+  const k = kunci + ':' + ip + ':' + slot;
+  const n = (_hits.get(k) || 0) + 1;
+  _hits.set(k, n);
+  if (_hits.size > 8000) for (const x of _hits.keys()) if (!x.endsWith(':' + slot)) _hits.delete(x);
+  return n > maks;
+}
+function _originOk(request) {
+  const asal = request.headers.get('Origin') || '';
+  if (!asal) return (request.headers.get('Sec-Fetch-Site') || '') === 'same-origin';
+  try { const h = new URL(asal).host;
+    return h === 'fluentf.cv' || h.endsWith('.fluentf.cv') || h.endsWith('.pages.dev');
+  } catch (e) { return false; }
+}
+function tokenBaru() {
+  const b = new Uint8Array(18); crypto.getRandomValues(b);
+  return [...b].map(x => x.toString(36).padStart(2, '0')).join('');
+}
+async function hashToken(tok) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('galeri-hapus:' + tok));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+}
+async function cookieEditValid(request, env) {
+  if (!env.EDIT_PASSWORD) return false;
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.EDIT_PASSWORD),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('classf-edit-v1'));
+  const tok = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const cookie = (request.headers.get('Cookie') || '').split(';').map(x => x.trim())
+    .find(x => x.startsWith('classf_edit='));
+  return !!(cookie && cookie.slice(12) === tok);
 }
 async function bacaIndexLama(kv) {
   try {
@@ -193,7 +230,11 @@ export async function onRequest(context) {
   if (!kv) return json(503, { error: 'Galeri belum diaktifkan: KV binding CLASSF_KV belum dipasang di Cloudflare.' });
 
   if (request.method === 'POST') {
+    if (!_originOk(request)) return json(403, { error: 'Origin tidak diizinkan.' });
     const aksi = url.searchParams.get('aksi') || '';
+    if (_rate(request, aksi === 'bagian' ? 'galeri-bagian' : 'galeri-unggah',
+        aksi === 'bagian' ? 600 : 120))
+      return json(429, { error: 'Terlalu banyak unggahan, tunggu sebentar.' });
 
     if (aksi === 'mulai') {
       const mime = (url.searchParams.get('mime') || '').toLowerCase();
@@ -207,7 +248,7 @@ export async function onRequest(context) {
           bagian !== Math.ceil(ukuran / ukuranBagian))
         return json(400, { error: 'Ukuran file tidak valid.' });
       const sesi = {
-        id: idBaru(), ts: Date.now(),
+        id: idBaru(), ts: Date.now(), tokenHapus: tokenBaru(),
         nama: String(url.searchParams.get('nama') || '').slice(0, 120),
         jenis: jenisDariMime(mime), mime, ukuran, bagian, ukuranBagian
       };
@@ -222,9 +263,11 @@ export async function onRequest(context) {
       if (!sesiRaw) return json(404, { error: 'Sesi unggah tidak ditemukan, coba lagi.' });
       const sesi = JSON.parse(sesiRaw);
       if (!(n >= 0) || n >= sesi.bagian) return json(400, { error: 'Nomor potongan tidak valid.' });
-      const buf = await request.arrayBuffer();
       const harap = n === sesi.bagian - 1
         ? sesi.ukuran - n * sesi.ukuranBagian : sesi.ukuranBagian;
+      if (Number(request.headers.get('Content-Length') || 0) > harap)
+        return json(400, { error: 'Ukuran potongan tidak cocok, coba lagi.' });
+      const buf = await request.arrayBuffer();
       if (buf.byteLength !== harap)
         return json(400, { error: 'Ukuran potongan tidak cocok, coba lagi.' });
       if (n === 0 && !validasi(new Uint8Array(buf.slice(0, 1024)), sesi.mime)) {
@@ -246,11 +289,13 @@ export async function onRequest(context) {
         return json(400, { error: 'Potongan belum lengkap (' + ada.length + '/' + sesi.bagian + '), coba lagi.' });
       const meta = {
         ts: sesi.ts, nama: sesi.nama, jenis: sesi.jenis, mime: sesi.mime,
-        ukuran: sesi.ukuran, bagian: sesi.bagian, ukuranBagian: sesi.ukuranBagian
+        ukuran: sesi.ukuran, bagian: sesi.bagian, ukuranBagian: sesi.ukuranBagian,
+        hapusHash: sesi.tokenHapus ? await hashToken(sesi.tokenHapus) : ''
       };
       await kv.put(PREFIX_ITEM + id, 'chunk', { metadata: meta });
       await kv.delete(PREFIX_SESI + id);
-      return json(200, { ok: true, photo: { id, ...meta } });
+      const { hapusHash, ...metaPublik } = meta;
+      return json(200, { ok: true, photo: { id, ...metaPublik }, tokenHapus: sesi.tokenHapus || '' });
     }
 
     // Unggah sekali jalan (file <= 24 MiB) + format lama JSON dataURL.
@@ -259,8 +304,12 @@ export async function onRequest(context) {
     if (tipe === 'image/jpeg' || MIME_VIDEO[tipe]) {
       mime = tipe;
       nama = url.searchParams.get('nama') || '';
+      if (Number(request.headers.get('Content-Length') || 0) > MAKS_SEKALI_BYTE)
+        return json(413, { error: 'File besar, unggah per potongan.' });
       bytes = new Uint8Array(await request.arrayBuffer());
     } else {
+      if (Number(request.headers.get('Content-Length') || 0) > 36 * 1024 * 1024)
+        return json(413, { error: 'File besar, unggah per potongan.' });
       let body = {};
       try { body = await request.json(); } catch (e) {}
       const data = typeof body.data === 'string' ? body.data : '';
@@ -279,28 +328,62 @@ export async function onRequest(context) {
     if (!validasi(bytes, mime))
       return json(400, { error: jenis === 'video' ? 'Format video tidak didukung. Pakai MP4, WebM, atau MOV.' : 'Bukan file JPEG.' });
     const itemId = idBaru();
+    const tokenHapus = tokenBaru();
     const meta = {
       ts: Date.now(), nama: String(nama || '').slice(0, 120),
-      jenis, mime, ukuran: bytes.length, bagian: 1
+      jenis, mime, ukuran: bytes.length, bagian: 1,
+      hapusHash: await hashToken(tokenHapus)
     };
     await kv.put(PREFIX_ITEM + itemId,
       bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
       { metadata: meta });
-    return json(200, { ok: true, photo: { id: itemId, ...meta } });
+    const { hapusHash, ...metaPublik } = meta;
+    return json(200, { ok: true, photo: { id: itemId, ...metaPublik }, tokenHapus });
   }
 
   if (request.method === 'DELETE') {
+    if (!_originOk(request)) return json(403, { error: 'Origin tidak diizinkan.' });
+    if (_rate(request, 'galeri-hapus', 15))
+      return json(429, { error: 'Terlalu banyak penghapusan, tunggu sebentar.' });
     if (!idValid(id)) return json(400, { error: 'id tidak valid.' });
-    const bagian = await daftarKunci(kv, PREFIX_BAGIAN + id + ':');
+    const item = await metaItem(kv, id);
+    const lamaArr = await bacaIndexLama(kv);
+    const lamaItem = lamaArr.find(f => f.id === id);
+    if (!item && !lamaItem) return json(404, { error: 'Foto/video tidak ditemukan.' });
+    const meta = item ? item.meta : lamaItem;
+    // Item baru: hanya pengunggah (token di perangkatnya) atau panel edit.
+    // Item lama (sebelum token): tetap bisa dihapus seperti sebelumnya,
+    // tapi masuk trash 7 hari sehingga bisa dipulihkan bila iseng.
+    if (meta && meta.hapusHash) {
+      const tok = request.headers.get('X-Token-Hapus') || '';
+      const boleh = (tok && (await hashToken(tok)) === meta.hapusHash) ||
+        (await cookieEditValid(request, env));
+      if (!boleh)
+        return json(403, { error: 'Foto/video ini hanya bisa dihapus dari perangkat pengunggahnya.' });
+    }
+    // Soft-delete: simpan salinan/meta ke trash TTL 7 hari dulu.
+    try {
+      const trashMeta = { ...meta, tsHapus: Date.now(), lama: !item };
+      if (item && !(meta.bagian > 1) && item.nilai)
+        await kv.put('galeri:trash:' + id, item.nilai,
+          { expirationTtl: 7 * 24 * 3600, metadata: trashMeta });
+      else if (!item) {
+        const bufLama = await kv.get(PREFIX_LAMA + id, 'arrayBuffer');
+        if (bufLama) await kv.put('galeri:trash:' + id, bufLama,
+          { expirationTtl: 7 * 24 * 3600, metadata: trashMeta });
+      } else
+        await kv.put('galeri:trash:' + id, 'chunk',
+          { expirationTtl: 7 * 24 * 3600, metadata: trashMeta });
+    } catch (e) {}
+    const bagian = meta && meta.bagian > 1 ? [] : await daftarKunci(kv, PREFIX_BAGIAN + id + ':');
     await Promise.all([
       kv.delete(PREFIX_ITEM + id),
       kv.delete(PREFIX_LAMA + id),
       kv.delete(PREFIX_SESI + id),
       ...bagian.map(k => kv.delete(k.name))
     ]);
-    const lama = await bacaIndexLama(kv);
-    if (lama.some(f => f.id === id))
-      await kv.put(INDEX, JSON.stringify(lama.filter(f => f.id !== id)));
+    if (lamaArr.some(f => f.id === id))
+      await kv.put(INDEX, JSON.stringify(lamaArr.filter(f => f.id !== id)));
     return json(200, { ok: true });
   }
 

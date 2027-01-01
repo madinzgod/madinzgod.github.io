@@ -21,8 +21,57 @@ const EKST_GAMBAR = /\.(jpe?g|png|webp|gif|avif)(\?|#|$)/i;
 
 function json(status, obj) {
   return new Response(JSON.stringify(obj), {
-    status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff' }
   });
+}
+// Rate limit memori isolate (rem banjir; pemakaian normal tidak terasa).
+const _hits = new Map();
+function _rate(request, kunci, maks) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const slot = Math.floor(Date.now() / 60000);
+  const k = kunci + ':' + ip + ':' + slot;
+  const n = (_hits.get(k) || 0) + 1;
+  _hits.set(k, n);
+  if (_hits.size > 8000) for (const x of _hits.keys()) if (!x.endsWith(':' + slot)) _hits.delete(x);
+  return n > maks;
+}
+// Fetch dengan timeout + redirect manual tervalidasi host publik tiap hop
+// (anti SSRF via redirect ke alamat privat).
+async function fetchAman(url, opts, maksHop) {
+  let kini = url;
+  for (let hop = 0; hop <= (maksHop == null ? 5 : maksHop); hop++) {
+    if (!urlPublik(kini)) throw new Error('host tidak publik');
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 15000);
+    let r;
+    try {
+      r = await fetch(kini, { ...(opts || {}), redirect: 'manual', signal: ctrl.signal });
+    } finally { clearTimeout(t); }
+    if ([301, 302, 303, 307, 308].includes(r.status)) {
+      const loc = r.headers.get('Location');
+      if (!loc) return r;
+      try { await r.body && r.body.cancel(); } catch (e) {}
+      kini = new URL(loc, kini).href;
+      continue;
+    }
+    return r;
+  }
+  throw new Error('terlalu banyak redirect');
+}
+async function bacaTeksCap(r, maks) {
+  if (!r.body) return (await r.text()).slice(0, maks);
+  const reader = r.body.getReader();
+  const dec = new TextDecoder('utf-8', { fatal: false });
+  let out = '', total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    out += dec.decode(value, { stream: true });
+    if (total > maks) { try { await reader.cancel(); } catch (e) {} break; }
+  }
+  return out.slice(0, maks);
 }
 // --- anti-SSRF: hanya host publik ---
 function hostPublik(host) {
@@ -114,16 +163,15 @@ function ambilSemua(html, pola, base) {
   return out;
 }
 async function ambilHalaman(url, ua) {
-  const r = await fetch(url, {
+  const r = await fetchAman(url, {
     headers: {
       'User-Agent': ua || UA,
       'Accept': 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
       'Accept-Language': 'id-ID,id;q=0.9,en;q=0.8'
-    },
-    redirect: 'follow'
+    }
   });
-  const teks = await r.text();
-  return { status: r.status, urlAkhir: r.url || url, html: teks.slice(0, 5000000) };
+  const teks = await bacaTeksCap(r, 5000000);
+  return { status: r.status, urlAkhir: r.url || url, html: teks };
 }
 
 // --- X/Twitter: API embed publik (syndication) ---
@@ -132,7 +180,7 @@ async function dariX(url) {
   if (!m) return null;
   const id = m[1];
   const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
-  const r = await fetch('https://cdn.syndication.twimg.com/tweet-result?id=' + id +
+  const r = await fetchAman('https://cdn.syndication.twimg.com/tweet-result?id=' + id +
     '&lang=id&token=' + token, { headers: { 'User-Agent': UA } });
   if (!r.ok) return null;
   const d = await r.json();
@@ -159,7 +207,7 @@ async function dariYouTube(url) {
   if (!id) { const m = url.pathname.match(/\/(?:shorts|live|embed|v)\/([\w-]{6,})/); if (m) id = m[1]; }
   if (!id && url.hostname.includes('youtu.be')) id = url.pathname.slice(1);
   if (!id) return null;
-  const r = await fetch('https://www.youtube.com/youtubei/v1/player?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8', {
+  const r = await fetchAman('https://www.youtube.com/youtubei/v1/player?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'User-Agent': 'com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip' },
     body: JSON.stringify({
@@ -188,7 +236,7 @@ async function dariYouTube(url) {
 // --- Reddit: .json publik ---
 async function dariReddit(url) {
   const bersih = url.origin + url.pathname.replace(/\/$/, '');
-  const r = await fetch(bersih + '.json?raw_json=1', { headers: { 'User-Agent': UA } });
+  const r = await fetchAman(bersih + '.json?raw_json=1', { headers: { 'User-Agent': UA } });
   if (!r.ok) return null;
   const d = await r.json();
   const post = d && d[0] && d[0].data && d[0].data.children &&
@@ -342,7 +390,7 @@ async function dariEmbed(html, platform, base) {
   if (oe) {
     const oeUrl = bersihUrl(oe[1], base);
     if (oeUrl) {
-      const r = await fetch(oeUrl, { headers: { 'User-Agent': UA } }).catch(() => null);
+      const r = await fetchAman(oeUrl, { headers: { 'User-Agent': UA } }).catch(() => null);
       if (r && r.ok) {
         const d = await r.json().catch(() => ({}));
         const iframe = String(d.html || '').match(/src=["']([^"']+)["']/i);
@@ -377,7 +425,7 @@ async function dariInstagramApi(kode) {
   const abjad = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   let id = 0n;
   for (const c of kode) { const i = abjad.indexOf(c); if (i < 0) return null; id = id * 64n + BigInt(i); }
-  const r = await fetch('https://www.instagram.com/api/v1/media/' + id.toString() + '/info/', {
+  const r = await fetchAman('https://www.instagram.com/api/v1/media/' + id.toString() + '/info/', {
     headers: { 'User-Agent': UA_MOBILE, 'X-IG-App-ID': '936619743392459' }
   }).catch(() => null);
   if (!r || !r.ok) return null;
@@ -456,7 +504,7 @@ async function dariInstagram(url) {
     const abjad = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
     let id = 0n;
     for (const c of kode) id = id * 64n + BigInt(abjad.indexOf(c));
-    const r = await fetch('https://www.instagram.com/api/v1/media/' + id.toString() + '/info/', {
+    const r = await fetchAman('https://www.instagram.com/api/v1/media/' + id.toString() + '/info/', {
       headers: { 'User-Agent': UA_MOBILE, 'X-IG-App-ID': '936619743392459' }
     }).catch(() => null);
     if (r && r.ok) {
@@ -540,7 +588,7 @@ async function selesaikan(link) {
         }
       }
       if (!hasil.media.length && platform === 'TikTok') {
-        const oe = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(hasil.urlAkhir || url.href),
+        const oe = await fetchAman('https://www.tiktok.com/oembed?url=' + encodeURIComponent(hasil.urlAkhir || url.href),
           { headers: { 'User-Agent': UA } }).catch(() => null);
         if (oe && oe.ok) {
           const d = await oe.json().catch(() => ({}));
@@ -570,7 +618,7 @@ async function proksi(request, target, namaFile) {
   const range = request.headers.get('Range');
   if (range) headers['Range'] = range;
   let r;
-  try { r = await fetch(url.href, { headers, redirect: 'follow' }); }
+  try { r = await fetchAman(url.href, { headers }); }
   catch (e) {
     // CDN memblokir IP server: browser pengunjung ambil file aslinya langsung
     if (namaFile) return Response.redirect(url.href, 302);
@@ -585,6 +633,8 @@ async function proksi(request, target, namaFile) {
   // alihkan browser pengunjung langsung ke file-nya (IP pengunjung lolos).
   if (namaFile && ct.includes('text/html')) return Response.redirect(url.href, 302);
   // Proksi hanya untuk file media, bukan halaman web apa pun.
+  if (ct.includes('text/') || ct.includes('application/json') || ct.includes('application/xml'))
+    return json(403, { ok: false, error: 'URL itu bukan file media.' });
   const mediaCt = /^(video|audio|image)\//.test(ct) || ct.includes('mpegurl') ||
     ct.includes('dash+xml') || ct.includes('octet-stream');
   const mediaExt = EKST_VIDEO.test(url.pathname) || EKST_STREAM.test(url.pathname) ||
@@ -609,15 +659,29 @@ export async function onRequest(context) {
   const { request } = context;
   const u = new URL(request.url);
   if (request.method === 'POST') {
+    if (_rate(request, 'unduh-resolve', 30))
+      return json(429, { ok: false, error: 'Terlalu banyak permintaan, tunggu sebentar.' });
+    if (Number(request.headers.get('Content-Length') || 0) > 8192)
+      return json(413, { ok: false, error: 'Payload terlalu besar.' });
     let body = {};
     try { body = await request.json(); } catch (e) {}
-    return selesaikan(String(body.url || ''));
+    return selesaikan(String(body.url || '').slice(0, 2048));
   }
+  if (request.method !== 'GET' && request.method !== 'HEAD')
+    return json(405, { ok: false, error: 'method' });
   const file = u.searchParams.get('file');
-  if (file) return proksi(request, file, u.searchParams.get('nama') || 'video.mp4');
+  if (file) {
+    if (_rate(request, 'unduh-file', 120))
+      return json(429, { ok: false, error: 'Terlalu banyak unduhan, tunggu sebentar.' });
+    return proksi(request, file, u.searchParams.get('nama') || 'video.mp4');
+  }
   const thumb = u.searchParams.get('thumb');
   if (thumb) return proksi(request, thumb, '');
   const link = u.searchParams.get('url');
-  if (link) return selesaikan(link);
+  if (link) {
+    if (_rate(request, 'unduh-resolve', 30))
+      return json(429, { ok: false, error: 'Terlalu banyak permintaan, tunggu sebentar.' });
+    return selesaikan(link.slice(0, 2048));
+  }
   return json(200, { ok: true, layanan: 'unduh-video-semua-sosmed' });
 }
