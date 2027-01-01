@@ -129,7 +129,7 @@ export async function onRequest(context) {
     if (_rate(request, 'analytics-catat', 90, 60000))
       return json(429, { ok: false, error: 'Terlalu banyak catatan.' });
     const path = potong(body.path || '/', 80);
-    if (!/^\/[a-z0-9\-/]*$/i.test(path) || path.startsWith('/edit') || path.startsWith('/analytics') || path.startsWith('/api'))
+    if (!/^\/[a-z0-9\-/]*$/i.test(path) || path.startsWith('/edit') || path.startsWith('/analytics') || path.startsWith('/api') || path.startsWith('/bounty-'))
       return json(200, { ok: true, dilewati: 'path' });
     if (['durasi','klik','error','salin','klikKanan','splash'].includes(body.action)) {
       const ev = { ts: Date.now(), ip: potong(request.headers.get('CF-Connecting-IP') || '', 45),

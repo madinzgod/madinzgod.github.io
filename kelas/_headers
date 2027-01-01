@@ -39,3 +39,7 @@
 
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
+
+/bounty-tupag1rghv
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow

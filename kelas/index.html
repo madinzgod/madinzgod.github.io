@@ -1236,11 +1236,37 @@ html[data-tema=gelap] #editLoginMsg,html[data-tema=gelap] #analyticsMsg{color:#f
     <button type="button" class="btn" id="analyticsMasuk" style="width:100%;font-weight:900">Buka Analytics</button>
     <p class="meta" id="analyticsMsg" aria-live="polite"></p></div>
    <div id="analyticsBuka" hidden>
+    <div class="kartu w-ungu" style="margin-bottom:16px"><h2>Bug Bounty</h2>
+     <div id="bountyInbox"><p class="meta">Memuat laporan…</p></div></div>
     <div id="analyticsIsi"><p class="meta">Memuat analytics…</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
      <button type="button" class="btn kecil putih" id="analyticsSegarkan">Segarkan</button>
      <button type="button" class="btn kecil pink" id="analyticsHapus">Kosongkan Data</button>
      <button type="button" class="btn kecil putih" id="analyticsKunciBtn">Kunci Analytics</button></div></div></div>
+</section>
+<section class="view" id="v-bounty">
+ <div class="hero w-kuning"><div class="stiker">$1</div><h1 style="font-size:clamp(32px,8vw,56px)">Bug Bounty</h1>
+ <p>Hadiah <b>$1</b> untuk celah fatal.</p></div>
+ <div class="kartu" style="margin-bottom:16px"><ul style="margin:0;padding-left:22px;font-weight:700;line-height:1.7">
+  <li>Boleh cari celah di seluruh fluentf.cv, termasuk galeri, Chat AI, Serbaguna, panel edit, dan analytics.</li>
+  <li>Dilarang hapus foto orang, ubah data kelas, ambil data pengunjung, atau sebar celahnya sebelum diperbaiki.</li>
+ </ul></div>
+ <form class="kartu" id="bountyForm">
+  <label for="bountyNama">Nama</label>
+  <input id="bountyNama" maxlength="80" autocomplete="name" required>
+  <label for="bountyKontak">Kontak (WA/Telegram/email)</label>
+  <input id="bountyKontak" maxlength="120" required>
+  <label for="bountyJudul">Judul celah</label>
+  <input id="bountyJudul" maxlength="160" required>
+  <label for="bountyLokasi">Lokasi/menu</label>
+  <input id="bountyLokasi" maxlength="160" required>
+  <label for="bountyLangkah">Langkah reproduksi + dampak</label>
+  <textarea id="bountyLangkah" rows="7" maxlength="6000" required></textarea>
+  <label for="bountyBukti">Link bukti (opsional, screenshot boleh)</label>
+  <input id="bountyBukti" type="url" maxlength="500" placeholder="https://…">
+  <button type="submit" class="btn pink" id="bountyKirim" style="width:100%;font-weight:900">Kirim Laporan</button>
+  <p class="meta" id="bountyMsg" aria-live="polite" style="text-align:center;font-weight:900"></p>
+ </form>
 </section>
 <div id="menuBaruViews"></div>
 <footer id="kaki">Class F</footer>
@@ -1309,7 +1335,8 @@ $("#kelasSub").textContent="Anggota dan struktur kelas "+CONFIG.namaKelas+".";
 $("#kaki").textContent=CONFIG.namaKelas+" • "+CONFIG.universitas;
 /* nav */
 const TAB=[["beranda","⌂","Beranda"],["jadwal","▦","Jadwal"],["kelas","◉","Kelas"],["kalender","▤","Kalender"],["galeri","▧","Galeri"],["serbaguna","⬇","Serbaguna"],["chat","✦","Chat AI"]];
-const RESERVED=new Set([...TAB.map(t=>t[0]),"edit","analytics","api","materi","konverter"]);
+const BOUNTY_SLUG="bounty-tupag1rghv";
+const RESERVED=new Set([...TAB.map(t=>t[0]),"edit","analytics","api","materi","konverter","bounty",BOUNTY_SLUG]);
 function slugMenu(nama){let x=String(nama||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!x||RESERVED.has(x))x="menu-"+(x||"baru");return x}
 function menuTabs(){const seen=new Set();const out=[];for(const m of (CONFIG.menuBaru||[])){if(!m||!m.nama||["materi","konverter","serbaguna"].includes(String(m.nama).trim().toLowerCase()))continue;let id=slugMenu(m.nama);let n=2;while(seen.has(id))id=slugMenu(m.nama)+"-"+(n++);seen.add(id);out.push([id,"✚",String(m.nama)])}return out}
 function semuaTab(){return TAB.concat(menuTabs())}
@@ -1318,9 +1345,9 @@ function renderNav(){const aktif=(document.querySelector(".view.on")||{}).id||"v
 renderNav();
 /* routing path: fluentf.cv/jadwal dst (GitHub Pages: /kelas/jadwal), bukan #hash */
 const BASE=location.hostname.endsWith(".github.io")?"/kelas":"";
-function urlTab(id){return BASE+(id==="beranda"?"/":"/"+id)}
-function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0].toLowerCase()==="kelas")return"beranda";const last=(seg[seg.length-1]||"").toLowerCase();if(last==="materi"||last==="konverter")return"beranda";if(last==="edit")return"edit";if(last==="analytics")return"analytics";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1).toLowerCase();return semuaTab().some(t=>t[0]===h)?h:"beranda"}
-function keTab(id,push){const dikenal=id==="edit"||id==="analytics"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic":id==="edit"?"Edit — Class F":id==="analytics"?"Class F — Fantastic":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"});catatKunjungan(id)}
+function urlTab(id){return BASE+(id==="beranda"?"/":id==="bounty"?"/"+BOUNTY_SLUG:"/"+id)}
+function tabDariURL(){const seg=location.pathname.split("/").filter(Boolean);if(BASE&&seg.length===1&&seg[0].toLowerCase()==="kelas")return"beranda";const last=(seg[seg.length-1]||"").toLowerCase();if(last==="materi"||last==="konverter")return"beranda";if(last==="edit")return"edit";if(last==="analytics")return"analytics";if(last===BOUNTY_SLUG)return"bounty";if(semuaTab().some(t=>t[0]===last))return last;if(/^[a-z0-9][a-z0-9-]*$/.test(last||"")&&seg.length===(BASE?2:1))return last;const h=location.hash.slice(1).toLowerCase();return semuaTab().some(t=>t[0]===h)?h:"beranda"}
+function keTab(id,push){const dikenal=id==="edit"||id==="analytics"||id==="bounty"||semuaTab().some(t=>t[0]===id);const slugSaja=!dikenal&&/^[a-z0-9][a-z0-9-]*$/.test(id||"");if(!dikenal)id="beranda";$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$$("#navBawah button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.title=(id==="beranda"?"Class F — Fantastic":id==="edit"?"Edit — Class F":id==="analytics"||id==="bounty"?"Class F — Fantastic":(semuaTab().find(t=>t[0]===id)||[])[2]+" — Class F");if(!slugSaja)try{const url=urlTab(id);if(push===false){if(location.hash||(location.pathname!==url&&!(id==="beranda"&&location.pathname===BASE+"/beranda")))history.replaceState(null,"",url)}else if(location.pathname!==url)history.pushState(null,"",url)}catch(e){}window.scrollTo({top:0,behavior:"smooth"});catatKunjungan(id)}
 $("#navBawah").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)keTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)keTab(b.dataset.go)});
 addEventListener("popstate",()=>keTab(tabDariURL(),false));
@@ -1392,7 +1419,7 @@ renderSemua();
 const DATA_KEYS=["libur","pengumuman","jadwal","anggota","struktur","koordinator","kalender","linkPenting","panelBaru","menuBaru"];
 function gantiPJ(v){if(typeof v==="string")return v.replace(/\bKoordinator\b/g,"PJ").replace(/\bkoordinator\b/g,"PJ");if(Array.isArray(v))return v.map(gantiPJ);if(v&&typeof v==="object"){for(const k in v)v[k]=gantiPJ(v[k]);return v}return v}
 function terapkanData(d){if(!d||typeof d!=="object")return;d=gantiPJ(d);d=JSON.parse(JSON.stringify(d).replace(/Fantastic Class 2026/g,"Fantastic"));delete d.materi;if(Array.isArray(d.pengumuman))d.pengumuman=d.pengumuman.map(p=>p&&typeof p.isi==="string"?{...p,isi:p.isi.replace(/,?\s*Rabu libur\./g,".").replace(/\.\./g,".")}:p);if(Array.isArray(d.linkPenting))d.linkPenting=d.linkPenting.filter(l=>!(l&&/whatsapp\.com\/channel/i.test(String(l.url||""))));if(Array.isArray(d.linkPenting)){const wajib=[{nama:"SIAKANG Untirta",url:"https://siakang.untirta.ac.id/",catatan:"Sistem Informasi Akademik Untirta"},{nama:"SPADA Untirta",url:"https://spada.untirta.ac.id/",catatan:"Sistem Pembelajaran Daring Untirta"}];for(const w of wajib.reverse())if(!d.linkPenting.some(l=>l&&String(l.url||"").includes(new URL(w.url).hostname)))d.linkPenting.unshift(w)}if(Array.isArray(d.kalender))d.kalender=d.kalender.filter(k=>!(k&&/penyesuaian\s+UKT/i.test(String(k.acara||""))));if(Array.isArray(d.menuBaru))d.menuBaru=d.menuBaru.filter(m=>!(m&&["materi","konverter","serbaguna"].includes(String(m.nama||"").trim().toLowerCase())));if(d.jadwal){delete d.jadwal.Sabtu;delete d.jadwal.Minggu}for(const k of DATA_KEYS){if(d[k]===undefined)continue;if(k==="jadwal"){if(d[k]&&typeof d[k]==="object"&&!Array.isArray(d[k]))CONFIG[k]=d[k]}else if(k==="libur"){CONFIG[k]=typeof d[k]==="string"?d[k]:""}else if(Array.isArray(d[k]))CONFIG[k]=d[k]}renderSemua()}
-function rapikanURL(){const t=tabDariURL();const dikenal=t==="edit"||t==="analytics"||semuaTab().some(x=>x[0]===t);if(!dikenal)keTab("beranda",false);else if(location.pathname!==urlTab(t)&&!(t==="beranda"&&location.pathname===BASE+"/beranda"))keTab(t,false)}
+function rapikanURL(){const t=tabDariURL();const dikenal=t==="edit"||t==="analytics"||t==="bounty"||semuaTab().some(x=>x[0]===t);if(!dikenal)keTab("beranda",false);else if(location.pathname!==urlTab(t)&&!(t==="beranda"&&location.pathname===BASE+"/beranda"))keTab(t,false)}
 if(!location.hostname.endsWith(".github.io")){
  fetch("/api/data",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.data)terapkanData(j.data);rapikanURL()}).catch(()=>rapikanURL());
 }
@@ -1535,12 +1562,12 @@ try{
  try{if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
   sinyalTambahan.penyimpananPakai=e.usage?Math.round(e.usage/104857.6)/10+" MB":""}).catch(()=>{})}catch(e){}
  let galat=0;
- const catatGalat=pesan=>{if(galat>=5||location.pathname.includes("/analytics")||location.pathname.includes("/edit"))return;galat++;
+ const catatGalat=pesan=>{if(galat>=5||location.pathname.includes("/analytics")||location.pathname.includes("/edit")||location.pathname.includes(BOUNTY_SLUG))return;galat++;
   kirimAnalytics({action:"error",path:halamanPath,vid:sinyalTambahan.vid,sid:sinyalTambahan.sid,pesan:String(pesan||"").slice(0,160)})};
  window.addEventListener("error",e=>catatGalat(e.message||"error"));
  window.addEventListener("unhandledrejection",e=>catatGalat((e.reason&&e.reason.message)||e.reason||"promise ditolak"));
- document.addEventListener("copy",()=>{if(!location.pathname.includes("/analytics"))kirimAnalytics({action:"salin",path:halamanPath,vid:sinyalTambahan.vid,sid:sinyalTambahan.sid})});
- document.addEventListener("contextmenu",()=>{if(!location.pathname.includes("/analytics"))kirimAnalytics({action:"klikKanan",path:halamanPath,vid:sinyalTambahan.vid,sid:sinyalTambahan.sid})});
+ document.addEventListener("copy",()=>{if(!location.pathname.includes("/analytics")&&!location.pathname.includes(BOUNTY_SLUG))kirimAnalytics({action:"salin",path:halamanPath,vid:sinyalTambahan.vid,sid:sinyalTambahan.sid})});
+ document.addEventListener("contextmenu",()=>{if(!location.pathname.includes("/analytics")&&!location.pathname.includes(BOUNTY_SLUG))kirimAnalytics({action:"klikKanan",path:halamanPath,vid:sinyalTambahan.vid,sid:sinyalTambahan.sid})});
 }catch(e){}
 function kirimAnalytics(payload){
  try{
@@ -1554,7 +1581,7 @@ let halamanSejak=Date.now(),halamanPath="/",scrollMaks=0;
 window.addEventListener("scroll",()=>{try{const h=document.documentElement;const maks=h.scrollHeight-innerHeight;if(maks>0)scrollMaks=Math.max(scrollMaks,Math.min(100,Math.round(scrollY/maks*100)))}catch(e){}},{passive:true});
 function kirimDurasi(){
  const detik=Math.round((Date.now()-halamanSejak)/1000);
- if(detik>=2&&halamanPath!=="/edit"&&halamanPath!=="/analytics")
+ if(detik>=2&&halamanPath!=="/edit"&&halamanPath!=="/analytics"&&halamanPath!=="/bounty")
   kirimAnalytics({action:"durasi",path:halamanPath,durasi:detik,scroll:scrollMaks});
  halamanSejak=Date.now();scrollMaks=0;
 }
@@ -1563,7 +1590,7 @@ window.addEventListener("pagehide",kirimDurasi);
 document.addEventListener("click",e=>{
  try{
   const el=e.target.closest("button,a");if(!el)return;
-  if(location.pathname.includes("/edit")||location.pathname.includes("/analytics"))return;
+  if(location.pathname.includes("/edit")||location.pathname.includes("/analytics")||location.pathname.includes(BOUNTY_SLUG))return;
   const menu=el.dataset&&el.dataset.tab?el.dataset.tab:"";
   let label=(el.innerText||el.getAttribute("aria-label")||"").trim().replace(/\s+/g," ").slice(0,60);
   let tujuan="";
@@ -1575,7 +1602,7 @@ document.addEventListener("click",e=>{
 },true);
 function catatKunjungan(id){
  try{
-  if(location.hostname.endsWith(".github.io")||id==="edit"||id==="analytics")return;
+  if(location.hostname.endsWith(".github.io")||id==="edit"||id==="analytics"||id==="bounty")return;
   const path=id==="beranda"?"/":"/"+id;
   if(halamanPath!==path)kirimDurasi();
   halamanPath=path;halamanSejak=Date.now();scrollMaks=0;
@@ -1669,7 +1696,7 @@ async function muatAnalytics(){
   const j=await r.json().catch(()=>({}));
   if(r.status===401||r.status===503){tampilKunciAnalytics(r.status===503?(j.error||"Password analytics belum dipasang."):"");return}
   if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
-  $("#analyticsKunci").hidden=true;$("#analyticsBuka").hidden=false;
+  $("#analyticsKunci").hidden=true;$("#analyticsBuka").hidden=false;muatBountyInbox();
   const g=j.ringkasan||{};analyticsTerbaru=j.terbaru||[];
   const kartu=[["Kunjungan",g.total||0],["Pengunjung unik",g.pengunjungUnik||0],["Hari ini",g.hariIni||0],
    ["Kemarin",g.kemarin||0],["7 hari",g.mingguIni||0],["30 hari",g.bulanIni||0],
@@ -1774,9 +1801,9 @@ $("#analyticsMasuk").addEventListener("click",async()=>{
 $("#analyticsPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#analyticsMasuk").click()});
 $("#analyticsKunciBtn").addEventListener("click",async()=>{
  try{await fetch("/api/analytics",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})})}catch(e){}
- $("#analyticsIsi").innerHTML="";tampilKunciAnalytics("Analytics dikunci.");
+ $("#analyticsIsi").innerHTML="";$("#bountyInbox").innerHTML="";tampilKunciAnalytics("Analytics dikunci.");
 });
-$("#analyticsSegarkan").addEventListener("click",muatAnalytics);
+$("#analyticsSegarkan").addEventListener("click",()=>{muatAnalytics();muatBountyInbox()});
 $("#analyticsHapus").addEventListener("click",async()=>{
  if(!confirm("Yakin ingin mengosongkan data analytics?"))return;
  try{
@@ -1785,6 +1812,53 @@ $("#analyticsHapus").addEventListener("click",async()=>{
   if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
   toast("Data analytics dikosongkan.");muatAnalytics();
  }catch(err){toast(err.message)}
+});
+
+/* ===== bug bounty (menu rahasia) ===== */
+async function muatBountyInbox(){
+ const el=$("#bountyInbox");if(!el)return;
+ try{
+  const r=await fetch("/api/bounty",{credentials:"same-origin",cache:"no-store"});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
+  const daftar=j.laporan||[];
+  el.innerHTML=daftar.length?daftar.map(x=>{
+   const waktu=new Date(x.ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+   const bukti=/^https?:\/\//i.test(x.bukti||"")?`<div><a href="${esc(x.bukti)}" target="_blank" rel="noopener noreferrer">Link bukti</a></div>`:"";
+   return `<div class="an-item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(x.judul)}</b><span class="badge ${x.status==="selesai"?"hijau":"merah"}">${esc(x.status||"baru")}</span></div>
+   <div class="meta">${esc(waktu)} WIB • ${esc(x.nama)} • ${esc(x.kontak)} • ${esc(x.lokasi)}</div>
+   <div style="white-space:pre-line;margin-top:6px">${esc(x.langkah)}</div>${bukti}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    ${x.status==="selesai"?"":`<button type="button" class="btn kecil mint" data-bounty-selesai="${esc(x.id)}">Tandai Selesai</button>`}
+    <button type="button" class="btn kecil pink" data-bounty-hapus="${esc(x.id)}">Hapus</button></div></div>`;
+  }).join(""):'<p class="meta">Belum ada laporan.</p>';
+ }catch(err){el.innerHTML='<p class="meta">'+esc(err.message)+'</p>'}
+}
+document.addEventListener("click",async e=>{
+ const bs=e.target.closest("[data-bounty-selesai]"),bh=e.target.closest("[data-bounty-hapus]");
+ if(!bs&&!bh)return;
+ if(bh&&!confirm("Yakin ingin menghapus laporan ini?"))return;
+ try{
+  const r=await fetch("/api/bounty",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:bs?"selesai":"hapus",id:(bs||bh).dataset.bountySelesai||(bs||bh).dataset.bountyHapus})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
+  toast(bs?"Laporan ditandai selesai.":"Laporan dihapus.");muatBountyInbox();
+ }catch(err){toast(err.message)}
+});
+const bountyFormEl=$("#bountyForm");
+if(bountyFormEl)bountyFormEl.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("#bountyKirim");btn.disabled=true;$("#bountyMsg").textContent="Mengirim…";
+ try{
+  const r=await fetch("/api/bounty",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({nama:$("#bountyNama").value,kontak:$("#bountyKontak").value,judul:$("#bountyJudul").value,
+    lokasi:$("#bountyLokasi").value,langkah:$("#bountyLangkah").value,bukti:$("#bountyBukti").value})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
+  bountyFormEl.reset();$("#bountyMsg").textContent="Laporan terkirim. Terima kasih!";
+ }catch(err){$("#bountyMsg").textContent=err.message}
+ btn.disabled=false;
 });
 catatKunjungan(tabDariURL());
 if(/(^|\/)analytics\/?$/.test(location.pathname))muatAnalytics();
@@ -2617,7 +2691,7 @@ body.masuk .view.on .chat-inputbar{animation:masukBawah .5s ease .42s both!impor
    Otomatis masuk di 10 detik. Tanpa controls/PiP/Media Session. */
 (function(){
  var s=document.getElementById('splash3d');if(!s)return;
- if(/(^|\/)edit\/?$/.test(location.pathname)||/(^|\/)analytics\/?$/.test(location.pathname)){s.remove();document.body.classList.add('masuk');return;}
+ if(/(^|\/)edit\/?$/.test(location.pathname)||/(^|\/)analytics\/?$/.test(location.pathname)||location.pathname.includes("bounty-tupag1rghv")){s.remove();document.body.classList.add('masuk');return;}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();document.body.classList.add('masuk');return;}
  var v=document.getElementById('splashVideo');
  var inertEls=[document.querySelector('main'),document.getElementById('navBawah'),
@@ -4295,7 +4369,7 @@ html[data-tema=gelap] #unduhHasil img{border-color:#fff;box-shadow:5px 5px 0 #ff
  window.__cekTahunBaru=function(ms){return ms>=MULAI&&ms<AKHIR};
  var sekarang=Date.now();
  if(!window.__cekTahunBaru(sekarang))return;
- if(/\/(edit|analytics)\/?$/.test(location.pathname))return;
+ if(/\/(edit|analytics)\/?$/.test(location.pathname)||location.pathname.includes("bounty-tupag1rghv"))return;
  var WARNA=['#ffd23f','#ff6b9d','#4ecdc4','#7bd88f','#ff9f45','#a78bfa','#fffdf7'];
  var garland=document.createElement('div');garland.id='tbGarland';garland.setAttribute('aria-hidden','true');
  garland.innerHTML='<div class="kabel"></div>';
