@@ -1236,8 +1236,6 @@ html[data-tema=gelap] #editLoginMsg,html[data-tema=gelap] #analyticsMsg{color:#f
     <button type="button" class="btn" id="analyticsMasuk" style="width:100%;font-weight:900">Buka Analytics</button>
     <p class="meta" id="analyticsMsg" aria-live="polite"></p></div>
    <div id="analyticsBuka" hidden>
-    <div class="kartu w-ungu" style="margin-bottom:16px"><h2>Bug Bounty</h2>
-     <div id="bountyInbox"><p class="meta">Memuat laporan…</p></div></div>
     <div id="analyticsIsi"><p class="meta">Memuat analytics…</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
      <button type="button" class="btn kecil putih" id="analyticsSegarkan">Segarkan</button>
@@ -1251,22 +1249,7 @@ html[data-tema=gelap] #editLoginMsg,html[data-tema=gelap] #analyticsMsg{color:#f
   <li>Boleh cari celah di seluruh fluentf.cv, termasuk galeri, Chat AI, Serbaguna, panel edit, dan analytics.</li>
   <li>Dilarang hapus foto orang, ubah data kelas, ambil data pengunjung, atau sebar celahnya sebelum diperbaiki.</li>
  </ul></div>
- <form class="kartu" id="bountyForm">
-  <label for="bountyNama">Nama</label>
-  <input id="bountyNama" maxlength="80" autocomplete="name" required>
-  <label for="bountyKontak">Kontak (WA/Telegram/email)</label>
-  <input id="bountyKontak" maxlength="120" required>
-  <label for="bountyJudul">Judul celah</label>
-  <input id="bountyJudul" maxlength="160" required>
-  <label for="bountyLokasi">Lokasi/menu</label>
-  <input id="bountyLokasi" maxlength="160" required>
-  <label for="bountyLangkah">Langkah reproduksi + dampak</label>
-  <textarea id="bountyLangkah" rows="7" maxlength="6000" required></textarea>
-  <label for="bountyBukti">Link bukti (opsional, screenshot boleh)</label>
-  <input id="bountyBukti" type="url" maxlength="500" placeholder="https://…">
-  <button type="submit" class="btn pink" id="bountyKirim" style="width:100%;font-weight:900">Kirim Laporan</button>
-  <p class="meta" id="bountyMsg" aria-live="polite" style="text-align:center;font-weight:900"></p>
- </form>
+ <div class="kartu" style="margin-bottom:16px"><p style="margin:0;font-weight:700;line-height:1.7">Kalau nemu celah, langsung kirim email ke <a href="mailto:rahul2@gmail.com">rahul2@gmail.com</a>.</p></div>
 </section>
 <div id="menuBaruViews"></div>
 <footer id="kaki">Class F</footer>
@@ -1696,7 +1679,7 @@ async function muatAnalytics(){
   const j=await r.json().catch(()=>({}));
   if(r.status===401||r.status===503){tampilKunciAnalytics(r.status===503?(j.error||"Password analytics belum dipasang."):"");return}
   if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
-  $("#analyticsKunci").hidden=true;$("#analyticsBuka").hidden=false;muatBountyInbox();
+  $("#analyticsKunci").hidden=true;$("#analyticsBuka").hidden=false;
   const g=j.ringkasan||{};analyticsTerbaru=j.terbaru||[];
   const kartu=[["Kunjungan",g.total||0],["Pengunjung unik",g.pengunjungUnik||0],["Hari ini",g.hariIni||0],
    ["Kemarin",g.kemarin||0],["7 hari",g.mingguIni||0],["30 hari",g.bulanIni||0],
@@ -1801,9 +1784,9 @@ $("#analyticsMasuk").addEventListener("click",async()=>{
 $("#analyticsPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#analyticsMasuk").click()});
 $("#analyticsKunciBtn").addEventListener("click",async()=>{
  try{await fetch("/api/analytics",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})})}catch(e){}
- $("#analyticsIsi").innerHTML="";$("#bountyInbox").innerHTML="";tampilKunciAnalytics("Analytics dikunci.");
+ $("#analyticsIsi").innerHTML="";tampilKunciAnalytics("Analytics dikunci.");
 });
-$("#analyticsSegarkan").addEventListener("click",()=>{muatAnalytics();muatBountyInbox()});
+$("#analyticsSegarkan").addEventListener("click",()=>{muatAnalytics()});
 $("#analyticsHapus").addEventListener("click",async()=>{
  if(!confirm("Yakin ingin mengosongkan data analytics?"))return;
  try{
@@ -1814,52 +1797,6 @@ $("#analyticsHapus").addEventListener("click",async()=>{
  }catch(err){toast(err.message)}
 });
 
-/* ===== bug bounty (menu rahasia) ===== */
-async function muatBountyInbox(){
- const el=$("#bountyInbox");if(!el)return;
- try{
-  const r=await fetch("/api/bounty",{credentials:"same-origin",cache:"no-store"});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
-  const daftar=j.laporan||[];
-  el.innerHTML=daftar.length?daftar.map(x=>{
-   const waktu=new Date(x.ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
-   const bukti=/^https?:\/\//i.test(x.bukti||"")?`<div><a href="${esc(x.bukti)}" target="_blank" rel="noopener noreferrer">Link bukti</a></div>`:"";
-   return `<div class="an-item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(x.judul)}</b><span class="badge ${x.status==="selesai"?"hijau":"merah"}">${esc(x.status||"baru")}</span></div>
-   <div class="meta">${esc(waktu)} WIB • ${esc(x.nama)} • ${esc(x.kontak)} • ${esc(x.lokasi)}</div>
-   <div style="white-space:pre-line;margin-top:6px">${esc(x.langkah)}</div>${bukti}
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-    ${x.status==="selesai"?"":`<button type="button" class="btn kecil mint" data-bounty-selesai="${esc(x.id)}">Tandai Selesai</button>`}
-    <button type="button" class="btn kecil pink" data-bounty-hapus="${esc(x.id)}">Hapus</button></div></div>`;
-  }).join(""):'<p class="meta">Belum ada laporan.</p>';
- }catch(err){el.innerHTML='<p class="meta">'+esc(err.message)+'</p>'}
-}
-document.addEventListener("click",async e=>{
- const bs=e.target.closest("[data-bounty-selesai]"),bh=e.target.closest("[data-bounty-hapus]");
- if(!bs&&!bh)return;
- if(bh&&!confirm("Yakin ingin menghapus laporan ini?"))return;
- try{
-  const r=await fetch("/api/bounty",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action:bs?"selesai":"hapus",id:(bs||bh).dataset.bountySelesai||(bs||bh).dataset.bountyHapus})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
-  toast(bs?"Laporan ditandai selesai.":"Laporan dihapus.");muatBountyInbox();
- }catch(err){toast(err.message)}
-});
-const bountyFormEl=$("#bountyForm");
-if(bountyFormEl)bountyFormEl.addEventListener("submit",async e=>{
- e.preventDefault();
- const btn=$("#bountyKirim");btn.disabled=true;$("#bountyMsg").textContent="Mengirim…";
- try{
-  const r=await fetch("/api/bounty",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({nama:$("#bountyNama").value,kontak:$("#bountyKontak").value,judul:$("#bountyJudul").value,
-    lokasi:$("#bountyLokasi").value,langkah:$("#bountyLangkah").value,bukti:$("#bountyBukti").value})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||("Gagal ("+r.status+")"));
-  bountyFormEl.reset();$("#bountyMsg").textContent="Laporan terkirim. Terima kasih!";
- }catch(err){$("#bountyMsg").textContent=err.message}
- btn.disabled=false;
-});
 catatKunjungan(tabDariURL());
 if(/(^|\/)analytics\/?$/.test(location.pathname))muatAnalytics();
 /* sesi login awet 30 hari: refresh /edit langsung masuk tanpa password lagi */
