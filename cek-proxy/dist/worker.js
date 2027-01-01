@@ -38,7 +38,7 @@ button{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:
 .stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--hint);text-transform:uppercase;letter-spacing:.06em}
 .toolbar{display:none;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .toolbar label{display:flex;align-items:center;gap:6px;font-size:13px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
-.result{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--hint);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.result{content-visibility:auto;contain-intrinsic-size:auto 72px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--hint);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .result.active{border-left-color:var(--ok)} .result.dead,.result.error,.result.blocked{border-left-color:var(--dead)}
 .result.port-open,.result.auth{border-left-color:var(--warn)}
 .r-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -62,14 +62,14 @@ footer{color:var(--hint);font-size:12px;line-height:1.6;text-align:center;margin
   <p class="sub">Tempel proxy-nya, tekan cek. Ketahuan mana yang <b>aktif</b>, mana yang <b>mati</b>. Semua jenis: MTProto, HTTP, HTTPS, SOCKS4, SOCKS5, Shadowsocks.</p>
 
   <div class="card">
-    <label for="input">Daftar proxy (satu per baris, maks 500)</label>
+    <label for="input">Daftar proxy (satu per baris, tanpa batas jumlah)</label>
     <textarea id="input" placeholder="https://t.me/proxy?server=...&amp;port=443&amp;secret=...&#10;socks5://1.2.3.4:1080&#10;http://user:pass@1.2.3.4:3128&#10;1.2.3.4:8080" spellcheck="false" autocapitalize="off"></textarea>
     <div class="chips" id="chips"></div>
     <div class="row" style="margin-top:12px">
       <button class="btn-ghost" id="pickFile" type="button">📁 Pilih file .txt / .csv / .json / .log</button>
-      <input type="file" id="file" accept=".txt,.csv,.json,.log,text/plain,text/csv,application/json" hidden>
+      <input type="file" id="file" accept=".txt,.csv,.json,.log,text/plain,text/csv,application/json" multiple hidden>
     </div>
-    <div class="hint" id="fileInfo">Punya list proxy bentuk file? Pilih filenya, isinya dibaca di HP kamu dan proxy-nya diekstrak otomatis. Maks 2 MB / 500 proxy. File tidak diunggah ke server.</div>
+    <div class="hint" id="fileInfo">Punya list proxy bentuk file? Pilih filenya, berapa pun ukurannya dan berapa pun jumlah proxy-nya. Isinya dibaca bertahap di HP kamu dan proxy-nya diekstrak otomatis. File tidak diunggah ke server.</div>
     <div class="hint" id="detectInfo" style="font-weight:600"></div>
     <div class="hint">Format bebas: link t.me/proxy, tg://proxy, host:port:secret, scheme://user:pass@host:port, user:pass@host:port, host:port:user:pass, ss://… Daftar kamu tidak disimpan di server.</div>
   </div>
@@ -163,6 +163,37 @@ function extractProxies(text){
   }
   return found;
 }
+// Ekstraktor streaming: file sebesar apa pun dibaca per potongan,
+// tidak dimuat sekaligus, deduplikasi jalan terus.
+function createProxyExtractor(){
+  const seen = new Set();
+  const found = [];
+  let buffer = '';
+  const absorb = text => {
+    for (const v of extractProxies(text)) {
+      if (!seen.has(v)) { seen.add(v); found.push(v); }
+    }
+  };
+  return {
+    found,
+    add(text){
+      buffer += text;
+      while (buffer.length > 262144) {
+        let cut = buffer.lastIndexOf('\\n', 262144);
+        if (cut >= 65536) {
+          absorb(buffer.slice(0, cut));
+          buffer = buffer.slice(cut + 1);
+        } else {
+          // Baris raksasa tanpa newline: proses dengan overlap agar
+          // token yang kepotong di batas potongan tetap ketemu utuh.
+          absorb(buffer.slice(0, 262144));
+          buffer = buffer.slice(262144 - 8192);
+        }
+      }
+    },
+    finish(){ absorb(buffer); buffer = ''; return found; }
+  };
+}
 function guessType(v){
   if (/t\\.me\\/proxy|tg:\\/\\/proxy/i.test(v)) return 'mtproto';
   if (/^ss:\\/\\//i.test(v)) return 'ss';
@@ -180,23 +211,39 @@ function updateDetect(){
   const parts = Object.entries(counts).map(([k,n])=>k.toUpperCase()+' '+n).join(' · ');
   el.textContent = 'Terdeteksi '+ls.length+' proxy: '+parts;
 }
-input.addEventListener('input', updateDetect);
+let detectTimer = 0;
+input.addEventListener('input', () => { clearTimeout(detectTimer); detectTimer = setTimeout(updateDetect, 200); });
 
 $('pickFile').onclick = () => $('file').click();
 $('file').onchange = async () => {
-  const f = $('file').files[0];
-  if (!f) return;
-  if (f.size > 2*1024*1024) { toast('File kegedean, maks 2 MB'); return; }
+  const files = [...$('file').files];
+  if (!files.length) return;
+  const extractor = createProxyExtractor();
   try {
-    const text = await f.text();
-    let extracted = extractProxies(text);
+    for (const f of files) {
+      let read = 0;
+      if (f.stream) {
+        const reader = f.stream().getReader();
+        const decoder = new TextDecoder();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          read += value.byteLength;
+          extractor.add(decoder.decode(value, { stream: true }));
+          $('fileInfo').textContent = 'Membaca "' + f.name + '": ' + (read/1048576).toFixed(1) + ' MB, ' + extractor.found.length + ' proxy ketemu sejauh ini…';
+          await new Promise(r => setTimeout(r, 0)); // beri napas ke UI
+        }
+        extractor.add(decoder.decode());
+      } else {
+        extractor.add(await f.text());
+      }
+    }
+    const extracted = extractor.finish();
     if (!extracted.length) { toast('Tidak ada proxy ketemu di file itu'); return; }
-    let note = '';
-    if (extracted.length > 500) { note = ' (dipotong, maks 500)'; extracted = extracted.slice(0,500); }
     input.value = extracted.join('\\n');
     input.dispatchEvent(new Event('input'));
-    $('fileInfo').textContent = 'File "'+f.name+'" dibaca: '+extracted.length+' proxy unik terdeteksi'+note+'. Tinggal tekan Cek.';
-    toast(extracted.length+' proxy terdeteksi');
+    $('fileInfo').textContent = files.length + ' file dibaca: ' + extracted.length + ' proxy unik terdeteksi. Tinggal tekan Cek, semuanya dicek sampai habis.';
+    toast(extracted.length + ' proxy terdeteksi');
   } catch(e) { toast('Gagal membaca file'); }
   $('file').value = '';
 };
@@ -207,29 +254,52 @@ const statusText = {active:'Aktif', dead:'Mati', 'port-open':'Port terbuka', aut
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
 function lines(){ return input.value.split('\\n').map(s=>s.trim()).filter(Boolean); }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function fetchBatch(chunk){
+  // Coba lagi otomatis kalau server antre / jaringan putus sesaat,
+  // supaya list besar tidak berhenti di tengah.
+  for (let attempt = 0; ; attempt++) {
+    if (stopFlag) return null;
+    try {
+      const res = await fetch('/api/check', {method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({proxies: chunk, type: typeSel.value})});
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return data.results;
+      if (res.status !== 429 && res.status < 500) throw new Error(data.error || 'Server error');
+      const wait = Math.min(30, Math.max(2, data.retryAfter || 2 * (attempt + 1)));
+      $('progressText').textContent = 'Server lagi antre, lanjut otomatis dalam ' + wait + ' detik… (' + lastResults.length + ' sudah dicek)';
+      await sleep(wait * 1000);
+    } catch(e) {
+      if (attempt >= 8) throw e;
+      $('progressText').textContent = 'Koneksi putus sesaat, mencoba lagi otomatis… (' + lastResults.length + ' sudah dicek)';
+      await sleep(Math.min(15000, 1000 * (attempt + 1)));
+    }
+  }
+}
+
 async function doCheck(){
   const ls = lines();
   if (!ls.length) { toast('Tempel dulu proxy-nya'); input.focus(); return; }
-  if (ls.length > 500) { toast('Maks 500 proxy'); return; }
   lastLines = ls; lastResults = []; stopFlag = false;
   $('check').disabled = true; $('check').textContent = 'Mengecek…';
   $('progress').style.display = 'block';
   $('progressRow').style.display = 'flex';
+  $('results').innerHTML = '';
+  renderSummary();
   if (tg && tg.MainButton) tg.MainButton.showProgress();
-  const CHUNK = 25;
+  const CHUNK = 100; // batch internal saja, totalnya tanpa batas
   try {
     for (let start = 0; start < ls.length; start += CHUNK) {
       if (stopFlag) { toast('Dihentikan, hasil sebagian ditampilkan'); break; }
       const chunk = ls.slice(start, start + CHUNK);
       $('progressText').textContent = 'Mengecek ' + Math.min(start + chunk.length, ls.length) + ' dari ' + ls.length + ' proxy…';
       $('progressBar').style.width = Math.round(start / ls.length * 100) + '%';
-      const res = await fetch('/api/check', {method:'POST', headers:{'content-type':'application/json'},
-        body: JSON.stringify({proxies: chunk, type: typeSel.value})});
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Server error');
-      for (const r of data.results) { r.index += start; lastResults.push(r); }
-      lastResults.sort((a,b)=>a.index-b.index);
-      render();
+      const results = await fetchBatch(chunk);
+      if (!results) { toast('Dihentikan, hasil sebagian ditampilkan'); break; }
+      for (const r of results) { r.index += start; lastResults.push(r); }
+      appendResults(results);
+      renderSummary();
     }
     $('progressBar').style.width = '100%';
     $('progressText').textContent = 'Selesai: ' + lastResults.length + ' proxy dicek.';
@@ -244,8 +314,7 @@ async function doCheck(){
   }
 }
 
-function render(){
-  const only = $('onlyActive').checked;
+function renderSummary(){
   const counts = {active:0, dead:0, other:0};
   for (const r of lastResults) counts[r.status==='active'?'active':(r.status==='dead'||r.status==='error')?'dead':'other']++;
   $('summary').style.display = 'flex';
@@ -255,18 +324,43 @@ function render(){
     '<div class="stat"><b>'+counts.other+'</b><span>Lainnya</span></div>' +
     '<div class="stat"><b>'+lastResults.length+'</b><span>Total</span></div>';
   $('toolbar').style.display = 'flex';
-  const box = $('results'); box.innerHTML = '';
-  for (const r of lastResults) {
+}
+
+function resultEl(r){
+  const d = document.createElement('div');
+  d.className = 'result ' + r.status;
+  const lat = r.latencyMs ? ' · ' + r.latencyMs + ' ms' : '';
+  const assumed = r.assumedType ? ' · tipe ditebak dari format' : '';
+  d.innerHTML = '<div class="r-top"><span class="r-label"></span><span class="badge b-'+r.status+'">'+(statusText[r.status]||r.status)+'</span></div>' +
+    '<div class="r-meta"></div>';
+  d.querySelector('.r-label').textContent = r.label;
+  d.querySelector('.r-meta').textContent = r.type.toUpperCase() + lat + ' — ' + r.reason + assumed;
+  return d;
+}
+
+// Hasil ditambah per batch, tidak dirender ulang semua, jadi list
+// ribuan tetap ringan. content-visibility menjaga scroll tetap mulus.
+function appendResults(results){
+  const only = $('onlyActive').checked;
+  const frag = document.createDocumentFragment();
+  for (const r of results) {
     if (only && r.status !== 'active') continue;
-    const d = document.createElement('div');
-    d.className = 'result ' + r.status;
-    const lat = r.latencyMs ? ' · ' + r.latencyMs + ' ms' : '';
-    const assumed = r.assumedType ? ' · tipe ditebak dari format' : '';
-    d.innerHTML = '<div class="r-top"><span class="r-label"></span><span class="badge b-'+r.status+'">'+(statusText[r.status]||r.status)+'</span></div>' +
-      '<div class="r-meta"></div>';
-    d.querySelector('.r-label').textContent = r.label;
-    d.querySelector('.r-meta').textContent = r.type.toUpperCase() + lat + ' — ' + r.reason + assumed;
-    box.appendChild(d);
+    frag.appendChild(resultEl(r));
+  }
+  $('results').appendChild(frag);
+}
+
+async function render(){
+  renderSummary();
+  const only = $('onlyActive').checked;
+  const box = $('results');
+  box.innerHTML = '';
+  const rows = lastResults.filter(r => !only || r.status === 'active');
+  for (let i = 0; i < rows.length; i += 200) {
+    const frag = document.createDocumentFragment();
+    for (const r of rows.slice(i, i + 200)) frag.appendChild(resultEl(r));
+    box.appendChild(frag);
+    if (i + 200 < rows.length) await new Promise(r => requestAnimationFrame(r));
   }
   if (!box.children.length) box.innerHTML = '<div class="card" style="text-align:center;color:var(--hint)">Tidak ada yang aktif. Coba daftar lain.</div>';
 }
@@ -323,7 +417,7 @@ if (tg && tg.MainButton) {
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-const MAX_PER_CHECK = 50;
+const CHECK_CONCURRENCY = 50;
 const CHECK_TIMEOUT_MS = 6000;
 
 function b64urlToBytes(s) {
@@ -811,37 +905,48 @@ function concat(a, b) {
 }
 
 async function checkMany(lines, manualType, connect, resolveHost) {
-  const items = lines.slice(0, MAX_PER_CHECK).map(line => {
-    const p = parseProxy(line, manualType);
-    return { line, p };
-  });
+  // Tanpa batas total: semua baris dicek. Konkurensi dibatasi hanya agar
+  // socket server tidak jebol; antrean jalan terus sampai habis.
+  const items = lines.map(line => ({ line, p: parseProxy(line, manualType) }));
   const results = new Array(items.length);
+  const cache = new Map(); // baris identik cukup dicek sekali
   let idx = 0;
   async function worker() {
     while (idx < items.length) {
       const i = idx++;
-      const { p } = items[i];
+      const { line, p } = items[i];
       if (p.error) {
         results[i] = { type: manualType === 'auto' ? '?' : manualType, host: '', port: 0, label: '(format salah)', status: 'error', reason: p.error, latencyMs: 0 };
       } else {
-        results[i] = await checkProxy(p, connect, resolveHost);
+        const key = manualType + '\\n' + line;
+        if (!cache.has(key)) cache.set(key, checkProxy(p, connect, resolveHost));
+        results[i] = { ...(await cache.get(key)) };
       }
       results[i].index = i;
     }
   }
-  await Promise.all(Array.from({ length: Math.min(10, items.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(CHECK_CONCURRENCY, items.length) }, worker));
   return results;
 }
 
 
-const buckets = new Map(); // ip -> [timestamps]
-function rateLimited(ip) {
+// Anti-abuse dasar saja, bukan batas pemakaian: frontend mengirim batch
+// internal 100 proxy dan mengantre otomatis, jadi list ribuan pun jalan
+// terus. Kuota per IP dibuat longgar (300 batch / 30.000 proxy per menit)
+// dan frontend mencoba lagi otomatis kalau kena 429.
+const buckets = new Map(); // ip -> {start, requests, proxies}
+function rateLimited(ip, proxyCount) {
   const now = Date.now();
-  const arr = (buckets.get(ip) || []).filter(t => now - t < 60000);
-  arr.push(now);
-  buckets.set(ip, arr);
+  let b = buckets.get(ip);
+  if (!b || now - b.start >= 60000) {
+    b = { start: now, requests: 0, proxies: 0 };
+    buckets.set(ip, b);
+  }
+  b.requests++;
+  b.proxies += proxyCount;
   if (buckets.size > 5000) buckets.clear();
-  return arr.length > 20;
+  const limited = b.requests > 300 || b.proxies > 30000;
+  return limited ? Math.max(1, Math.ceil((b.start + 60000 - now) / 1000)) : 0;
 }
 
 async function handle(request, connect, resolveHost, clientIp) {
@@ -850,7 +955,7 @@ async function handle(request, connect, resolveHost, clientIp) {
     return new Response(HTML, {
       headers: {
         'content-type': 'text/html; charset=utf-8',
-        'cache-control': 'public, max-age=300',
+        'cache-control': 'no-cache',
         'x-content-type-options': 'nosniff',
         'referrer-policy': 'no-referrer',
       },
@@ -861,16 +966,20 @@ async function handle(request, connect, resolveHost, clientIp) {
   }
   if (url.pathname === '/api/check') {
     if (request.method !== 'POST') return Response.json({ error: 'Method tidak didukung' }, { status: 405 });
-    if (rateLimited(clientIp || 'unknown')) {
-      return Response.json({ error: 'Terlalu sering, tunggu sebentar ya' }, { status: 429 });
-    }
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: 'Body tidak valid' }, { status: 400 }); }
     const proxies = Array.isArray(body.proxies) ? body.proxies.filter(x => typeof x === 'string' && x.trim()) : [];
     if (!proxies.length) return Response.json({ error: 'Daftar proxy kosong' }, { status: 400 });
-    if (proxies.length > MAX_PER_CHECK) return Response.json({ error: `Maks ${MAX_PER_CHECK} proxy sekali cek` }, { status: 400 });
-    if (proxies.some(p => p.length > 2048)) return Response.json({ error: 'Ada baris kepanjangan' }, { status: 400 });
+    const retryAfter = rateLimited(clientIp || 'unknown', proxies.length);
+    if (retryAfter) {
+      return Response.json(
+        { error: 'Server lagi antre, mencoba lagi otomatis', retryAfter },
+        { status: 429, headers: { 'retry-after': String(retryAfter) } },
+      );
+    }
     const type = ['auto', 'mtproto', 'http', 'https', 'socks4', 'socks5', 'ss'].includes(body.type) ? body.type : 'auto';
+    // Semua proxy di request ini dicek, berapa pun jumlahnya. Frontend
+    // memecah list besar jadi batch internal dan mengantre sampai habis.
     const results = await checkMany(proxies.map(p => p.trim()), type, connect, resolveHost);
     return Response.json({ results }, { headers: { 'cache-control': 'no-store' } });
   }

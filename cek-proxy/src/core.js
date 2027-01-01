@@ -6,7 +6,7 @@
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-export const MAX_PER_CHECK = 50;
+export const CHECK_CONCURRENCY = 50;
 export const CHECK_TIMEOUT_MS = 6000;
 
 function b64urlToBytes(s) {
@@ -494,24 +494,26 @@ function concat(a, b) {
 }
 
 export async function checkMany(lines, manualType, connect, resolveHost) {
-  const items = lines.slice(0, MAX_PER_CHECK).map(line => {
-    const p = parseProxy(line, manualType);
-    return { line, p };
-  });
+  // Tanpa batas total: semua baris dicek. Konkurensi dibatasi hanya agar
+  // socket server tidak jebol; antrean jalan terus sampai habis.
+  const items = lines.map(line => ({ line, p: parseProxy(line, manualType) }));
   const results = new Array(items.length);
+  const cache = new Map(); // baris identik cukup dicek sekali
   let idx = 0;
   async function worker() {
     while (idx < items.length) {
       const i = idx++;
-      const { p } = items[i];
+      const { line, p } = items[i];
       if (p.error) {
         results[i] = { type: manualType === 'auto' ? '?' : manualType, host: '', port: 0, label: '(format salah)', status: 'error', reason: p.error, latencyMs: 0 };
       } else {
-        results[i] = await checkProxy(p, connect, resolveHost);
+        const key = manualType + '\\n' + line;
+        if (!cache.has(key)) cache.set(key, checkProxy(p, connect, resolveHost));
+        results[i] = { ...(await cache.get(key)) };
       }
       results[i].index = i;
     }
   }
-  await Promise.all(Array.from({ length: Math.min(10, items.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(CHECK_CONCURRENCY, items.length) }, worker));
   return results;
 }

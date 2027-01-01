@@ -2,7 +2,7 @@
 
 Web checker proxy semua jenis: MTProto Telegram, HTTP, HTTPS, SOCKS4, SOCKS5,
 Shadowsocks (port saja, dilabeli jujur). Tempel banyak proxy sekaligus atau
-pilih file list `.txt/.csv/.json/.log` (dibaca di browser, tidak diunggah),
+pilih file list `.txt/.csv/.json/.log` berapa pun ukurannya (dibaca bertahap/streaming di browser, tidak diunggah), tanpa batas jumlah proxy,
 ekstrak + deduplikasi otomatis, cek bertahap dengan progress dan tombol
 berhenti, salin/unduh yang aktif sebagai `.txt`.
 
@@ -26,7 +26,9 @@ Tes: `node test/run.mjs` · Build single-file: `node build.mjs`
 
 ## Keamanan
 
-Maks 50 proxy per request (frontend memotong per 25), timeout 6 detik,
-rate limit 20 request/menit/IP, target IP private/localhost/metadata diblokir,
+Tanpa batas total: frontend mengantre batch internal 100 proxy sampai list
+habis dan mencoba lagi otomatis kalau server antre. Anti-abuse dasar:
+timeout 6 detik, kuota longgar 300 batch / 30.000 proxy per menit per IP,
+target IP private/localhost/metadata diblokir,
 daftar proxy/secret/password tidak disimpan atau di-log, hasil menampilkan
 secret/password termask.

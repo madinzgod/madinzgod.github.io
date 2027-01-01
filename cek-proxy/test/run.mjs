@@ -32,7 +32,7 @@ ok('private IP terdeteksi', isPrivateIP('127.0.0.1') && isPrivateIP('192.168.1.1
 
 // Extract dari file .txt campur (ambil fungsi dari HTML)
 const fnText = HTML.match(/function extractProxies[\s\S]*?\n}\nfunction guessType/)[0].replace(/\nfunction guessType$/, '');
-const extractProxies = eval('(' + fnText.replace('function extractProxies', 'function') + ')');
+const extractProxies = eval('(() => { ' + fnText + '; return extractProxies; })()');
 const sampleTxt = `# list proxy gw
 1. https://t.me/proxy?server=a.com&port=443&secret=eeaaaa
 2) socks5://user:pass@1.2.3.4:1080
